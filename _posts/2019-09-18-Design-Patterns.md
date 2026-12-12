@@ -6,11 +6,13 @@ author:     Tong
 catalog: true
 tags:
     - Language
+description: "The classic GoF patterns, each with its intent, structure and a short note on when to reach for it."
+featured: true
 ---
 
 > <<Design Patterns: Elements of Reusable Object-Oriented Software>>
 
-### Basics
+## Basics
 
 * 一个模式有四个基本要素
     * 模式名
@@ -39,13 +41,13 @@ tags:
 
 
 
-### 创建型模式
+## 创建型模式
 
 * 用一个系统创建的那些对象的类对系统进行参数化有两种方法
     * 一种是生成创建对象的类的子类，这对应于使用`Factory Method`模式。缺点：仅为了改变产品类，就可能需要创建一个新的子类。
     * 另一种更依赖于对象组合：定义一个对象负责明确产品对象的类，并将它作为该系统的参数。这是`Abstract Factory`，`Builder`和`Prototype`模式的关键特征。它们都涉及创建一个新的负责创建产品对象的“工厂对象”。`Abstract Factory`由这个工厂对象产生多个类的对象。`Builder`使用一个相对复杂的协议，由这个工厂对象逐步创建一个复杂产品。`Prototype`由该工厂对象通过拷贝原型对象来创建产品。
 
-### 结构性模式
+## 结构性模式
 
 * `Adapter`主要是为了解决两个已有不同接口之间不匹配的问题。它不考虑这些接口是怎么实现的，也不考虑它们各自可能会如何演化。这种方式不需要对两个独立设计的类中的任一个进行重新设计，就能够使它们协同工作。该模式在类已经设计好后实施。
 
@@ -61,9 +63,9 @@ tags:
 
 
 
-### Abstract Factory (抽象工厂)
+## Abstract Factory (抽象工厂)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/abstract_factory.PNG)
+![Abstract factory pattern class diagram](/img/abstract_factory.PNG)
 
 * 提供一个创建一系列相关或相互依赖对象的接口，而无须指定它们具体的类。
 
@@ -86,15 +88,15 @@ tags:
 
 
 
-### Adapter (适配器)
+## Adapter (适配器)
 
 * 类适配器使用多重继承对一个接口与另一个接口进行匹配。
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/class_adapter.PNG)
+![Class adapter pattern class diagram](/img/class_adapter.PNG)
 
 * 对象匹配器依赖于对象组合。
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/object_adapter.PNG)
+![Object adapter pattern class diagram](/img/object_adapter.PNG)
 
 * 意图：将一个类的接口转换成客户希望的另外一个接口。`Adapter`模式使得原本由于接口不兼容而不能一起工作的那些类可以一起工作。
 
@@ -109,9 +111,9 @@ tags:
     * Adaptee
     * Adapter
 
-### Bridge (桥接)
+## Bridge (桥接)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/bridge.PNG)
+![Bridge pattern class diagram](/img/bridge.PNG)
 
 * 将抽象部分与它的实现部分分离，使它们都可以独立地变化。
 
@@ -130,9 +132,9 @@ tags:
 
 
 
-### Builder (生成器)
+## Builder (生成器)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/builder.PNG)
+![Builder pattern class diagram](/img/builder.PNG)
 
 * 将一个复杂对象的构建与它的表示分离，使得同样的构建过程可以创建不同的表示。
 
@@ -150,9 +152,9 @@ tags:
 
 * `Composite`通常是由`Builder`生成的。
 
-### Chain of Responsibility (职责链)
+## Chain of Responsibility (职责链)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/chain_of_responsibility.PNG)
+![Chain of responsibility pattern class diagram](/img/chain_of_responsibility.PNG)
 
 
 * 解除请求的发送者和接收者之间的耦合，使多个对象都有机会处理这个请求。将这些对象连成一条链，并沿着这条链传递该请求，直到有一个对象处理它。
@@ -167,9 +169,9 @@ tags:
     * ConcreteHandler
     * Client
 
-### Command (命令)
+## Command (命令)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/command.PNG)
+![Command pattern class diagram](/img/command.PNG)
 
 * 适用性
     * 抽象出待执行的动作以参数化某对象。
@@ -185,9 +187,9 @@ tags:
 
 * 将一个请求封装为一个对象，从而使你可用不同的请求对客户进行参数化；对请求排队或记录请求日志，以及支持可取消的操作。
 
-### Composite (组合)
+## Composite (组合)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/composite.PNG)
+![Composite pattern class diagram](/img/composite.PNG)
 
 * 将对象组合成树形结构以表示“部分-整体”的层次结构。`Composite`使得客户对单个对象和组合对象的使用具有一致性。
 
@@ -201,9 +203,9 @@ tags:
     * Composite
     * Client
 
-### Decorator (装饰)
+## Decorator (装饰)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/decorator.PNG)
+![Decorator pattern class diagram](/img/decorator.PNG)
 
 * 动态地给一个对象添加一些额外的职责。就扩展功能而言，`Decorator`模式比生成子类方式更为灵活。
 
@@ -218,9 +220,9 @@ tags:
     * Decorator
     * ConcreteDecorator
 
-### Facade (外观)
+## Facade (外观)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/facade.PNG)
+![Facade pattern class diagram](/img/facade.PNG)
 
 * 为子系统中的一组接口提供一个一致的界面，`Facade`模式定义了一个高层接口，这个接口使得这一子系统更加容易使用。
 
@@ -234,9 +236,9 @@ tags:
     * Subsystem classes
 
 
-### Factory method (工厂方法)
+## Factory method (工厂方法)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/factory_method.PNG)
+![Factory method pattern class diagram](/img/factory_method.PNG)
 
 * 定义一个用于创建对象的接口，让子类决定将哪一个类实例化。工厂方法使一个类的实例化延迟到其子类。
 
@@ -310,9 +312,9 @@ Product* StandardCreator<TheProduct>::CreateProduct()
 * `Prototype`不需要创建Creator的子类。但是它们通常要求一个针对Product类的Initialize操作。Creator使用Initialize来初始化对象，而`Factory Method`不需要这样的操作。
 
 
-### Flyweight (享元)
+## Flyweight (享元)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/flyweight.PNG)
+![Flyweight pattern class diagram](/img/flyweight.PNG)
 
 * 运用共享技术有效地支持大量细粒度的对象。
 
@@ -330,9 +332,9 @@ Product* StandardCreator<TheProduct>::CreateProduct()
     * FlyweightFactory
     * Client
 
-### Interpreter (解释器)
+## Interpreter (解释器)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/interpreter.PNG)
+![Interpreter pattern class diagram](/img/interpreter.PNG)
 
 * 给定一个语言，定义它的文法的一种表示，并定义一个解释器，该解释器使用该表示来解释语言中的句子。
 
@@ -347,9 +349,9 @@ Product* StandardCreator<TheProduct>::CreateProduct()
     * Context
     * Client
 
-### Iterator (迭代器)
+## Iterator (迭代器)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/iterator.PNG)
+![Iterator pattern class diagram](/img/iterator.PNG)
 
 * 提供一种方法顺序访问一个聚合对象中的各个元素，而又不需要暴露该对象的内部表示。
 
@@ -365,9 +367,9 @@ Product* StandardCreator<TheProduct>::CreateProduct()
     * ConcreteAggregate
 
 
-### Mediator (中介者)
+## Mediator (中介者)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/mediator.PNG)
+![Mediator pattern class diagram](/img/mediator.PNG)
 
 * 用一个中介对象来封装一系列的对象交互。中介者使各对象不需要显式地相互引用，从而使其耦合松散，而且可以独立地改变它们之间的交互。
 
@@ -381,9 +383,9 @@ Product* StandardCreator<TheProduct>::CreateProduct()
     * ConcreteMediator
     * Colleague class
 
-### Memento (备忘录)
+## Memento (备忘录)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/memento.PNG)
+![Memento pattern class diagram](/img/memento.PNG)
 
 * 在不破坏封装性的前提下，捕获一个对象的内部状态，并在该对象之外保存这个状态。这样以后就可将该对象恢复到保存的状态。
 
@@ -396,9 +398,9 @@ Product* StandardCreator<TheProduct>::CreateProduct()
     * Originator
     * Caretaker
 
-### Observer (观察者)
+## Observer (观察者)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/observer.PNG)
+![Observer pattern class diagram](/img/observer.PNG)
 
 * 定义对象间的一种一对多的以来关系，以便当一个对象的状态发生改变时，所有依赖于它的对象都得到通知并自动刷新。
 
@@ -413,9 +415,9 @@ Product* StandardCreator<TheProduct>::CreateProduct()
     * ConcreteSubject
     * ConcreteObserver
 
-### Prototype (原型)
+## Prototype (原型)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/prototype.PNG)
+![Prototype pattern class diagram](/img/prototype.PNG)
 
 * 用原型实例指定创建对象的种类，并且通过拷贝这个原型来创建新的对象。
 
@@ -432,9 +434,9 @@ Product* StandardCreator<TheProduct>::CreateProduct()
 
 
 
-### Proxy (代理)
+## Proxy (代理)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/proxy.PNG)
+![Proxy pattern class diagram](/img/proxy.PNG)
 
 * 为其他对象提供一个代理以控制对这个对象的访问。
 
@@ -449,9 +451,9 @@ Product* StandardCreator<TheProduct>::CreateProduct()
     * Subject
     * RealSubject
 
-### Singleton (单件)
+## Singleton (单件)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/singleton.PNG)
+![Singleton pattern class diagram](/img/singleton.PNG)
 
 * 保证一个类仅有一个实例，并提供一个访问它的全局访问点。
 
@@ -487,9 +489,9 @@ Singleton* Singleton::Instance()
 * 构造器是protected。试图直接实例化Singleton的客户将得到又给编译时的错误信息。这就保证了仅有一个实例可以被创建。
 
 
-### State (状态)
+## State (状态)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/state.PNG)
+![State pattern class diagram](/img/state.PNG)
 
 * 允许一个对象在其内部状态改变时改变它的行为。对象看起来似乎修改了它所属的类。
 
@@ -502,9 +504,9 @@ Singleton* Singleton::Instance()
     * State
     * ConcreteState subclasses
 
-### Strategy (策略)
+## Strategy (策略)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/strategy.PNG)
+![Strategy pattern class diagram](/img/strategy.PNG)
 
 * 定义一系列的算法，把它们一个个封装起来，并且使它们可相互替换。本模式使得算法的变化可独立于使用它的客户。
 
@@ -519,9 +521,9 @@ Singleton* Singleton::Instance()
     * ConcreteStrategy
     * Context
 
-### Template method (模板方法)
+## Template method (模板方法)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/template_method.PNG)
+![Template method pattern class diagram](/img/template_method.PNG)
 
 * 定义一个操作中的算法的骨架，而将一些步骤延迟到子类中。模板方法使得子类不改变一个算法的结构即可重定义该算法的某些特定步骤。
 
@@ -534,9 +536,9 @@ Singleton* Singleton::Instance()
     * AbstractClass
     * ConcreteClass
 
-### Visitor (访问者)
+## Visitor (访问者)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/visitor.PNG)
+![Visitor pattern class diagram](/img/visitor.PNG)
 
 * 表示一个作用于某对象结构中的各元素的操作。它使你可以在不改变各元素的类的前提下定义作用域这些元素的新操作。       
 

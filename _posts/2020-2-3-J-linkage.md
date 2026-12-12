@@ -6,9 +6,10 @@ author:     Tong
 catalog: true
 tags:
     - Technique
+description: "J-Linkage fits multiple model instances to noisy data by clustering preferences under the Jaccard distance."
 ---
 
-### [J-linkage](http://www.diegm.uniud.it/fusiello/demo/jlk/)[^Toldo08]
+## [J-linkage](http://www.diegm.uniud.it/fusiello/demo/jlk/)[^Toldo08]
 
 * Problem: fitting multiple instances of a model to data corrupted by noise and outliers.
 
@@ -20,7 +21,7 @@ tags:
     * prior specification of the number of models not required
     * parameters tuning not required
 
-#### Definitions
+### Definitions
 
 * __Pseudo-outlier__: outliers to the structure of interest but inliers to a different structure.
 
@@ -39,11 +40,11 @@ $$.
 
 The Jaccard distance measures the degree of overlap of the two sets and ranges from 0 (identical sets) to 1 (disjoint sets).
 
-#### Clustering
+### Clustering
 
 * The general agglomerative clustering algorithm proceeds in a bottom-up manner: Starting from all singletons, each sweep of the algorithm merges the two clusters with the smallest distance. The way the distance between clusters is computed produces different flavours of the algorithm, namely the simple linkage, complete linkage and average linkage.
 
-##### Algorithm: J-linkage
+#### Algorithm: J-linkage
 
 * __Input__: the set of data points, each point represented by its preference set (PS)
 
@@ -57,9 +58,9 @@ The Jaccard distance measures the degree of overlap of the two sets and ranges f
     5. Repeat from step 3 while the smallest Jaccard distance is lower than 1.
 
 
-### T-linkage[^Magri14]
+## T-linkage[^Magri14]
 
-### Literature
+## Literature
 
 [^Toldo08]: R. Toldo and A. Fusiello. Robust multiple structures estimation with J-linkage. In European Conference on Computer Vision, pages 537–547, 2008.
 

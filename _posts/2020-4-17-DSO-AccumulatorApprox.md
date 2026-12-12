@@ -6,24 +6,27 @@ author:     Tong
 catalog: true
 tags:
     - DSO
+description: "The DSO accumulator: the H and b blocks, their memory layout, and how the approximation is assembled."
+series: DSO
+series_order: 6
 ---
 
 > [Direct sparse odometry](https://vision.in.tum.de/research/vslam/dso)
 
-### Abstract
+## Abstract
 
 - This is a class to compute the `H` and `b` in the Gauss-Newton optimization. Related variables are
     - Intrinsic parameters ($$f_x, f_y, c_x, c_y$$)
     - Relative pose ($$\boldsymbol{\xi}_{ji}$$)
     - Relative photometric parameters ($$-e^{a_{ji}}, -b_{ji}$$)
 
-### Variable
+## Variable
 
 | Name | Type       | Formula                                                                                                               | Meaning                                                                                                                                                                                                                                                         |
 | ---- | ---------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `H`  | `Mat1313f` | $$\begin{bmatrix}\mathbf{J}^{T} \mathbf{J} & \mathbf{b} \\ \mathbf{b}^{T} & \mathbf{e}^{T} \mathbf{e} \end{bmatrix}$$ | $$\mathbf{e} = \begin{bmatrix} r_{1} \\ \cdots \\ r_{n} \end{bmatrix}$$, $$\mathbf{J} = \frac{\partial \mathbf{e}}{\partial \begin{bmatrix} \mathbf{C} \\ \boldsymbol{\xi}_{ji} \\ \mathbf{a}_{ji} \end{bmatrix}}$$, $$\mathbf{b} = \mathbf{J}^{T} \mathbf{e}$$ |
 
-#### Notes
+### Notes
 
 1. In the real implementation, the matrix $$\mathbf{H} = \begin{bmatrix}\mathbf{J}^{T} \mathbf{J} & \mathbf{b} \\ \mathbf{b}^{T} & \mathbf{e}^{T} \mathbf{e} \end{bmatrix} = \begin{bmatrix}\mathbf{H}_{\text{tl}} & \mathbf{H}_{\text{tr}} \\ \mathbf{H}_{\text{tr}}^{T} & \mathbf{H}_{\text{br}} \end{bmatrix}$$ is divided into three parts.
    1. The first part is the __top left__ `10 x 10`. 
@@ -35,9 +38,9 @@ tags:
       - $$\mathbf{H}_{\text{br}} = \begin{bmatrix}\mathbf{J}_{\text{photo}}^{T}\mathbf{J}_{\text{photo}} & \mathbf{J}_{\text{photo}}^{T} \mathbf{e} \\ (\mathbf{J}_{\text{photo}}^{T} \mathbf{e})^{T} & \mathbf{e}^{T} \mathbf{e} \end{bmatrix}$$.
       - Due to the symmetric property, there are only $$3 + 2 + 1 = 6$$ elements computed.
 
-### Function
+## Function
 
-### void update()
+## void update()
 
 ```c++
 /** \brief Compute the top left part of Hessian
@@ -62,7 +65,7 @@ void update(const float* const x4, const float* const x6,
 | `c`  | $$\frac{\partial r_{ji}}{\partial v_j}\frac{\partial r_{ji}}{\partial v_j}$$                   |         |
 
 
-### void updateTopRight()
+## void updateTopRight()
 
 ```c++
 void updateTopRight(const float* const x4, const float* const x6,
@@ -85,7 +88,7 @@ void updateTopRight(const float* const x4, const float* const x6,
 | `TR12` | $$r_{ji}\frac{\partial r_{ji}}{\partial v_{j}}$$                                               |         |
 
 
-### void updateBotRight()
+## void updateBotRight()
 
 ```c++
 /** \brief Compute the bottom right part of Hessian

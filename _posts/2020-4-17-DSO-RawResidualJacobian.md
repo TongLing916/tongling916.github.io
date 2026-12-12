@@ -6,6 +6,9 @@ author:     Tong
 catalog: true
 tags:
     - DSO
+description: "RawResidualJacobian in DSO: the raw derivative of the photometric residual before chain-rule assembly."
+series: DSO
+series_order: 4
 ---
 
 > [Direct sparse odometry](https://vision.in.tum.de/research/vslam/dso)

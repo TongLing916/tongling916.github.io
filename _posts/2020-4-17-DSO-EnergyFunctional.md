@@ -6,6 +6,10 @@ author:     Tong
 catalog: true
 tags:
     - DSO
+description: "The DSO energy functional: photometric residuals, robust weights, and the linearization that follows from them."
+series: DSO
+series_order: 2
+featured: true
 ---
 
 > [Direct sparse odometry](https://vision.in.tum.de/research/vslam/dso)

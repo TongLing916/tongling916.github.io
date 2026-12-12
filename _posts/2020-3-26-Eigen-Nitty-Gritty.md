@@ -6,13 +6,14 @@ author:     Tong
 catalog: true
 tags:
     - SLAM
+description: "Eigen in practice: storage order, STL containers, expression templates, inverses and solving least squares."
 ---
 
-### [Storage orders](https://eigen.tuxfamily.org/dox/group__TopicStorageOrders.html)
+## [Storage orders](https://eigen.tuxfamily.org/dox/group__TopicStorageOrders.html)
 
 - The default in Eigen is column-major. 
 
-### [STL Containers](https://eigen.tuxfamily.org/dox/group__TopicStlContainers.html)
+## [STL Containers](https://eigen.tuxfamily.org/dox/group__TopicStlContainers.html)
 
 - An Eigen object is called "[fixed-size vectorizable](https://eigen.tuxfamily.org/dox/group__TopicFixedSizeVectorizable.html)" if it has fixed size and that size is a multiple of 16 bytes.
   - `Eigen::Vector2d`
@@ -49,7 +50,7 @@ EIGEN_DEFINE_STL_VECTOR_SPECIALIZATION(Matrix2d)
 std::vector<Eigen::Vector2d>
 ```
 
-### Initialization
+## Initialization
 
 ```c++
 int dim = 15;
@@ -94,7 +95,7 @@ Eigen::MatrixXd H1(dim, dim);
 Eigen::Matrix<double, dim, dim> H2;
 ```
 
-### [Inverse Of a selfadjoint matrix](https://www.alexejgossmann.com/generalized_inverse/)
+## [Inverse Of a selfadjoint matrix](https://www.alexejgossmann.com/generalized_inverse/)
 
 - A matrix $$H$$ is [selfadjoint](https://eigen.tuxfamily.org/dox/classEigen_1_1SelfAdjointEigenSolver.html) if it equals its adjoint. For real matrices, this means that the matrix is symmetric: it equals its transpose, e.g., Hessian matrix.
 
@@ -131,9 +132,9 @@ $$
   LOG(WARNING) << "Inverse H (eigen-decomposition)\n" << H_inv;
 ```
 
-### Inverse matrix
+## Inverse matrix
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/Ax=b.jpg)
+![Solving the linear system Ax = b](/img/Ax=b.jpg)
 
 ```c++
 #include <iostream>
@@ -209,7 +210,7 @@ int main() {
 }
 ```
 
-### [Solve least squares problems](https://eigen.tuxfamily.org/dox/group__LeastSquares.html)
+## [Solve least squares problems](https://eigen.tuxfamily.org/dox/group__LeastSquares.html)
 
 > [Solving linear systems with Eigen (and OpenCV)](https://www.patrikhuber.ch/blog/2015/01/solving-linear-systems-with-eigen/)
 
@@ -284,7 +285,7 @@ class NormalEquationSolver {
 };
 ```
 
-### [Inverse of SE3](https://github.com/rpng/open_vins/blob/v2.3/ov_core/src/utils/quat_ops.h#L446)
+## [Inverse of SE3](https://github.com/rpng/open_vins/blob/v2.3/ov_core/src/utils/quat_ops.h#L446)
 
 It is better to analytically compute the inverse of a SE3 instead of numerically.
 
@@ -298,7 +299,7 @@ inline Eigen::Matrix4d InvSE3(const Eigen::Matrix4d &T) {
 }
 ```
 
-### [View](https://eigen.tuxfamily.org/dox/group__QuickRefPage.html)
+## [View](https://eigen.tuxfamily.org/dox/group__QuickRefPage.html)
 
 ```c++
   Eigen::Matrix4d Q;
@@ -363,16 +364,16 @@ inline Eigen::Matrix4d InvSE3(const Eigen::Matrix4d &T) {
 ```
 
 
-### [Aliasing](http://eigen.tuxfamily.org/dox/group__TopicAliasing.html)
+## [Aliasing](http://eigen.tuxfamily.org/dox/group__TopicAliasing.html)
 
-#### Summary
+### Summary
 
 - Aliasing occurs when the same matrix or array coefficients appear both on the left- and the right-hand side of an assignment operator.
   - Aliasing is harmless with __coefficient-wise__ computations; this includes __scalar multiplication__ and matrix or array __addition__.
   - When you __multiply__ two matrices, Eigen assumes that aliasing occurs. If you know that there is no aliasing, then you can use `noalias()`.
   - In all other situations, Eigen assumes that there is no aliasing issue and thus gives the wrong result if aliasing does in fact occur. To prevent this, you have to use `eval()` or one of the `xxxInPlace()` functions.
 
-#### Problem 1
+### Problem 1
 
 ```c++
 MatrixXi mat(3,3); 
@@ -413,7 +414,7 @@ and the result of the aliasing effect:
 2 4
 ```
 
-#### Solution 1
+### Solution 1
 
 ```c++
 MatrixXi mat(3,3); 
@@ -434,7 +435,7 @@ a.transposeInPlace();
 cout << "and after being transposed:\n" << a << endl;
 ```
 
-#### Problem 2
+### Problem 2
 
 - You should not use `noalias()` when there is in fact aliasing taking place. If you do, then you may get wrong results:
 
@@ -450,7 +451,7 @@ cout << matA;
 0 4
 ```
 
-#### Solution 2
+### Solution 2
 
 ```c++
 MatrixXf matA(2,2), matB(2,2); 
@@ -473,7 +474,7 @@ cout << matB;
 0 4
 ```
 
-#### Problem 3
+### Problem 3
 
 - Moreover, starting in __Eigen 3.3__, aliasing is __not assumed__ if the destination matrix is __resized__ and the product is not directly assigned to the destination. Therefore, the following example is also wrong:
 
@@ -491,7 +492,7 @@ cout << A;
 2 2
 ```
 
-#### Solution 3
+### Solution 3
 
 ```c++
 MatrixXf A(2,2), B(3,2);

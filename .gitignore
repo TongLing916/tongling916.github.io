@@ -36,3 +36,18 @@ _site
 
 tmp.**
 tmp
+# Jekyll / Bundler
+_site/
+.jekyll-cache/
+.jekyll-metadata
+.bundle/
+vendor/bundle/
+Gemfile.lock.bak
+
+# Local tooling artefacts
+.playwright-mcp/
+live-home.png
+
+# Local audit artefacts / transcripts (never publish these)
+2026-12-12-*.txt
+.codegraph/

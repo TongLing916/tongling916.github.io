@@ -6,6 +6,7 @@ author:     Tong
 catalog: true
 tags:
     - SLAM
+description: "A running list of visual SLAM interview questions with short answers on geometry, PnP, loop closure and bundle adjustment."
 ---
 
 > [视觉SLAM面试题汇总 - 第一部分](https://www.bilibili.com/read/cv7390089?share_source=weixin&share_medium=iphone&bbid=Z945F09203487802419BBC0EF65E97980843&ts=1605518957)
@@ -20,7 +21,7 @@ tags:
 6. 闭环检测常用方法。
 7. 给一个二值图，求最大连通域。
 8. 推导一下卡尔曼滤波、描述下粒子滤波。
-9.  如何求解$Ax=b$的问题?
+9.  如何求解$$Ax=b$$的问题?
 10. 什么是极线约束?
 11. 单目视觉SLAM中尺寸漂移是怎么产生的?
 12. 解释SLAM中的绑架问题。
@@ -43,16 +44,16 @@ tags:
     - 2.5D maps (extended elevation maps)
     - Surface map (multi-level surface map)
     - Mesh (TSDF)
-27. 给你$m$相机$n$个点的bundle adjustment。当我们在仿真的时候，在迭代的时候，相机的位姿会很快的接近真值。而地图点却不能很快的收敛这是为什么呢？
-28. LM算法里面那个$\lambda$是如何变化的呢？
+27. 给你$$m$$相机$$n$$个点的bundle adjustment。当我们在仿真的时候，在迭代的时候，相机的位姿会很快的接近真值。而地图点却不能很快的收敛这是为什么呢？
+28. LM算法里面那个$$\lambda$$是如何变化的呢？
 29. 说一下3D空间的位姿如何去表达?
 30. 李群和李代数的关系。
-31. 求导$\frac{\partial R_{1}R_{2}}{R_{1}}$ 
+31. 求导$$\frac{\partial R_{1}R_{2}}{R_{1}}$$ 
 32. `cv::Mat`是如何访问元素的？先访问行还是先访问列？
 33. 写出单目相机的投影模型，畸变模型。
 34. 安装2D lidar的平台匀速旋转的时候，去激光数据畸变，写代码
 35. 给两组已经匹配好的3D点，计算相对位姿变换，写代码
-36. ORB-SLAM初始化的时候为什么要同时计算$H$矩阵和$F$矩阵？
+36. ORB-SLAM初始化的时候为什么要同时计算$$H$$矩阵和$$F$$矩阵？
 37. 介绍Dog-Leg算法。
 38. VINS-Mono里面什么是边缘化？First Estimate Jacobian？一致性？可观性？
 39. 介绍VINS-Mono的优缺点
@@ -60,7 +61,7 @@ tags:
 41. 给定一些有噪声的GPS信号的时候如何去精准的定位？
 42. 如何标定IMU与相机之间的外参数？
 43. 给你xx误差的GPS，给你xx误差的惯导你怎么得到一个cm级别的地图?
-44. 计算$H$矩阵和$F$矩阵的时候有什么技巧呢？
+44. 计算$$H$$矩阵和$$F$$矩阵的时候有什么技巧呢？
 45. 给一组点云，从中提取平面。
 46. 给一张图片，知道相机与地面之间的相对关系，计算出图的俯视图。
 47. 双线性插值如何去做，写公式。

@@ -1,0 +1,48 @@
+---
+layout: default
+title: Series
+section: Threads
+description: "Notes that belong together, in reading order. Any post can start a series; nothing needs registering."
+permalink: /series/
+---
+
+<header class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">{{ page.section }}</p>
+    <h1>Series</h1>
+    <p>{{ page.description }}</p>
+  </div>
+</header>
+
+<div class="article">
+  <div class="wrap">
+    <main id="main">
+      {%- assign series_groups = site.posts | group_by: "series" -%}
+      {%- assign count = 0 -%}
+      {%- for group in series_groups %}
+        {%- if group.name == "" %}{% continue %}{% endif %}
+        {%- assign count = count | plus: 1 %}
+      <section
+        id="{{ group.name | slugify }}"
+        style="margin-bottom: var(--space-6); scroll-margin-top: calc(var(--nav-h) + 20px)">
+        <p class="year">{{ group.name }} · {{ group.items.size }}</p>
+        {%- assign meta = site.data.series[group.name] %}
+        {%- if meta.blurb %}<p style="color: var(--text-2); margin-bottom: 0.6rem">{{ meta.blurb }}</p>{% endif %}
+        <ul class="rows">
+          {%- assign parts = group.items | sort: "series_order" %}
+          {%- for post in parts %}
+          <li class="row">
+            <span class="row__date">{{ post.date | date: "%Y · %m · %d" }}</span>
+            <a class="row__title" href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a>
+            <span class="row__meta">{% if post.series_order %}part {{ post.series_order }}{% else %}{{ post.tags | first }}{% endif %}</span>
+          </li>
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- endfor %}
+      {%- if count == 0 %}
+      <p class="empty">No series yet. Add <code>series: Name</code> to any post and it shows up here.</p>
+      {%- endif %}
+    </main>
+  </div>
+</div>

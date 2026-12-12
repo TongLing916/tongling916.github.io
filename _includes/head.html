@@ -1,67 +1,113 @@
 <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="google-site-verification" content="xBT4GhYoi5qRD5tr338pgPM5OWHHIDR6mNg1a3euekI" />
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="{{ site.description }}">
-    <meta name="keywords"  content="{{ site.keyword }}">
-    <meta name="theme-color" content="{{ site.chrome-tab-theme-color }}">
-    
-    <title>{% if page.title %}{{ page.title }} - {{ site.SEOTitle }}{% else %}{{ site.SEOTitle }}{% endif %}</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="xBT4GhYoi5qRD5tr338pgPM5OWHHIDR6mNg1a3euekI">
 
-    <!-- Web App Manifest -->
-    <link rel="manifest" href="{{ site.baseurl }}/pwa/manifest.json">
+  {%- assign page_desc = page.description | default: page.subtitle -%}
+  {%- if page_desc == nil or page_desc == "" -%}
+    {%- assign page_desc = page.excerpt | strip_html | normalize_whitespace | truncate: 160 -%}
+  {%- endif -%}
+  {%- if page_desc == nil or page_desc == "" -%}
+    {%- assign page_desc = site.description -%}
+  {%- endif -%}
+  {%- assign page_title = page.title | default: site.SEOTitle -%}
+  {%- if page.title -%}
+    {%- assign full_title = page.title | append: " · " | append: site.title -%}
+  {%- else -%}
+    {%- assign full_title = site.title | append: " · " | append: site.SEOTitle -%}
+  {%- endif -%}
+  {%- assign canonical = page.url | replace: 'index.html', '' | prepend: site.baseurl | prepend: site.url -%}
+  {%- assign og_image = page.og_image | default: '/img/og-default.png' | prepend: site.url -%}
 
-    <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ site.baseurl }}/img/favicon.ico">
+  <title>{{ full_title | escape }}</title>
+  <meta name="description" content="{{ page_desc | strip_html | normalize_whitespace | escape }}">
+  <meta name="keywords" content="{{ site.keyword }}">
+  <meta name="author" content="{{ page.author | default: site.author }}">
+  <meta name="theme-color" content="#05070f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="{{ canonical }}">
 
-    <!-- Safari Webpage Icon    by-BY -->
-    <link rel="apple-touch-icon" href="{{ site.baseurl }}/img/favicon.ico">
-    
-    <!-- Canonical URL -->
-    <link rel="canonical" href="{{ page.url | replace:'index.html','' | prepend: site.baseurl | prepend: site.url }}">
+  <!-- Open Graph / Twitter -->
+  <meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
+  <meta property="og:site_name" content="{{ site.title }}">
+  <meta property="og:title" content="{{ page_title | escape }}">
+  <meta property="og:description" content="{{ page_desc | strip_html | normalize_whitespace | escape }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:image" content="{{ og_image }}">
+  {%- if page.layout == 'post' %}
+  <meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
+  {%- for tag in page.tags %}
+  <meta property="article:tag" content="{{ tag }}">
+  {%- endfor %}
+  {%- endif %}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ page_title | escape }}">
+  <meta name="twitter:description" content="{{ page_desc | strip_html | normalize_whitespace | escape }}">
+  <meta name="twitter:image" content="{{ og_image }}">
+  {%- if site.twitter_username %}
+  <meta name="twitter:site" content="@{{ site.twitter_username }}">
+  {%- endif %}
 
-    <!-- Bootstrap Core CSS -->
-    <link rel="stylesheet" href="{{ "/css/bootstrap.min.css" | prepend: site.baseurl }}">
+  <!-- Theme boot: runs before first paint to avoid a flash of the wrong theme -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('theme');
+        var system = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', stored || system);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
 
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="{{ "/css/hux-blog.min.css" | prepend: site.baseurl }}">
+  <!-- Icons -->
+  <link rel="shortcut icon" href="{{ '/img/favicon.ico' | prepend: site.baseurl }}">
+  <link rel="apple-touch-icon" href="{{ '/img/apple-touch-icon.png' | prepend: site.baseurl }}">
+  <link rel="manifest" href="{{ '/pwa/manifest.json' | prepend: site.baseurl }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ '/feed.xml' | prepend: site.baseurl }}">
 
-    <!-- Pygments Github CSS -->
-    <link rel="stylesheet" href="{{ "/css/syntax.css" | prepend: site.baseurl }}">
+  <!-- Fonts: two critical files preloaded, everything else on demand -->
+  <link rel="preload" href="{{ '/assets/fonts/inter-latin-400-normal.woff2' | prepend: site.baseurl }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ '/assets/fonts/space-grotesk-latin-700-normal.woff2' | prepend: site.baseurl }}" as="font" type="font/woff2" crossorigin>
 
-    <!-- Custom Fonts -->
-    <!-- <link href="http://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet" type="text/css"> -->
-    <!-- Hux change font-awesome CDN to qiniu -->
-    <link href="//cdnjs.cloudflare.com/ajax/libs/font-awesome/4.6.3/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+  <noscript>
+    <style>[data-reveal]{opacity:1!important;transform:none!important}.kdmath{visibility:visible!important}</style>
+  </noscript>
 
+  <link rel="stylesheet" href="{{ '/assets/css/main.css' | prepend: site.baseurl }}">
+  <link rel="stylesheet" href="{{ '/assets/css/syntax.css' | prepend: site.baseurl }}">
 
-    <!-- Hux Delete, sad but pending in China
-    <link href='http://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic' rel='stylesheet' type='text/css'>
-    <link href='http://fonts.googleapis.com/css?family=Open+Sans:300italic,400italic,600italic,700italic,800italic,400,300,600,700,800' rel='stylesheet' type='text/
-    css'>
-    -->
+  {%- assign needs_math = false -%}
+  {%- if page.layout == 'post' and content contains 'kdmath' -%}
+    {%- assign needs_math = true -%}
+  {%- endif -%}
+  {%- if needs_math %}
+  <link rel="stylesheet" href="{{ '/assets/vendor/katex/katex.min.css' | prepend: site.baseurl }}">
+  {%- endif %}
 
+  {%- if page.layout == 'post' %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": {{ page.title | jsonify }},
+    "description": {{ page_desc | strip_html | jsonify }},
+    "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+    "url": {{ canonical | jsonify }},
+    "author": { "@type": "Person", "name": {{ page.author | default: site.author | jsonify }} },
+    "publisher": { "@type": "Organization", "name": {{ site.title | jsonify }} }
+  }
+  </script>
+  {%- endif %}
 
-    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
-    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
-    <!--[if lt IE 9]>
-        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
-        <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
-    <![endif]-->
-
-    <!-- ga & ba script hoook -->
-	<script type="text/javascript" async
-		src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML">
-    </script>
-
-   <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-162707767-1"></script>
-    <script>
+  {%- if site.google_analytics_id %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.google_analytics_id }}"></script>
+  <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-
-    gtag('config', 'UA-162707767-1');
-    </script>
+    gtag('config', '{{ site.google_analytics_id }}');
+  </script>
+  {%- endif %}
 </head>

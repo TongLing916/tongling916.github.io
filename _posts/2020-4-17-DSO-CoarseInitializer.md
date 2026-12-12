@@ -1,11 +1,14 @@
 ---
 layout:     post
-title:      "DSO - CoraseInitializer"
+title:      "DSO - CoarseInitializer"
 date:       2020-4-17
 author:     Tong
 catalog: true
 tags:
     - DSO
+description: "DSO's coarse initializer: the pyramid search over scale, the energy it minimizes, and the code that carries it out."
+series: DSO
+series_order: 1
 ---
 
 > [Direct sparse odometry](https://vision.in.tum.de/research/vslam/dso)

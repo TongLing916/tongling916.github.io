@@ -6,13 +6,16 @@ author:     Tong
 catalog: true
 tags:
     - Reconstruction
+description: "A hands-on tour of multi-view stereo: the taxonomy of algorithms and the practical choices behind them."
+series: Reconstruction
+series_order: 4
 ---
 
-### Abstract [^Furukawa15]
+## Abstract [^Furukawa15]
 
 This tutorial presents a hands-on view of the field of multi-view stereo with a focus on practical algorithms. Multi-view stereo algorithms are able to construct highly detailed 3D models from images alone. They take a possibly very large set of images and construct a 3D plausible geometry that explains the images under some reasonable assumptions, the most important being scene rigidity. The tutorial frames the multi-view stereo problem as an image/geometry consistency optimization problem. It describes in detail its main two ingredients: robust implementations of photometric consistency measures, and efficient optimization algorithms. It then presents how these main ingredients are used by some of the most successful algorithms, applied into real applications, and deployed as products in the industry. Finally it describes more advanced approaches exploiting domain-specific knowledge such as structural priors, and gives an overview of the remaining challenges and future research directions.
 
-### 1 Introduction
+## 1 Introduction
 
 1. All the MVS algorithms described in the following chapters assume the same input: 
    1. a set of images.
@@ -35,11 +38,11 @@ This tutorial presents a hands-on view of the field of multi-view stereo with a 
 6. Because reprojection error is measured in pixels, one can downsample the input images and rescale the camera parameters until the reprojection error drops below a certain threshold.
 
 
-### 2 Multi-view Photo-consistency
+## 2 Multi-view Photo-consistency
 
 - A __crucial requirement__ for photo-consistency measures is to compute photo-consistency on a set of images that see the __same__ 3D geometry.
 
-#### 2.1 Photo-consistency measures
+### 2.1 Photo-consistency measures
 
 - Summary of different __similarity measures__
 
@@ -75,7 +78,7 @@ This tutorial presents a hands-on view of the field of multi-view stereo with a 
     - guided filter [^He10]
     - Weighted median filter [^Ma13]
 
-#### 2.2 Visibility estimation in state-of-the-art algorithms
+### 2.2 Visibility estimation in state-of-the-art algorithms
 
 - Space-carving for visibility estimation [^Seitz97] [^Kutulakos00]
   - Given a 3D volume partitioned into a 3D grid of voxels, the volume is iteratively carved out by removing voxels that are not photo-consistent.
@@ -86,7 +89,7 @@ This tutorial presents a hands-on view of the field of multi-view stereo with a 
     - One popular approach is to use the current reconstructed geometry to compute occlusions (e.g., a z-buffer testing), select which views see which parts of the geometry, and iterate visibility estimation and reconstruction.
     - Another popular solutions is to rely on robust photo-consistency statistics without explicitly estimating occlusion.
 
-### 3 Algorithms: From Photo-Consistency to 3D Reconstruction
+## 3 Algorithms: From Photo-Consistency to 3D Reconstruction
 
 ||View-dependent texture-mapping|Free-viewpoint rendering|Ease of manipulation (e.g., merging/splitting)|
 |-|-|-|-|
@@ -103,7 +106,7 @@ This tutorial presents a hands-on view of the field of multi-view stereo with a 
   
 > [Robust Vision Challenge](http://robustvision.net/submit.php) 
 
-#### 3.1 Depthmap Reconstruction
+### 3.1 Depthmap Reconstruction
 
 - __Winner-Takes-All__ Depthmaps
   - Evaluate photo-consistency values throughout the depth range, and pick the depth value with the highest photo-consistency score for each pixel independently.
@@ -129,7 +132,7 @@ This tutorial presents a hands-on view of the field of multi-view stereo with a 
   - __Second order smoothness__ [^Woodford08]
     - MRF formulation, but a second order smoothness prior over triple cliques (i.e., three pixels) that enforces piece-wise planar surfaces
 
-#### 3.2 Point-cloud Reconstruction
+### 3.2 Point-cloud Reconstruction
 
 - A 3D point with a __surface normal__ estimation or a __local region__ support is referred to as an oriented point or a patch.
 
@@ -162,7 +165,7 @@ This tutorial presents a hands-on view of the field of multi-view stereo with a 
       - The first filter relies on visibility consistency.
       - The second filter enforces a weak form of regularization.
 
-#### 3.3 Volumetric data fusion
+### 3.3 Volumetric data fusion
 
 - __Volumetric surface extraction__ is flexible and the input 3D information can come from many different sources such as photo-consistency volumes, depthmaps, MVS point clouds, laser scanned 3D points, or any combination of those. It is a challenging task to fuse such diverse set of 3D measurements into a single clean mesh model with the right topology.
 - A standard yet powerful solution is to accumulate evidence in a 3D voxel grid and extract a surface model via Marching Cube algorithm.
@@ -186,7 +189,7 @@ This tutorial presents a hands-on view of the field of multi-view stereo with a 
   - If the 3D evidence is weak, this technique will miss thin structures due to the MRF regularization.
     - Solution: add a step to reinforce the evidence of structure by analyzing the gradient of exterior evidence. [^Jancosek11]
 
-#### 3.4 MVS Mesh Refinement
+### 3.4 MVS Mesh Refinement
 
 - Mesh refinement algorithms move the location of each vertex $$v_i$$ one by one or simultaneously, while minimizing an objective function defined over the mesh model.
 - The object function $$E(\{v_i\})$$ typically consists of 
@@ -209,7 +212,7 @@ This tutorial presents a hands-on view of the field of multi-view stereo with a 
   - Silhouettes often delineate a foreground object from background. 
   - Example: [^Hernandez04]
 
-### 4 Multi-view Stereo and Structure Priors
+## 4 Multi-view Stereo and Structure Priors
 
 - Our world is redundant with textureless and highly non-Lambertian objects that make MVS algorithms fail.
 - Strong structural regularities 
@@ -217,7 +220,7 @@ This tutorial presents a hands-on view of the field of multi-view stereo with a 
   - orthogonality
 - Change the definition of labels to enforce high-level structure priors such planarity, while still keeping the __submodularity__ to enable the simple application of graph-cuts technique.
 
-#### 4.1 Departure from Depthmap to Planemap
+### 4.1 Departure from Depthmap to Planemap
 
 - Manhattan-world stereo [^Furukawa09b]
   - The MRF formulation is used to estimate a plane ID per pixel, which is called a planemap as opposed to a depthmap.
@@ -226,21 +229,21 @@ This tutorial presents a hands-on view of the field of multi-view stereo with a 
   - Given the MRF formulation, the $$\alpha$$-expansion algorithm is used to minimize the energy and estimate a planemap. [^Boykov04] [^Boykov01]
 - Extended work allowing planes of arbitrary orientations [^Sinha09]
 
-#### 4.2 Departure from Planes to Geometric Primitives
+### 4.2 Departure from Planes to Geometric Primitives
 
 - They [^Zebedin08] estimate an elevation model or a height field representation of cities, which is formulated as a 2D MRF problem in a top down view. 
 - The formulation is very similar to the piecewise planar stereo algorithms in the previous section, where an MRF is used to assign a primitive ID, but with two key differences:
   - The first difference is that the domain is discretized by a grid of much larger rectangular cells based on the 3D line segments reconstructed by a multi-view line matching algorithm [^Baillard99]. A primitive ID is assigned to each cell, which has additional data-aware regularization effects.
   - The second difference is the handling of surfaces of revolution as geometric primitives, which may not be effective for arbitrary scenes.
 
-#### 4.3 Image Classification for Structure Priors
+### 4.3 Image Classification for Structure Priors
 
 - Image classification techniques can be employed to label an image into planar and non-planar regions, where structure priors (i.e., piecewise planarity) are enforced only for regions with planar classification. [^Gallup10]
   - They train a classifier based on the color and texture features to distinguish planar and non-planar surfaces, where both a simple k-nearest neighbor classifier and SVM classifier were tested and produced similar results.
 
-### 5 Software, Best Practices, and Successful Applications
+## 5 Software, Best Practices, and Successful Applications
 
-### 6 Limitations and Future Directions
+## 6 Limitations and Future Directions
 
 - Limitations
   - Lack of texture
@@ -252,7 +255,7 @@ This tutorial presents a hands-on view of the field of multi-view stereo with a 
   - Semantic modeling
   - Dynamic scene modeling
 
-### Literature
+## Literature
 
 [^Furukawa15]: Furukawa, Yasutaka, and Carlos Hernández. "Multi-view stereo: A tutorial." Foundations and Trends® in Computer Graphics and Vision 9.1-2 (2015): 1-148.
 

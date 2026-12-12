@@ -1,0 +1,30 @@
+---
+layout: null
+permalink: /llms.txt
+---
+# {{ site.title }}
+
+> {{ site.description }}
+
+A personal technical blog about visual SLAM, visual-inertial odometry, dense
+reconstruction, the mathematics behind them, and the C++ that implements them.
+Notes are plain, mostly self-contained write-ups; mathematics is rendered with KaTeX.
+
+## Notes
+{% for post in site.posts %}
+- [{{ post.title }}]({{ post.url | prepend: site.baseurl | prepend: site.url }}): {{ post.description | default: post.subtitle }}{% endfor %}
+
+## Pages
+- [Home]({{ '/' | prepend: site.url }})
+- [Archive]({{ '/archive/' | prepend: site.baseurl | prepend: site.url }})
+- [Tags]({{ '/tags/' | prepend: site.baseurl | prepend: site.url }})
+- [About]({{ '/about/' | prepend: site.baseurl | prepend: site.url }})
+
+## Series
+DSO: direct sparse odometry, read line by line.
+VIO: visual-inertial initialization, preintegration and optimization.
+Reconstruction: multi-view stereo from sparse to dense.
+Installation: build notes for the SLAM toolchain.
+
+## Usage
+Content is CC BY 4.0. If you use these notes, link back to the original page.

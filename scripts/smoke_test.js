@@ -1,0 +1,161 @@
+const { chromium } = require('playwright');
+
+const BASE = 'http://localhost:8080';
+const results = [];
+function check(name, ok, detail = '') {
+  results.push(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`);
+  return ok;
+}
+
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  const errors = [];
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  check('home: no horizontal overflow',
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+    await page.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
+  check('home: theme attribute set', !!(await page.getAttribute('html', 'data-theme')));
+  check('home: hero canvas sized', await page.evaluate(() => {
+    const c = document.querySelector('[data-shader]');
+    return !!c && c.width > 100 && c.height > 100;
+  }));
+  check('home: featured cards', (await page.locator('.card').count()) >= 3,
+    String(await page.locator('.card').count()));
+  check('home: no raw LaTeX in excerpts', await page.evaluate(() =>
+    !/\\begin\{|\\phi|\$\$/.test(document.querySelector('main, body').innerText)));
+  check('home: note rows', (await page.locator('.row').count()) > 20);
+  await page.screenshot({ path: '/tmp/shot-home-dark.png', fullPage: false });
+
+  // theme toggle
+  const initial = await page.getAttribute('html', 'data-theme');
+  await page.click('[data-theme-toggle]');
+  const toggled = await page.getAttribute('html', 'data-theme');
+  check('theme toggle flips theme', toggled !== initial, `${initial} -> ${toggled}`);
+  await page.screenshot({ path: '/tmp/shot-home-light.png' });
+  // persistence
+  await page.reload({ waitUntil: 'networkidle' });
+  check('theme persists after reload', (await page.getAttribute('html', 'data-theme')) === toggled);
+  await page.click('[data-theme-toggle]');
+
+  // search
+  await page.keyboard.press('Meta+k');
+  await page.waitForSelector('[data-search-dialog][open]');
+  await page.fill('[data-search-dialog] input', 'dso');
+  await page.waitForTimeout(600);
+  const hits = await page.locator('[data-search-results] a').count();
+  check('search returns results', hits > 0, String(hits));
+  const box = await page.locator('[data-search-dialog]').boundingBox();
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  check('search dialog is centred',
+    Math.abs(cx - 720) < 2 && Math.abs(cy - 450) < 2,
+    `centre ${Math.round(cx)},${Math.round(cy)}`);
+  await page.keyboard.press('Escape');
+
+  // post page
+  const post = '/2020/11/20/Rotation/';
+  await page.goto(BASE + post, { waitUntil: 'networkidle' });
+  check('post: no horizontal overflow',
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+    await page.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
+  const katex = await page.evaluate(() => ({
+    display: document.querySelectorAll('.katex-display').length,
+    errors: document.querySelectorAll('.katex-error').length,
+    inline: document.querySelectorAll('.katex').length,
+    raw: (document.querySelector('.prose').innerText.match(/\\begin\{|\\phi/g) || []).length
+  }));
+  check('post: KaTeX rendered', katex.display > 3 && katex.errors === 0,
+    JSON.stringify(katex));
+  check('post: no raw LaTeX left', katex.raw === 0, String(katex.raw));
+  check('post: code blocks decorated', (await page.locator('.code-block').count()) > 0,
+    String(await page.locator('.code-block').count()));
+  check('post: tables wrapped', await page.evaluate(() =>
+    [...document.querySelectorAll('.prose table')].every((t) => t.closest('.table-wrap'))));
+  check('post: TOC built', (await page.locator('[data-toc] a').count()) > 3,
+    String(await page.locator('[data-toc] a').count()));
+  check('post: series nav shown', (await page.locator('.series-nav').count()) === 1);
+  check('post: related posts', (await page.locator('.related .card').count()) >= 1);
+  await page.screenshot({ path: '/tmp/shot-post.png' });
+
+  // scroll sync of TOC
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight * 0.55));
+  await page.waitForTimeout(500);
+  check('post: TOC scroll spy active', (await page.locator('[data-toc] a.is-active').count()) > 0);
+  check('post: progress bar moved', await page.evaluate(() =>
+    parseFloat(getComputedStyle(document.querySelector('.progress')).transform.split(',')[0].replace(/[^0-9.]/g, '')) > 0.1));
+
+  // copy button
+  const copyLabel = await page.locator('.copy-btn').first().textContent();
+  check('post: copy button present', copyLabel.trim() === 'copy');
+
+  // mobile
+  const mob = await ctx.newPage();
+  await mob.setViewportSize({ width: 390, height: 844 });
+  mob.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await mob.goto(BASE + '/', { waitUntil: 'networkidle' });
+  check('mobile: no horizontal overflow', await mob.evaluate(() =>
+    document.documentElement.scrollWidth <= window.innerWidth + 1),
+    await mob.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
+  await mob.click('[data-nav-toggle]');
+  check('mobile: menu opens', await mob.evaluate(() => document.querySelector('.nav').classList.contains('is-open')));
+  await mob.screenshot({ path: '/tmp/shot-mobile.png' });
+  await mob.goto(BASE + post, { waitUntil: 'networkidle' });
+  check('mobile post: no horizontal overflow', await mob.evaluate(() =>
+    document.documentElement.scrollWidth <= window.innerWidth + 1),
+    await mob.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
+
+  // tags
+  await page.goto(BASE + '/tags/', { waitUntil: 'networkidle' });
+  await page.fill('[data-tag-filter]', 'vio');
+  await page.waitForTimeout(200);
+  const visibleGroups = await page.evaluate(() =>
+    [...document.querySelectorAll('[data-tag-group]')].filter((g) => !g.hidden).length);
+  check('tags: filter narrows groups', visibleGroups === 1, String(visibleGroups));
+
+  // archive
+  await page.goto(BASE + '/archive/', { waitUntil: 'networkidle' });
+  check('archive: 55 rows', (await page.locator('.row').count()) === 55,
+    String(await page.locator('.row').count()));
+
+  // series
+  await page.goto(BASE + '/series/', { waitUntil: 'networkidle' });
+  check('series: grouped lists', (await page.locator('.row').count()) > 10,
+    String(await page.locator('.row').count()));
+  check('series: no horizontal overflow', await page.evaluate(() =>
+    document.documentElement.scrollWidth <= window.innerWidth + 1));
+
+  // crawl every note at phone width
+  const notes = await page.evaluate(async () => (await (await fetch('/search.json')).json()).notes);
+  const bad = [];
+  const mathErrors = [];
+  const crawl = await ctx.newPage();
+  crawl.on('pageerror', (e) => errors.push('crawl: ' + e.message));
+  for (const note of notes) {
+    await crawl.setViewportSize({ width: 390, height: 844 });
+    await crawl.goto(BASE + note.url, { waitUntil: 'domcontentloaded' });
+    const row = await crawl.evaluate(() => ({
+      sw: document.documentElement.scrollWidth,
+      iw: window.innerWidth,
+      kerr: document.querySelectorAll('.katex-error').length,
+      pending: document.querySelectorAll('.kdmath:not(.is-rendered)').length,
+      rendered: document.querySelectorAll('.katex').length
+    }));
+    if (row.sw > row.iw + 1) bad.push(note.url + ' ' + row.sw + '>' + row.iw);
+    if (row.kerr || row.pending) mathErrors.push(note.url + ' err=' + row.kerr + ' pending=' + row.pending);
+  }
+  check('all notes: no mobile overflow', bad.length === 0, bad.slice(0, 4).join(' | '));
+  check('all notes: no KaTeX errors', mathErrors.length === 0, mathErrors.slice(0, 4).join(' | '));
+
+  check('no console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+
+  await browser.close();
+  console.log(results.join('\n'));
+  const failed = results.filter((r) => r.startsWith('FAIL')).length;
+  console.log(`\n${results.length - failed}/${results.length} passed`);
+  process.exit(failed ? 1 : 0);
+})();

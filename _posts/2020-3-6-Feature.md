@@ -6,23 +6,24 @@ author:     Tong
 catalog: true
 tags:
     - Technique
+description: "Feature detection from Harris corners to Shi-Tomasi and line-segment detectors, with non-maximum suppression."
 ---
 
 > https://www.vlfeat.org/
 
-### A combined corner and edge detector [^Harris88]
+## A combined corner and edge detector [^Harris88]
 
-#### Abstract
+### Abstract
 
 Consistency of image edge filtering is of prime importance for 3D interpretation of image sequences using feature tracking algorithms. To cater for image regions containing texture and isolated features, a combined corner and edge detector based on the local auto-correlation function is utilised, and it is shown to perform with good consistency on natural imagery.
 
-#### Corness function
+### Corness function
 
 $$
 R = \lambda_1 \lambda_2 - k(\lambda_1 + \lambda_2)^2 = det(M) - k\text{trace}^2 (M)
 $$
 
-#### Algorithm
+### Algorithm
 
 1. Compute derivatives in $$x$$ and $$y$$ directions ($$I_x$$, $$I_y$$) e.g. with Sobel filter
 2. Compute $$I_x^2$$, $$I_y^2$$, $$I_x I_y$$
@@ -31,7 +32,7 @@ $$
 5. Find points with large corner response ($$R$$ >threshold)
 6. Take the points of local maxima of $$R$$
 
-#### [Implementation](http://rpg.ifi.uzh.ch/teaching.html)
+### [Implementation](http://rpg.ifi.uzh.ch/teaching.html)
 
 ```matlab
 function scores = harris(img, patch_size, kappa)
@@ -61,7 +62,7 @@ scores = padarray(scores, [1+pr 1+pr]);
 end
 ```
 
-#### [Non-maximum suppression](http://rpg.ifi.uzh.ch/teaching.html)
+### [Non-maximum suppression](http://rpg.ifi.uzh.ch/teaching.html)
 
 ```matlab
 function keypoints = selectKeypoints(scores, num, r)
@@ -82,13 +83,13 @@ end
 end
 ```
 
-### Good Features to Track [^Shi94]
+## Good Features to Track [^Shi94]
 
-#### Abstract
+### Abstract
 
 No feature-based vision system can work unless good features can be identified and tracked from frame to frame. Although tracking itself is by and large a solved problem, selecting features that can be tracked well and correspond to physical points in the world is still hard. We propose a feature selection criterion that is optimal by construction because it is based on how the tracker works, and a feature monitoring method that can detect occlusions, disocclusions, and features that do not correspond to points in the world, These methods are based on a new tracking algorithm that extends previous Newton-Raphson style search methods to work under affine image transformations. We test performance with several simulations and experiments.
 
-#### Cornerness function
+### Cornerness function
 
 A corner can be then be identified by checking whether the minimum of the two eigenvalues of $$M$$ is larger than a certain user-defined threshold.
 
@@ -96,7 +97,7 @@ $$
 R = \min(\lambda_1, \lambda_2) > \text{threshold}
 $$
 
-#### [Implementation](http://rpg.ifi.uzh.ch/teaching.html)
+### [Implementation](http://rpg.ifi.uzh.ch/teaching.html)
 
 ```matlab
 function scores = shi_tomasi(img, patch_size)
@@ -130,21 +131,21 @@ scores = padarray(scores, [1+pr 1+pr]);
 end
 ```
 
-### Distinctive Image Features from Scale-Invariant Keypoints [^Lowe04]
+## Distinctive Image Features from Scale-Invariant Keypoints [^Lowe04]
 
-#### Abstract
+### Abstract
 
 This paper presents a method for extracting distinctive invariant features from images that can be used to perform reliable matching between different views of an object or scene. The features are invariant to image scale and rotation, and are shown to provide robust matching across a a substantial range of affine distortion, change in 3D viewpoint, addition of noise, and change in illumination. The features are highly distinctive, in the sense that a single feature can be correctly matched with high probability against a large database of features from many images. This paper also describes an approach to using these features for object recognition. The recognition proceeds by matching individual features to a database of features from known objects using a fast nearest-neighbor algorithm, followed by a Hough transform to identify clusters belonging to a single object, and finally performing verification through least-squares solution for consistent pose parameters. This approach to recognition can robustly identify objects among clutter and occlusion while achieving near real-time performance.
 
-### SURF: Speeded Up Robust Features [^Bay06]
+## SURF: Speeded Up Robust Features [^Bay06]
 
-#### Abstract
+### Abstract
 
 In this paper, we present a novel scale- and rotation-invariant interest point detector and descriptor, coined SURF (Speeded Up Robust Features). It approximates or even outperforms previously proposed schemes with respect to repeatability, distinctiveness, and robustness, yet can be computed and compared much faster. 
 
 This is achieved by relying on integral images for image convolutions; by building on the strengths of the leading existing detectors and descriptors (in casu, using a Hessian matrix-based measure for the detector, and a distribution-based descriptor); and by simplifying these methods to the essential. This leads to a combination of novel detection, description, and matching steps. The paper presents experimental results on a standard evaluation set, as well as on imagery obtained in the context of a real-life object recognition application. Both show SURF’s strong performance.
 
-#### Introduction
+### Introduction
 
 - Based on ideas similar to __SIFT__
 - Approximated computation for detection and descriptor (using box filter instead of original second order partial derivatives of a Gaussian)
@@ -153,13 +154,13 @@ This is achieved by relying on integral images for image convolutions; by buildi
   - Generally shorter descriptors
 
 
-### Fusing points and lines for high performance tracking [^Rosten05]
+## Fusing points and lines for high performance tracking [^Rosten05]
 
-#### Abstract
+### Abstract
 
 This paper addresses the problem of real-time 3D model-based tracking by combining point-based and edge-based tracking systems. We present a careful analysis of the properties of these two sensor systems and show that this leads to some non-trivial design choices that collectively yield extremely high performance.  In particular, we present amethod for integrating the two systems and robustly combining the pose estimates they produce. Further we show how online learning can be used to improve the performance of feature tracking. Finally, to aid real-time performance, we introduce the FAST feature detector which can perform full-frame feature detection at 400Hz. The combination of these techniques results in a system which is capable of tracking average prediction errors of 200 pixels. This level of robustness allows us to track very rapid motions,such as 50◦camera shake at 6Hz.
 
-#### Introduction
+### Introduction
 
 - __FAST__: Features from Accelrated Segment Test
 - Studies intensity of pixels on circle around candidate pixel C
@@ -169,15 +170,15 @@ This paper addresses the problem of real-time 3D model-based tracking by combini
 - Typically tests for __9__ contiguous pixels on a __16__-pixel circumference
 - __Very fas detector__ - in the order of 100 Mega-pixel/second
 
-### BRIEF: Binary Robust Independent Elementary Features [^Calonder10]
+## BRIEF: Binary Robust Independent Elementary Features [^Calonder10]
 
-#### Abstract
+### Abstract
 
 We propose to use binary strings as an efficient feature point descriptor, which we call BRIEF.We show that it is highly discriminative even when using relatively few bits and can be computed using simple intensity difference tests. Furthermore, the descriptor similarity can be evaluated using the Hamming distance, which is very efficient to compute, instead of the $$L_2$$ norm as is usually done.
 
 As a result, BRIEF is very fast both to build and to match. We compare it against SURF and U-SURF on standard benchmarks and show that it yields a similar or better recognition performance, while running in a fraction of the time required by either.
 
-#### Introduction
+### Introduction
 
 - Goal: high speed (in description and matching)
 - __Binary__ descriptor formation:
@@ -191,15 +192,15 @@ As a result, BRIEF is very fast both to build and to match. We compare it agains
 - __Pro:__ binary descriptor allows __very fast__ Hamming distance matching (count of the number of bits that are different in the descriptors matches)
 - __Cons__: Not scale/rotation invariant
 
-### BRISK: Binary Robust Invariant Scalable Keypoints [^Leutenegger11]
+## BRISK: Binary Robust Invariant Scalable Keypoints [^Leutenegger11]
 
-#### Abstract
+### Abstract
 
 Effective and efficient generation of keypoints from an image is a well-studied problem in the literature and forms the basis of numerous Computer Vision applications. Established leaders in the field are the SIFT and SURF algorithms which exhibit great performance under a variety of image transformations, with SURF in particular considered as the most computationally efficient amongst the highperformance methods to date.
 
 In this paper we propose BRISK, a novel method for keypoint detection, description and matching. A comprehensive evaluation on benchmark datasets reveals BRISK’s adaptive, high quality performance as in state-of-the-art algorithms, albeit at a dramatically lower computational cost (an order of magnitude faster than SURF in cases). The key to speed lies in the application of a novel scale-space FAST-based detector in combination with the assembly of a bit-string descriptor from intensity comparisons retrieved by dedicated sampling of each keypoint neighborhood.
 
-#### Introduction
+### Introduction
 
 - Detect corners in scale-space using FAST
 - Rotation and scale invariant
@@ -211,28 +212,28 @@ In this paper we propose BRISK, a novel method for keypoint detection, descripti
 - Detection and descriptor speed: ~10 times faster than SURF
 - Slower than BRIEF, but scale- and rotation-invariant
 
-### ORB: an efficient alternative to SIFT or SURF [^Rublee11]
+## ORB: an efficient alternative to SIFT or SURF [^Rublee11]
 
-#### Abstract
+### Abstract
 
 Feature matching is at the base of many computer vision problems, such as object recognition or structure from motion.  Current methods rely on costly descriptors for detection and matching. In this paper, we propose a very fast binary descriptor based on BRIEF, called ORB, which is rotation invariant and resistant to noise. We demonstrate through experiments how ORB is at two orders of magnitude faster than SIFT, while performing as well in many situations. The efficiency is tested on several real-world applications, including object detection and patch-tracking on a smart phone.
 
-#### Introduction
+### Introduction
 
 - Oriented FAST and Rotated BRIEF
 - Keypoint detector based on __FAST__
 - __BRIEF__ descriptors are _steered_ according to keypoint orientation (to provide rotation invariance)
 - Good binary features are learned by minimizing the correlation on a set of trainng patches. 
 
-#### Oriented FAST
+### Oriented FAST
 
 ```c++
 
 ```
 
-#### Rotated BRIEF
+### Rotated BRIEF
 
-#### [Implementation](https://github.com/gaoxiang12/slambook2/blob/master/ch7/orb_self.cpp)
+### [Implementation](https://github.com/gaoxiang12/slambook2/blob/master/ch7/orb_self.cpp)
 
 ```c++
 #include <cassert>
@@ -626,15 +627,15 @@ int main(int arg, char** argv) {
 ```
 
 
-### FREAK: Fast Retina Keypoint [^Alahi12]
+## FREAK: Fast Retina Keypoint [^Alahi12]
 
-#### Abstract
+### Abstract
 
 A large number of vision applications rely on matching keypoints across images. The last decade featured an arms-race towards faster and more robust keypoints and association algorithms: Scale Invariant Feature Transform (SIFT)[^Lowe04], Speed-up Robust Feature (SURF)[^Bay06], and more recently Binary Robust Invariant Scalable Keypoints (BRISK)[^Leutenegger11] to name a few. These days, the deployment of vision algorithms on smart phones and embedded devices with low memory and computation complexity has even upped the ante: the goal is to make descriptors faster to compute, more compact while remaining robust to scale, rotation and noise.
 
 To best address the current requirements, we propose a novel keypoint descriptor inspired by the human visual system and more precisely the retina, coined Fast Retina Keypoint (FREAK). A cascade of binary strings is computed by efficiently comparing image intensities over a retinal sampling pattern. Our experiments show that FREAKs are in general faster to compute with lower memory load and also more robust than SIFT, SURF or BRISK. They are thus competitive alternatives to existing keypoints in particular for embedded applications.
 
-#### Introduction
+### Introduction
 
 - Rotation and scale invariant
   - Fast, compact and robust keypoint descriptor
@@ -646,13 +647,13 @@ To best address the current requirements, we propose a novel keypoint descriptor
   - Coarse-to-fine matching (cascaded approach): first compare the first 128 bits; if distance smaller than threshold, proceed to compare the next bits, etc.
 - Faster to compute, less memory and more robust than SIFT, SURF or BRISK
 
-### LIFT: Learned Invariant Feature Transform [^Yi16]
+## LIFT: Learned Invariant Feature Transform [^Yi16]
 
-#### Abstract
+### Abstract
 
 We introduce a novel Deep Network architecture that implements the full feature point handling pipeline, that is, detection, orientation estimation, and feature description. While previous works have successfully tackled each one of these problems individually, we show how to learn to do all three in a unied manner while preserving end-to-end differentiability. We then demonstrate that our Deep pipeline outperforms state-of-the-art methods on a number of benchmark datasets, without the need of retraining.
 
-#### Introduction
+### Introduction
 
 - Rotation, scale, viewpoint and illumination invariant
   - Learning-based method which does both keypoint detection (__in scale space__) and description.
@@ -661,50 +662,50 @@ We introduce a novel Deep Network architecture that implements the full feature 
   - __Illumination invariance__ is achieved by randomizing illuminations during training.
   - LIFT keypoints showed the best matching score and repeatability. Even better than SIFT.
 
-### LSD: a line segment detector [^Gioi08][^Gioi12]
+## LSD: a line segment detector [^Gioi08][^Gioi12]
 
-#### Abstract
+### Abstract
 
 We propose a linear-time line segment detector that gives accurate results, a controlled number of false detections, and requires no parameter tuning. This algorithm is tested and compared to state-of-the-art algorithms on a wide set of natural images.
 
-#### Introduction
+### Introduction
 
 The aim of this paper is to present a linear-time algorithm that cumulates most of the advantages of the previous algorithms without their drawbacks. The Burns et al.[^Burns86] line segment finder, that made a breakthrough in the extraction of the line segments, will be improved and combined with a validation criterion inspired from Desolneux et al[^Desolneux00][^Desolneux02][^Desolneux03][^Desolneux08]. The result is LSD, a linear-time line segment detector that requires no parameter tuning and gives accurate results.
 
-#### Line-Support Regions
+### Line-Support Regions
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/region_grow.PNG)
+![Region growing segmentation of an image](/img/region_grow.PNG)
 
-#### Rectangular approximation of regions
+### Rectangular approximation of regions
 
-#### Line Segment Validation
+### Line Segment Validation
 
-#### The complete LSD algorithm
+### The complete LSD algorithm
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/LSD_line_segment_detector.PNG)
+![LSD line segment detector output](/img/LSD_line_segment_detector.PNG)
 
-### An efficient and robust line segment matching approach based on LBD descriptor and pairwise geometric consistency [^Zhang13]
+## An efficient and robust line segment matching approach based on LBD descriptor and pairwise geometric consistency [^Zhang13]
 
-#### Abstract
+### Abstract
 
 We present a line matching algorithm which utilizes both the local appearance of lines and their geometric attributes. To overcome the problem of segment fragmentation and geometric variation, we extract lines in the scale space. To depict the local appearance of lines, we design a novel line descriptor called _Line Band Descriptor_ (LBD). To evaluate the pairwise geometric consistency, we define the pairwise geometric attributes between line pairs. Then we built a relational graph for candidate line matches and employ a spectral technique to solve this matching problem efficiently. The advantages of the proposed algorithm are as follows:
     1. it’s robust to image transformations because of the multi-scale line detection strategy;
     2. it’s efficient because the designed LBD descriptor is fast to compute and the appearance similarities reduce the dimension of the graph matching problem;
     3. it’s accurate even for low-texture images because of the pairwise geometric consistency evaluation.
 
-### SuperPoint: Self-Supervised Interest Point Detection and Description [^DeTone18]
+## SuperPoint: Self-Supervised Interest Point Detection and Description [^DeTone18]
 
-#### Abstract    
+### Abstract    
 
 This paper presents a self-supervised framework for training interest point detectors and descriptors suitable for a large number of multiple-view geometry problems in computer vision. As opposed to patch-based neural networks, our fully-convolutional model operates on full-sized images and jointly computes pixel-level interest point locations and associated descriptors in one forward pass. We introduce Homographic Adaptation, a multi-scale, multihomography approach for boosting interest point detection repeatability and performing cross-domain adaptation (e.g., synthetic-to-real). Our model, when trained on the MS-COCO generic image dataset using Homographic Adaptation, is able to repeatedly detect a much richer set of interest points than the initial pre-adapted deep model and any other traditional corner detector. The final system gives rise to state-of-the-art homography estimation results on HPatches when compared to LIFT, SIFT and ORB.
 
-#### Introduction
+### Introduction
 
 - Joint regression of keypoint location and descriptors
 - Trained on synthetic images and refined on homographies of real images
 - Detector less accurate than SIFT, but descriptor shown to outperform SIFT
 
-### Literature
+## Literature
 
 [^Burns86]: J.B. Burns, A.R. Hanson, and E.M. Riseman, “Extracting Straight Lines,” IEEE Trans. Pattern Analysis and Machine Intelligence, vol. 8, no. 4, pp. 425 -455, July 1986.
 

@@ -1,22 +1,36 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="{{ site.lang | default: 'en' }}">
 {% include head.html %}
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" data-progress aria-hidden="true"></div>
 
-<!-- hack iOS CSS :active style -->
-<body ontouchstart="">
+  {% include nav.html %}
 
-    {% include nav.html %}
+  {{ content }}
 
-    {{ content }}
+  {% include footer.html %}
 
-    {% include footer.html %}
-
-
-<!-- Image to hack wechat -->
-<img src="/img/apple-touch-icon.png" width="0" height="0" />
-<!-- Migrate from head to bottom, no longer block render and still work -->
-
+  <script src="{{ '/assets/js/site.js' | prepend: site.baseurl }}" defer></script>
+  {%- assign needs_math = false -%}
+  {%- if page.layout == 'post' and content contains 'kdmath' -%}
+    {%- assign needs_math = true -%}
+  {%- endif %}
+  {%- if needs_math %}
+  <script src="{{ '/assets/vendor/katex/katex.min.js' | prepend: site.baseurl }}" defer></script>
+  <script src="{{ '/assets/js/math.js' | prepend: site.baseurl }}" defer></script>
+  {%- endif %}
+  {%- if page.shader %}
+  <script src="{{ '/assets/js/hero-shader.js' | prepend: site.baseurl }}" defer></script>
+  {%- endif %}
+  {%- if site.service-worker %}
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('{{ "/sw.js" | prepend: site.baseurl }}').catch(function () {});
+      });
+    }
+  </script>
+  {%- endif %}
 </body>
-
 </html>

@@ -6,11 +6,12 @@ author:     Tong
 catalog: true
 tags:
     - SLAM
+description: "Particle filters approximate the posterior with random samples: the derivation, resampling, and the practical caveats."
 ---
 
 > <<Probablistic Robotics>>
 
-### Introduction
+## Introduction
 
 The key idea of particle filter is to represent the posterior $$b e l\left(x_{t}\right)$$ by a set of random state samples drawn from this posterior.
 
@@ -20,15 +21,15 @@ $$
 \mathcal{X}_{t} :=x_{t}^{[1]}, x_{t}^{[2]}, \ldots, x_{t}^{[M]}
 $$
 
-### Algorithm
+## Algorithm
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/post-particle-filter.PNG?token=AEVZO3LOVFHVDISFO66GSUK6NRROW)
+![Particle filter sampling and resampling](/img/post-particle-filter.PNG)
 
 $$w_{t}^{[m]}$$ is called _importance factor_.
 
 The real trick of the particle filter is  _resampling_ or _importance resampling_. The algorithm draws with replacement $$M$$ particles from the temporary set $$\overline{\mathcal{X}}_{t}$$. The probability of drawing each particles is given by its importance weight.
 
-### Properties
+## Properties
 
 1. The first approximation error relates to the fact that only finitely many particles are used.
 
@@ -38,7 +39,7 @@ The real trick of the particle filter is  _resampling_ or _importance resampling
 
 4. A fourth and final disadvantage is known as the _particle deprivation problem_. Particle deprivation occurs as the result of random resampling: an unlucky series of random numbers can wipe out all particles near the true state. A popular solution to this problem is to add a small number of randomly generated particles into the set after each resampling process, regardless of the actual sequence of motion and measurement commands.
 
-### Implementation (Python)
+## Implementation (Python)
 
 ```python
 #!/usr/bin/env python
@@ -144,4 +145,4 @@ class ParticleFilter():
             self.particles = new_particles    
 ```
 
-### Implementation (C++)
+## Implementation (C++)

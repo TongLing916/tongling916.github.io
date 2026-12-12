@@ -1,25 +1,28 @@
 ---
 layout:     post
-title:      "Probablistic Depth Estimation"
+title:      "Probabilistic Depth Estimation"
 date:       2020-4-28
 author:     Tong
 catalog: true
 tags:
     - Reconstruction
+description: "Probabilistic depth estimation for dense reconstruction: the REMODE formulation and its uncertainty model."
+series: Reconstruction
+series_order: 5
 ---
 
-### [Video-based, Real-Time Multi View Stereo](http://www.george-vogiatzis.org/) [^Vogiatzis11]
+## [Video-based, Real-Time Multi View Stereo](http://www.george-vogiatzis.org/) [^Vogiatzis11]
 
-#### Abstract
+### Abstract
 
 We investigate the problem of obtaining a dense reconstruction in real-time, from a live video stream. In recent years, Multi-view stereo (MVS) has received considerable attention and a number of methods have been proposed. However, most methods operate under the assumption of a relatively sparse set of still images as input and unlimited computation time. Video based MVS has received less attention despite the fact that video sequences offer significant benefits in terms of usability of MVS systems. In this paper we propose a novel video based MVS algorithm that is suitable for real-time, interactive 3d modeling with a hand-held camera. The key idea is a per-pixel, probabilistic depth estimation scheme that updates posterior depth distributions with every new frame. The current implementation is capable of updating 15 million distributions per second. We evaluate the proposed method against the state-of-the-art real-time MVS method and show improvement in terms of accuracy.
 
-#### Gaussian + Uniform Mixture Model
+### Gaussian + Uniform Mixture Model
 
 
-### Application - [SVO](https://github.com/uzh-rpg/rpg_svo)
+## Application - [SVO](https://github.com/uzh-rpg/rpg_svo)
 
-#### Initialize Seed
+### Initialize Seed
 
 ```c++
 struct Seed
@@ -52,7 +55,7 @@ Seed::Seed(Feature* ftr, float depth_mean, float depth_min) :
 {}
 ```
 
-#### Search along Epipolar Line
+### Search along Epipolar Line
 
 
 ```c++
@@ -70,7 +73,7 @@ if (!matcher_.findEpipolarMatchDirect(*it->ftr->frame, *frame, *it->ftr,
 }
 ```
 
-#### Compute Uncertainty
+### Compute Uncertainty
 
 ```c++
 const double focal_length = frame->cam_->errorMultiplier2();
@@ -103,7 +106,7 @@ double DepthFilter::computeTau(const SE3& T_ref_cur, const Vector3d& f,
 }
 ```
 
-#### Update Seed
+### Update Seed
 
 ```c++
 double tau_inverse = 0.5 * (1.0 / max(0.0000001, z - tau) - 1.0 / (z + tau));
@@ -142,7 +145,7 @@ void DepthFilter::updateSeed(const float x, const float tau2, Seed* seed) {
 }
 ```
 
-#### Create Point
+### Create Point
 
 ```c++
 // if the seed has converged, we initialize a new candidate point and remove the seed
@@ -158,6 +161,6 @@ if (sqrt(it->sigma2) < it->z_range / options_.seed_convergence_sigma2_thresh) {
 }
 ```
 
-### Literature
+## Literature
 
 [^Vogiatzis11]: G. Vogiatzis and C. Hernandez, _Video-based, real-time multi-view stereo_, Image and Vision Computing, vol. 29, no. 7, 2011.

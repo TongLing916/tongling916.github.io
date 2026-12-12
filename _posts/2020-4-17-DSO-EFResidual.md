@@ -6,19 +6,22 @@ author:     Tong
 catalog: true
 tags:
     - DSO
+description: "EFResidual in DSO: how a residual is frozen when a point is removed, and the formula behind that bookkeeping."
+series: DSO
+series_order: 5
 ---
 
 > [Direct sparse odometry](https://vision.in.tum.de/research/vslam/dso)
 
-### Variable
+## Variable
 
 | Variable | Formula                                                                                                                                                                                                                                                                      | Description |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | `JpJdF`  | $$\begin{bmatrix} (\frac{\partial r_{ji}}{\partial \boldsymbol{\xi}_{ji}})^T\frac{\partial r_{ji}}{\partial \rho_{i}} \\ (\frac{\partial r_{ji}}{\partial \begin{bmatrix} -e^{a_{ji}} \\ -b_{ji}\end{bmatrix}})^{T}\frac{\partial r_{ji}}{\partial \rho_{i}} \end{bmatrix}$$ |             |
 
-### Function
+## Function
 
-### void fixLinearizationF()
+## void fixLinearizationF()
 
 ```c++
 /** \brief Fix a point's residual */

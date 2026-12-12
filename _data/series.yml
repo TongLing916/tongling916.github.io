@@ -1,0 +1,15 @@
+# Optional blurbs for the series shown on the home page and /series/.
+# Series themselves are derived from `series:` in post front matter, so you can
+# start a new one at any time without touching this file. Entries here only add
+# a description; posts with `series:` but no entry get a generic blurb.
+
+DSO:
+  blurb: "Direct Sparse Odometry, read one class at a time."
+VIO:
+  blurb: "Visual-inertial estimation, from initialization to optimization."
+Reconstruction:
+  blurb: "From sparse structure to dense multi-view stereo."
+Installation:
+  blurb: "Build notes for the SLAM stack, errors included."
+Cheatsheet:
+  blurb: "Formulas worth keeping within reach."

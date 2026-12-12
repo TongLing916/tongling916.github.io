@@ -6,13 +6,16 @@ author:     Tong
 catalog: true
 tags:
     - DSO
+description: "The Jacobians of the DSO energy functional, derived term by term."
+series: DSO
+series_order: 3
 ---
 
 > [Direct sparse odometry](https://vision.in.tum.de/research/vslam/dso)
 
 > Foreknowledge about Lie groups and Lie algebra can be found [here](http://tongling916.github.io/2020/04/02/Jacobian-Matrices/)
 
-### Photometric Error
+## Photometric Error
 
 $$
 E_{\mathbf{p} j}:=\sum_{\mathbf{p} \in \mathcal{N}_{\mathrm{p}}} w_{\mathbf{p}}\left\|\left(I_{j}\left[\mathbf{p}^{\prime}\right]-b_{j}\right)-\frac{t_{j} e^{a_{j}}}{t_{i} e^{a_{i}}}\left(I_{i}[\mathbf{p}]-b_{i}\right)\right\|_{\gamma}
@@ -51,7 +54,7 @@ $$
 | $$b_{ji} = b_{j} - e^{a_{ji}}b_{i}$$                  | $$b_{ji}$$ is an affine tranfer parameter from $$i$$ to $$j$$ |
 | $$\omega_{h}$$                                        | Huber weight, considered a constant                           |
 
-### Preparation
+## Preparation
 
 Suppose camera $$i$$'s coordinate system is the same as the world coodinate system, then we have
 
@@ -88,7 +91,7 @@ $$
 | $$\mathbf{p}^w$$                                                              | point position in the world coodinate system        |
 
 
-### Relative Camera Pose
+## Relative Camera Pose
 
 $$
 \frac{\partial r_{ji}}{\partial \boldsymbol{\xi}_{ji}} = \frac{\partial r_{ji}}{\partial \mathbf{p}_{j}} \frac{\partial \mathbf{p}_{j}}{\partial \boldsymbol{\xi}_{ji}}
@@ -231,7 +234,7 @@ $$ where
 $$m_x = \omega_{h} g^j_x f_x, \quad m_y = \omega_{h} g^j_y f_y
 $$
 
-### Absolute Camera Pose
+## Absolute Camera Pose
 
 $$\frac{\partial r_{ji}}{\partial \boldsymbol{\xi}_{iw}} = \frac{\partial r_{ji}}{\partial \boldsymbol{\xi}_{ji}}\frac{\partial \boldsymbol{\xi}_{ji}}{\partial \boldsymbol{\xi}_{iw}} $$
 
@@ -263,7 +266,7 @@ $$
 \end{aligned}
 $$
 
-### Relative Photometric Parameters
+## Relative Photometric Parameters
 
 $$
 \begin{aligned}
@@ -272,7 +275,7 @@ $$
 \end{aligned}
 $$
 
-### Absolute Photometric Parameters
+## Absolute Photometric Parameters
 
 In the real implementation of DSO, the derivative wrt. the absolute photometric values are computed in a __weird__ way as follows
 
@@ -309,7 +312,7 @@ $$
 $$
 
 
-### Inverse Depth
+## Inverse Depth
 
 $$
 \begin{aligned}
@@ -404,7 +407,7 @@ where
 $$m_x = \omega_{h} g^j_x f_x, \quad m_y = \omega_{h} g^j_y f_y
 $$
 
-### Intrinsic parameters
+## Intrinsic parameters
 
 $$
 \frac{\partial \mathbf{p}_{j}}{\partial \mathbf{C}} = \begin{bmatrix}
@@ -503,9 +506,9 @@ $$\begin{aligned}
 \end{aligned}$$
 
 
-### Complete Jacobian
+## Complete Jacobian
 
-#### Initialization
+### Initialization
 
 - For each optimization, we have total `8 + N` variables to optmize, i.e., `6` for the relative pose $$\mathbf{T}_{ji}$$, `2` for the relative photometric parameters $$a_{ji}, b_{ji}$$, `N` for inverse depths of `N` points of interest.
 
@@ -533,6 +536,6 @@ $$
 $$
 
 
-#### Sliding Window Optimization
+### Sliding Window Optimization
 
 Suppose that we have totally `M` frames, `N` points, `L` residuals, then our Jacobian is a $$L \times (4 + 8 * M + N)$$ matrix, because a camera has `4` intrinsic parameters ($$f_x, f_y, c_x, c_y$$), every frame has a pose (`6` DoF) and `2` photometric parameters ($$a, b$$), and every point has `1` inverse depth wrt. its host frame (in which it was first time observed).

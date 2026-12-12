@@ -6,15 +6,16 @@ author:     Tong
 catalog: true
 tags:
     - C++
+description: "C++ rules of thumb: the rule of three, const correctness, RAII and the details that bite in real code."
 ---
 
-### [Rule of Three](https://stackoverflow.com/questions/4172722/what-is-the-rule-of-three)
+## [Rule of Three](https://stackoverflow.com/questions/4172722/what-is-the-rule-of-three)
 
 - __Rule of three__: If you need to explicitly declare either the destructor, copy constructor or copy assignment operator yourself, you probably need to explicitly declare all three of them.
 - __Rule of five__: From C++11 on, an object has 2 extra special member functions: the move constructor and move assignment. The rule of five states to implement these functions as well.
 - __Rule of zero__: The zero part of the rule states that you are allowed to not write any of the special member functions when creating your class.
 
-### [Copy-and-Swap Idiom](https://stackoverflow.com/questions/3279543/what-is-the-copy-and-swap-idiom)
+## [Copy-and-Swap Idiom](https://stackoverflow.com/questions/3279543/what-is-the-copy-and-swap-idiom)
 
 > [public friend swap member function](https://stackoverflow.com/questions/5695548/public-friend-swap-member-function)
 
@@ -67,15 +68,15 @@ class dumb_array {
 };
 ```
 
-### [explicit](https://stackoverflow.com/questions/121162/what-does-the-explicit-keyword-mean/121163#121163)
+## [explicit](https://stackoverflow.com/questions/121162/what-does-the-explicit-keyword-mean/121163#121163)
 
-### [initialization list](https://stackoverflow.com/questions/12697625/how-the-try-catch-in-initialization-list-works)
+## [initialization list](https://stackoverflow.com/questions/12697625/how-the-try-catch-in-initialization-list-works)
 
-### [numeric_limits](https://en.cppreference.com/w/cpp/types/numeric_limits/min)
+## [numeric_limits](https://en.cppreference.com/w/cpp/types/numeric_limits/min)
 
 - `std::numeric_limits<float>::min()` returns the minimum positive normalized value. To find the value that has no values less than it, use `std::numeric_limits<float>::lowest()`. 
 
-### [accumulate](https://en.cppreference.com/w/cpp/algorithm/accumulate)
+## [accumulate](https://en.cppreference.com/w/cpp/algorithm/accumulate)
 
 - The type of the initial value is very __important__.
 
@@ -94,23 +95,23 @@ int main() {
 }
 ```
 
-### [Comparator](https://en.cppreference.com/w/cpp/named_req/Compare)
+## [Comparator](https://en.cppreference.com/w/cpp/named_req/Compare)
 
 > [Error: "invalid comparator" when sorting using custom comparison function](https://stackoverflow.com/questions/32263560/errorinvalid-comparator-when-sorting-using-custom-comparison-function)
 
 - `std::sort` requires a [strict weak ordering](https://en.cppreference.com/w/cpp/named_req/Compare). For a strict weak ordering, `comp(x, x)` must be false.
 
 
-### Thread safe
+## Thread safe
 
 1. [Is `std::shared_ptr` thread-safe?](https://stackoverflow.com/questions/9127816/stdshared-ptr-thread-safety-explained)
 2. [`std::atomic(std::shared_ptr)`](https://en.cppreference.com/w/cpp/memory/shared_ptr/atomic2)
 
-### Circular Dependency
+## Circular Dependency
 
 If both two classes contain the `shared_ptr` of the other class, then these two classes will not be deleted eventually, causing __memory leak__.
 
-#### Problematic Codes
+### Problematic Codes
 
 ```c++
 #include <iostream>
@@ -152,7 +153,7 @@ int main() {
 
 When we run the codes, we will notice the destruction will not be called.
 
-#### Improved Codes
+### Improved Codes
 
 ```c++
 #include <iostream>
@@ -200,17 +201,17 @@ int main() {
 }
 ```
 
-### static_cast vs. dynamic_cast
+## static_cast vs. dynamic_cast
 
 > [Different cast](https://stackoverflow.com/questions/332030/when-should-static-cast-dynamic-cast-const-cast-and-reinterpret-cast-be-used)
 
-#### Summary
+### Summary
 
 1. [`dynamic_cast`](http://tongling916.github.io/2019/08/25/C++/#%E8%BF%90%E8%A1%8C%E6%97%B6%E7%B1%BB%E5%9E%8B%E8%AF%86%E5%88%AB)主要在基类和子类间转换起作用．
 2. `static_cast`可以将一个指向基类的基类指针转换成子类指针，但是，__如果子类包含新的`virtual`函数__，我们调用这个函数时，程序会崩溃，否则，没关系（__但是基类中的`virtual`函数不会被重载__）．
 3. 如果用`dynamic_cast`将一个指向基类的基类指针强行转换成子类指针，我们会得到一个空指针．
 
-#### Example 1 - 指向基类的基类指针->子类指针
+### Example 1 - 指向基类的基类指针->子类指针
 
 - 子类不包含新的virtual函数
 
@@ -314,7 +315,7 @@ I am a Parent!
 Segmentation fault (core dumped)
 ```
 
-#### Example 2 - 指向子类的基类指针->子类指针
+### Example 2 - 指向子类的基类指针->子类指针
 
 - 子类不包含新的virtual函数
 
@@ -416,7 +417,7 @@ I am a Child!
 Child Only!
 ```
 
-### Error with multiple definitions of function
+## Error with multiple definitions of function
 
 - Problematic source code
 
@@ -902,7 +903,7 @@ public:
 };
 ```
 
-### [`emplace_back` vs. `push_back`](https://en.cppreference.com/w/cpp/container/vector/emplace_back)
+## [`emplace_back` vs. `push_back`](https://en.cppreference.com/w/cpp/container/vector/emplace_back)
 
 > [Why would I ever use push_back instead of emplace_back?](https://stackoverflow.com/questions/10890653/why-would-i-ever-use-push-back-instead-of-emplace-back)
 
@@ -919,18 +920,18 @@ int main() {
 }
 ```
 
-### [Operator Overloading](https://en.cppreference.com/w/cpp/language/operators)
+## [Operator Overloading](https://en.cppreference.com/w/cpp/language/operators)
 
 1. `operator[]` can __only__ have one argument, while `operator()` can have multiple.
 
-### [new](https://en.cppreference.com/w/cpp/language/new)
+## [new](https://en.cppreference.com/w/cpp/language/new)
 
-#### [new operator](https://docs.microsoft.com/en-us/cpp/cpp/new-operator-cpp?view=msvc-160)
+### [new operator](https://docs.microsoft.com/en-us/cpp/cpp/new-operator-cpp?view=msvc-160)
 
 - Call `operator new` and corresponding constructors
 - Cannot be overloaded
 
-#### [operator new]((https://en.cppreference.com/w/cpp/memory/new/operator_new))
+### [operator new]((https://en.cppreference.com/w/cpp/memory/new/operator_new))
 
 - Allocate memory but does not call constructor
 - Can be overloaded
@@ -986,7 +987,7 @@ int main() {
 ```
 
 
-#### `placement new`
+### `placement new`
 
 > [What are uses of placement new?](https://stackoverflow.com/questions/362953/what-are-uses-of-the-c-construct-placement-new)
 
@@ -1046,8 +1047,8 @@ void someCode() {
 }
 ```
 
-### [enable_if](https://en.cppreference.com/w/cpp/types/enable_if)
+## [enable_if](https://en.cppreference.com/w/cpp/types/enable_if)
 
 > [enable_if](https://docs.microsoft.com/en-us/cpp/standard-library/enable-if-class?view=msvc-160)
 
-### [SFINAE](https://en.cppreference.com/w/cpp/language/sfinae) - Substitution Failure Is Not An Error
+## [SFINAE](https://en.cppreference.com/w/cpp/language/sfinae) - Substitution Failure Is Not An Error

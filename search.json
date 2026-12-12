@@ -1,0 +1,20 @@
+---
+layout: null
+---
+{
+  "site": {{ site.title | jsonify }},
+  "description": {{ site.description | jsonify }},
+  "url": {{ site.url | jsonify }},
+  "notes": [
+    {%- for post in site.posts %}
+    {
+      "title": {{ post.title | jsonify }},
+      "url": {{ post.url | prepend: site.baseurl | jsonify }},
+      "date": {{ post.date | date: "%Y-%m-%d" | jsonify }},
+      "description": {{ post.description | default: post.subtitle | default: "" | strip_html | normalize_whitespace | jsonify }},
+      "tags": {{ post.tags | jsonify }},
+      "series": {{ post.series | default: "" | jsonify }}
+    }{% unless forloop.last %},{% endunless %}
+    {%- endfor %}
+  ]
+}

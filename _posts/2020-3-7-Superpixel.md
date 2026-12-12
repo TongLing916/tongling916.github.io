@@ -6,16 +6,16 @@ author:     Tong
 catalog: true
 tags:
     - Technique
+description: "Superpixel algorithms compared: SLIC, Manifold SLIC, TurboPixels and structure-sensitive segmentation."
 ---
 
+## Manifold SLIC: A Fast Method to Compute Content-Sensitive Superpixel [^Liu18]
 
-### Manifold SLIC: A Fast Method to Compute Content-Sensitive Superpixel [^Liu18]
-
-#### Abstract
+### Abstract
 
 Superpixels are perceptually meaningful atomic regions that can effectively capture image features. Among various methods for computing uniform superpixels, _simple linear iterative clustering_ (SLIC) is popular due to its simplicity and high performance. In this paper, we extend SLIC to compute content-sensitive superpixels, i.e., small superpixels in content-dense regions (e.g., with high intensity or color variation) and large superpixels in content-sparse regions. Rather than the conventional SLIC method that clusters pixels in $$\mathbb{R}^{5}$$, we map the image $$I$$ to a 2-dimensional manifold $$\mathcal{M} \subset \mathbb{R}^{5}$$, whose area elements are a good measure of the content density in $$I$$. We propose an efficient method to compute _restricted centroidal Voronoi tessellation_ (RCVT) — a uniform tessellation — on $$\mathcal{M}$$, which induces the content-sensitive superpixels in $$I$$. Unlike other algorithms that characterize content-sensitivity by geodesic distances, manifold SLIC tackles the problem by measuring areas of Voronoi cells on $$\mathcal{M}$$, which can be computed at a very low cost. As a result, it runs 10 times faster than the state-of-the-art content-sensitive superpixels algorithm. We evaluate manifold SLIC and seven representative methods on the BSDS500 benchmark and observe that our method outperforms the existing methods.
 
-#### Introduction
+### Introduction
 
 Our key idea is to represent the image $$I$$ as a 2-mainifold $$\mathcal{M}$$ embedded in the combined color and image space $$\mathbb{R}^{5}$$, on which the area elements are a good measure of content density in $$I$$.
 
@@ -23,24 +23,24 @@ We develop an efficient algorithm to compute restricted CVT — a uniform tessel
 
 Unlike other algorithms that characterize content-sensitivity by geodesic distances, manifold SLIC addresses the problem by measuring areas of Voronoi cells on $$\mathcal{M}$$, which can be computed at a very low cost.
 
-#### Algorithm
+### Algorithm
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/Manifold_SLIC.PNG)
+![Manifold SLIC superpixel segmentation](/img/Manifold_SLIC.PNG)
 
-### Structure-sensitive superpixels via geodesic distance [^Wang13]
+## Structure-sensitive superpixels via geodesic distance [^Wang13]
 
-#### Abstract
+### Abstract
 
 Segmenting images into superpixels as supporting regions for feature vectors and primitives to reduce computational complexity has been commonly used as a fundamental step in various image analysis and computer vision tasks. In this paper, we describe the structure-sensitive superpixel technique by exploiting Lloyd’s algorithm with the geodesic distance. Our method generates smaller superpixels to achieve relatively low under-segmentation in structuredense regions with high intensity or color variation, and produces larger segments to increase computational efficiency in structure-sparse regions with homogeneous appearance. We adopt geometric flows to compute geodesic distances amongst pixels. In the segmentation procedure, the density of over-segments is automatically adjusted through iteratively optimizing an energy functional that embeds color homogeneity, structure density. Comparative experiments with the Berkeley database show that the proposed algorithm outperforms the prior arts while offering a comparable computational efficiency as TurboPixels. Further applications in image compression, object closure extraction and video segmentation demonstrate the effective extensions of our approach.
 
 
-### SLIC Superpixels Compared to State-of-the-art Superpixel Methods[^Achanta12]
+## SLIC Superpixels Compared to State-of-the-art Superpixel Methods[^Achanta12]
 
-#### Abstract
+### Abstract
 
 Computer vision applications have come to rely increasingly on superpixels in recent years, but it is not always clear what constitutes a good superpixel algorithm. In an effort to understand the benefits and drawbacks of existing methods, we empirically compare five state-of-the-art superpixel algorithms for their ability to adhere to image boundaries, speed, memory efficiency, and their impact on segmentation performance. We then introduce a new superpixel algorithm, _simple linear iterative clustering_ (SLIC), which adapts a k-means clustering approach to efficiently generate superpixels. Despite its simplicity, SLIC adheres to boundaries as well as or better than previous methods. At the same time, it is faster and more memory efficient, improves segmentation performance, and is straightforward to extend to supervoxel generation.
 
-#### Existing superpixel methods
+### Existing superpixel methods
 
 - Graph-based algorithms: Graph-based approaches to superpixel generation treat each pixel as a node in a graph. Edge weights between two nodes are proportional to the similarity between neighboring pixels. Superpixels are created by minimizing a cost function defined over the graph.
     - NC05[^Shi00]: The Normalized cuts algorithm recursively partitions a graph of all pixels in the image using contour and texture cues, globally minimizing a cost function defined on the edges at the partition boundaries.
@@ -53,11 +53,11 @@ Computer vision applications have come to rely increasingly on superpixels in re
     - WS91[^Vincent91]: The watershed approach performs a gradient ascent starting from local minima to produce watersheds, lines that separate catchment basins.
     - TP09[^Levinshtein09]: The Turbopixel method progressively dilates a set of seed locations using level-set based geometric flow.
 
-#### SLIC Superpixels
+### SLIC Superpixels
 
 - __Algorithm 1: SLIC superpixel segmentation__
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/SLIC_superpixel_segmentation.PNG)
+![SLIC superpixel segmentation of an image](/img/SLIC_superpixel_segmentation.PNG)
 
 - __Distance measure__
     - The distance measure $$D$$ computes the distance between a pixel $$i$$ and cluster center $$C_k$$ in Algorithm 1.
@@ -84,18 +84,18 @@ Computer vision applications have come to rely increasingly on superpixels in re
     - The complexity of SLIC is linear in the number of pixels, irrespective of $$k$$.
 
 
-### Turbopixels: Fast superpixels using geometric flows [^Levinshtein09]
+## Turbopixels: Fast superpixels using geometric flows [^Levinshtein09]
 
-#### Abstract
+### Abstract
 
 We describe a geometric-flow-based algorithm for computing a dense oversegmentation of an image, often referred to as superpixels. It produces segments that, on one hand, respect local image boundaries, while, on the other hand, limiting undersegmentation through a compactness constraint. It is very fast, with complexity that is approximately linear in image size, and can be applied to megapixel sized images with high superpixel densities in a matter of minutes. We show qualitative demonstrations of high-quality results on several complex images. The Berkeley database is used to quantitatively compare its performance to a number of oversegmentation algorithms, showing that it yields less undersegmentation than algorithms that lack a compactness constraint while offering a significant speedup over N-cuts, which does enforce compactness.
 
-#### Algorithm
+### Algorithm
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/Turbopixels.PNG)
+![TurboPixels superpixel segmentation](/img/Turbopixels.PNG)
 
 
-### Literature
+## Literature
 
 [^Achanta12]: Achanta, Radhakrishna, et al. "SLIC superpixels compared to state-of-the-art superpixel methods." IEEE transactions on pattern analysis and machine intelligence 34.11 (2012): 2274-2282.
 

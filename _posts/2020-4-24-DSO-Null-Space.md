@@ -6,6 +6,9 @@ author:     Tong
 catalog: true
 tags:
     - DSO
+description: "Null spaces in DSO's Hessian: which directions are unobservable, and how the gauge freedom shows up in practice."
+series: DSO
+series_order: 10
 ---
 
 > [Direct sparse odometry](https://vision.in.tum.de/research/vslam/dso)
@@ -15,7 +18,7 @@ tags:
 > [(Chinese) DSO零空间与尺度漂移](https://blog.csdn.net/xxxlinttp/article/details/100080080)
 
 
-### What is Null Space? 
+## What is Null Space? 
 
 A null space is usually defined in combination with a matrix, namely 
 
@@ -25,7 +28,7 @@ $$
 
 Then, we can say $$\mathbf{x}$$ lies in the __(right) null space__ of $$\mathbf{H}$$.
 
-### Why Null Space?
+## Why Null Space?
 
 Usually when we use Gauss-Newton method, we need to solve the following equation
 
@@ -47,7 +50,7 @@ $$
 
 Therefore, if we find one solution $$\mathbf{x}$$ fulfilling $$\mathbf{J}^{T} \mathbf{J} \mathbf{x} = -\mathbf{J}^{T} \mathbf{e}$$, then $$\mathbf{x} + \lambda\Delta\mathbf{x}$$ is also a solution, i.e., we have infinite solutions for the problem $$\mathbf{J}^{T} \mathbf{J} \mathbf{x} = -\mathbf{J}^{T} \mathbf{e}$$. 
 
-### What is Null Space in DSO?
+## What is Null Space in DSO?
 
 DSO, as a __monocular__ visual odometry system, suffers __scale ambiguity__. That is, if we scale the whole trajecotry and points' positions, it does __not__ affect the optimization (e.g. Gauss-Newton, Levenberg-Marquadt).
 
@@ -63,7 +66,7 @@ With the description above, it seems impossible to solve the optimization in SLA
   - we only optimize the poses and points in a small region. 
   - we remove the influence of the null space.
 
-### How does DSO Use Null Space?
+## How does DSO Use Null Space?
 
 How can we remove the influence of null space? In other words, how can we remove the influence of null space in the increment $$\mathbf{x}$$ obtained by solving an optimization?
 

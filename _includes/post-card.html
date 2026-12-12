@@ -1,0 +1,25 @@
+{%- assign p = include.post -%}
+{%- assign words = p.content | strip_html | number_of_words -%}
+{%- assign minutes = words | divided_by: 220 | plus: 1 -%}
+<article class="card{% if include.featured %} card--featured{% endif %}" data-reveal>
+  <div class="card__kicker">
+    <span>{{ p.date | date: "%Y.%m.%d" }}</span>
+    {%- if p.series %}<span>·</span><span>{{ p.series }}</span>{% endif %}
+    <span>·</span>
+    <span>{{ minutes }} min</span>
+  </div>
+  <a href="{{ p.url | prepend: site.baseurl }}">
+    <h3 class="card__title">{{ p.title }}</h3>
+  </a>
+  <p class="card__desc">{{ p.description | default: p.subtitle | default: p.content | strip_html | normalize_whitespace | truncate: 150 }}</p>
+  <div class="card__foot">
+    {%- for tag in p.tags limit: 2 %}
+    <span>#{{ tag }}</span>
+    {%- endfor %}
+    <a class="card__arrow" href="{{ p.url | prepend: site.baseurl }}" aria-label="Read {{ p.title }}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </a>
+  </div>
+</article>

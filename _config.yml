@@ -1,105 +1,78 @@
-# Site settings
-title: Tong's Blog
-SEOTitle: Tong's This Is It
-header-img: img/mallorca.jpg
-email: ling_tong@outlook.com
-description: "Learning by doing."
-keyword: "SLAM, German"
-url: "http://tongling916.github.io"          # your host, for absolute URL
-baseurl: ""      # for example, '/blog' if your blog hosted on 'host/blog'
-github_repo: "https://github.com/tongling916/tongling916.github.io.git" # you code repository
+# =============================================================
+# Tong's Blog - site configuration
+# =============================================================
+title: "Tong's Blog"
+SEOTitle: "Notes on code, math and half-formed ideas"
+description: "A personal notebook about whatever I am learning: code, mathematics, and ideas that are still taking shape."
+tagline: "Learning by doing, then writing it down."
+keyword: "notes, code, mathematics, geometry, computer vision, C++, essays"
+author: "Tong"
+lang: en
+url: "https://tongling916.github.io"
+baseurl: ""
+github_username: tongling916
+github_repo: "https://github.com/tongling916/tongling916.github.io"
+twitter_username:
 
-# Sidebar settings
-sidebar: true                           # whether or not using Sidebar.
-sidebar-about-description: "YOLO!"
-sidebar-avatar: /img/about-me-2.jpg      # use absolute URL, seeing it's used in both `/` and `/about/`
+# Home page hero — edit these three lines and the whole first screen changes.
+hero-kicker: "Notebook"
+hero-title: "Notes from the latent space."
+hero-accent: "latent space"
+hero-lede: "Whatever I am chewing on: a derivation, a stubborn bug, a book, an idea that has not settled yet. Written down while learning, kept honest by the code."
 
-
-
-# SNS settings
-RSS: false
-# weibo_username:     qiubaiying
-#zhihu_username:     qiubaiying
-github_username:    tongling916
-#facebook_username:  baiying.qiu.7
-#jianshu_username:   e71990ada2fd
-#twitter_username:   qiubaiying
-
-
-
-
-# Build settings
-# from 2016, 'pygments' is unsupported on GitHub Pages. Use 'rouge' for highlighting instead.
+# Build
 permalink: pretty
-paginate: 10
-exclude: ["less","node_modules","Gruntfile.js","package.json","README.md"]
-anchorjs: true                          # if you want to customize anchor. check out line:181 of `post.html`
+markdown: kramdown
+highlighter: rouge
 
+kramdown:
+  input: GFM
+  hard_wrap: false
+  auto_ids: true
+  footnote_nr: 1
+  entity_output: as_char
+  toc_levels: 1..4
+  syntax_highlighter: rouge
+  # Leave math untouched so kramdown wraps it in <span class="kdmath">; math.js
+  # renders those wrappers with KaTeX and reveals them when done.
+  math_engine:
 
+plugins: []
 
-# Gems
-# from PR#40, to support local preview for Jekyll 3.0
-gems: [jekyll-paginate]
+exclude:
+  - less
+  - node_modules
+  - Gruntfile.js
+  - package.json
+  - package-lock.json
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - scripts
+  - vendor
+  - img/_archive
+  - .playwright-mcp
+  - .codegraph
+  - .travis.yml
+  - codecov.yml
+  - live-home.png
+  - "2026-12-12-*.txt"
 
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+      catalog: true
 
-
-
-# Markdown settings
-# replace redcarpet to kramdown,
-# although redcarpet can auto highlight code, the lack of header-id make the catalog impossible, so I switch to kramdown
-# document: http://jekyllrb.com/docs/configuration/#kramdown
-# markdown: kramdown
-# highlighter: rouge
-# kramdown:
-#   input: GFM                            # use Github Flavored Markdown !important
-
-
-
-# 评论系统
-# Disqus（https://disqus.com/）
-# disqus_username: qiubaiying
-
-# Gitalk
-# gitalk:
-#   enable: false    #是否开启Gitalk评论
-#   clientID: f2c84e7629bb1446c1a4                            #生成的clientID
-#   clientSecret: ca6d6139d1e1b8c43f8b2e19492ddcac8b322d0d    #生成的clientSecret
-#   repo: qiubaiying.github.io    #仓库名称
-#   owner: qiubaiying    #github用户名
-#   admin: qiubaiying
-#   distractionFreeMode: true #是否启用类似FB的阴影遮罩
-
-
-# 统计
-
-# Analytics settings
-# Baidu Analytics
-#ba_track_id: b50bf2b12b5338a1845e33832976fd68
-
-# Google Analytics
-#ga_track_id: 'UA-90855596-1'            # Format: UA-xxxxxx-xx
-#ga_domain: lingtong.de             # 默认的是 auto, 这里我是自定义了的域名，你如果没有自己的域名，需要改成auto
-
-
-
-
-
-# Featured Tags
-featured-tags: true                     # 是否使用首页标签
-featured-condition-size: 1              # 相同标签数量大于这个数，才会出现在首页
-
-
-
-# Progressive Web Apps
-chrome-tab-theme-color: "#000000"
+# Progressive web app
 service-worker: true
+chrome-tab-theme-color: "#05070f"
 
+# Featured notes shown on the home page (front matter: featured: true)
+featured-tags: true
+featured-condition-size: 2
 
-
-# Friends
-#friends: [
-#    {
-#        title: "Apple",
-#        href: "https://apple.com"
-#    }
-#]
+# Comments: intentionally disabled (a client-side secret is not a secret).
+comments: false
