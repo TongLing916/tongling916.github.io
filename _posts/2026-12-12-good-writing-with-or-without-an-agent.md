@@ -10,9 +10,12 @@ tags:
 description: "读 Addy Osmani《Good writing, with or without an agent》的笔记：他为什么说好文章只能由你来写，以及他举的那些具体例子。"
 lang: zh
 featured: true
+ai_generated: true
 ---
 
-> 本文是我对 Addy Osmani 长文《Good writing, with or without an agent》的阅读笔记，观点和例子属于原作者。原文：[x.com/addyosmani/status/2130198795678015606](https://x.com/addyosmani/status/2130198795678015606)
+> **AI 标识**：本文由 AI（Claude）生成，经作者编辑后发布。观点和例子来自 Addy Osmani 的原文。
+>
+> 原文：[x.com/addyosmani/status/2130198795678015606](https://x.com/addyosmani/status/2130198795678015606)
 
 ## 最扎人的一句
 

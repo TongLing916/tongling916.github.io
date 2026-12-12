@@ -1105,6 +1105,32 @@ noscript .kdmath {
   overflow-y: hidden;
   padding: 0.4em 0.1em;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.katex-display.is-scrollable,
+.table-wrap.is-scrollable {
+  border-radius: var(--radius-sm);
+  box-shadow: inset -12px 0 14px -16px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.scroll-hint {
+  display: none;
+  margin: 0 0 1.2rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+@media (max-width: 900px) {
+  .scroll-hint {
+    display: block;
+  }
+  .prose .katex {
+    font-size: 0.97em;
+  }
 }
 .table-wrap .katex-display,
 .prose td .katex-display,
@@ -1455,10 +1481,10 @@ noscript .kdmath {
     align-items: stretch;
     gap: 0.15rem;
     padding: 0.8rem clamp(1.15rem, 4vw, 2.5rem) 1.2rem;
-    background: color-mix(in srgb, var(--bg) 96%, transparent);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: var(--bg);
+    z-index: 60;
     border-bottom: 1px solid var(--border);
+    box-shadow: 0 18px 30px -24px rgba(0, 0, 0, 0.7);
     transform: translateY(-12px);
     opacity: 0;
     pointer-events: none;

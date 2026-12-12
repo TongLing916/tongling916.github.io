@@ -425,4 +425,33 @@
       if (e.target === searchDialog) searchDialog.close();
     });
   }
+
+  /* ---------- Wide math and tables ---------- */
+  var markScrollables = function () {
+    var nodes = Array.prototype.slice.call(doc.querySelectorAll(".katex-display, .table-wrap"));
+    if (!nodes.length) return;
+    var any = false;
+    nodes.forEach(function (node) {
+      var scrollable = node.scrollWidth > node.clientWidth + 2;
+      node.classList.toggle("is-scrollable", scrollable);
+      if (scrollable) any = true;
+    });
+    var prose = doc.querySelector(".prose");
+    if (!prose) return;
+    var hint = prose.querySelector(".scroll-hint");
+    if (any && !hint) {
+      hint = doc.createElement("p");
+      hint.className = "scroll-hint";
+      hint.textContent = S(
+        "Some formulas and tables are wider than the screen; swipe horizontally to see them.",
+        "部分公式和表格较宽，可左右滑动查看。"
+      );
+      prose.insertBefore(hint, prose.firstChild);
+    } else if (!any && hint) {
+      hint.remove();
+    }
+  };
+  markScrollables();
+  window.addEventListener("load", markScrollables);
+  window.addEventListener("resize", markScrollables);
 })();
