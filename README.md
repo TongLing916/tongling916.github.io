@@ -1,7 +1,8 @@
 # Tong's Blog
 
-Notes from the latent space of robot perception: visual SLAM, VIO, dense
-reconstruction, the linear algebra underneath, and the C++ that holds it together.
+A personal notebook: code, mathematics, and ideas that are still taking shape.
+The home-page copy lives in `_config.yml` (`hero-title`, `hero-accent`, `hero-lede`),
+so the site is not pinned to any one topic.
 
 A dependency-free static site: Jekyll for templating, one hand-written CSS design
 system, a small WebGL shader for the hero, KaTeX for mathematics. Dark and light

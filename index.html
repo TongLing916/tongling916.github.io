@@ -9,12 +9,12 @@ shader: true
   <canvas class="hero__canvas" data-shader aria-hidden="true"></canvas>
   <div class="noise" aria-hidden="true"></div>
   <div class="wrap hero__inner">
-    <p class="eyebrow">Latent space / {{ post_count }} notes and counting</p>
-    <h1 class="hero__title">Notes from the <span class="gradient-text">latent space</span> of robot perception.</h1>
-    <p class="hero__lede">
-      Visual SLAM, visual-inertial odometry, dense reconstruction, the linear algebra underneath,
-      and the C++ that holds it together. Written down while learning, kept honest by the code.
-    </p>
+    {%- assign hero_accent = site.hero-accent | default: "latent space" -%}
+    {%- assign hero_title = site.hero-title | default: "Notes from the latent space." -%}
+    {%- assign hero_parts = hero_title | split: hero_accent -%}
+    <p class="eyebrow">{{ site.hero-kicker | default: "Notebook" }} / {{ post_count }} notes and counting</p>
+    <h1 class="hero__title">{{ hero_parts[0] }}<span class="gradient-text">{{ hero_accent }}</span>{{ hero_parts[1] }}</h1>
+    <p class="hero__lede">{{ site.hero-lede | default: "Whatever I am chewing on, written down while learning." }}</p>
     <div class="hero__actions">
       <a class="btn btn--primary" href="#notes">
         Browse the notes

@@ -26,9 +26,6 @@
           {%- if site.github_username %}
           <li><a href="https://github.com/{{ site.github_username }}" rel="me">GitHub</a></li>
           {%- endif %}
-          {%- if site.email %}
-          <li><a href="mailto:{{ site.email }}">Email</a></li>
-          {%- endif %}
           <li><a href="{{ '/feed.xml' | prepend: site.baseurl }}">RSS</a></li>
           <li><a href="{{ '/llms.txt' | prepend: site.baseurl }}">llms.txt</a></li>
         </ul>

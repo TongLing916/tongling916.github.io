@@ -2,18 +2,23 @@
 # Tong's Blog - site configuration
 # =============================================================
 title: "Tong's Blog"
-SEOTitle: "Notes from the latent space of robot perception"
-description: "Learning by doing. Notes on visual SLAM, VIO, dense reconstruction and the C++ that holds it together."
-tagline: "Notes from the latent space of robot perception."
-keyword: "SLAM, VIO, visual odometry, DSO, reconstruction, C++, math"
+SEOTitle: "Notes on code, math and half-formed ideas"
+description: "A personal notebook about whatever I am learning: code, mathematics, and ideas that are still taking shape."
+tagline: "Learning by doing, then writing it down."
+keyword: "notes, code, mathematics, geometry, computer vision, C++, essays"
 author: "Tong"
-email: "ling_tong@outlook.com"
 lang: en
 url: "https://tongling916.github.io"
 baseurl: ""
 github_username: tongling916
 github_repo: "https://github.com/tongling916/tongling916.github.io"
 twitter_username:
+
+# Home page hero — edit these three lines and the whole first screen changes.
+hero-kicker: "Notebook"
+hero-title: "Notes from the latent space."
+hero-accent: "latent space"
+hero-lede: "Whatever I am chewing on: a derivation, a stubborn bug, a book, an idea that has not settled yet. Written down while learning, kept honest by the code."
 
 # Build
 permalink: pretty

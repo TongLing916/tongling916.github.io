@@ -25,17 +25,16 @@ permalink: /about/
           <div>
             <h2>Hello, I&rsquo;m Tong.</h2>
             <p class="about__lede">
-              I write this blog to keep a record of what I learn: state estimation, geometry,
-              reconstruction, and the practical details of making that code run.
+              I keep this notebook to remember what I learn and to think in public: sometimes a
+              derivation, sometimes a bug, sometimes an essay with no code in it at all.
             </p>
             <p>
-              Most notes here started as a question I could not answer quickly, then became a
-              derivation, then became a page. If a formula is on this site, there is a decent
-              chance I got it wrong once first.
+              Most entries start as a question I could not answer quickly, then become a note, then
+              become a page. If a formula is here, there is a decent chance I got it wrong once first.
             </p>
             <div class="hero__actions" style="margin-top: 1.4rem">
-              <a class="btn btn--primary" href="mailto:{{ site.email }}">Say hello</a>
-              <a class="btn" href="https://github.com/{{ site.github_username }}" rel="me">GitHub</a>
+              <a class="btn btn--primary" href="https://github.com/{{ site.github_username }}" rel="me">GitHub</a>
+              <a class="btn" href="{{ '/feed.xml' | prepend: site.baseurl }}">RSS</a>
             </div>
           </div>
         </div>
@@ -44,19 +43,18 @@ permalink: /about/
           <section class="card">
             <div class="card__kicker">Currently</div>
             <h3 class="card__title">Learning in public</h3>
-            <p class="card__desc">Writing up direct sparse odometry, visual-inertial estimation and the numerical habits behind them.</p>
+            <p class="card__desc">Writing up whatever I am learning, mostly estimation and geometry, occasionally something else entirely.</p>
           </section>
           <section class="card">
             <div class="card__kicker">Interests</div>
             <h3 class="card__title">Perception &amp; math</h3>
-            <p class="card__desc">SLAM, multi-view stereo, Lie groups, robust estimation, optimisation, and clean C++.</p>
+            <p class="card__desc">State estimation, multi-view stereo, Lie groups, optimisation, clean C++, and whatever else catches my attention.</p>
           </section>
           <section class="card">
             <div class="card__kicker">Elsewhere</div>
             <h3 class="card__title">Find me</h3>
             <p class="card__desc">
               <a href="https://github.com/{{ site.github_username }}" rel="me">GitHub</a> ·
-              <a href="mailto:{{ site.email }}">Email</a> ·
               <a href="{{ '/feed.xml' | prepend: site.baseurl }}">RSS</a>
             </p>
           </section>
