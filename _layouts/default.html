@@ -1,15 +1,18 @@
 <!DOCTYPE html>
-<html lang="{{ site.lang | default: 'en' }}">
-{% include head.html %}
+{%- assign lang = page.lang | default: site.lang | default: 'en' -%}
+{%- assign t = site.data.i18n[lang] -%}
+{%- if t == nil -%}{%- assign t = site.data.i18n.en -%}{%- endif -%}
+<html lang="{{ lang }}">
+{% include head.html lang=lang t=t %}
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">{{ t.ui.skip | default: "Skip to content" }}</a>
   <div class="progress" data-progress aria-hidden="true"></div>
 
-  {% include nav.html %}
+  {% include nav.html lang=lang t=t %}
 
   {{ content }}
 
-  {% include footer.html %}
+  {% include footer.html lang=lang t=t %}
 
   <script src="{{ '/assets/js/site.js' | prepend: site.baseurl }}" defer></script>
   {%- assign needs_math = false -%}

@@ -26,6 +26,11 @@
   <meta name="theme-color" content="#05070f" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
   <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:locale" content="{% if lang == 'zh' %}zh_CN{% else %}en_US{% endif %}">
+  {%- if page.translation %}
+  <link rel="alternate" hreflang="{{ page.translation_lang | default: 'zh' }}" href="{{ page.translation | absolute_url }}">
+  <link rel="alternate" hreflang="{{ lang }}" href="{{ canonical }}">
+  {%- endif %}
 
   <!-- Open Graph / Twitter -->
   <meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">

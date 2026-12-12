@@ -1,0 +1,53 @@
+{%- assign lang = page.lang | default: site.lang | default: 'en' -%}
+{%- assign t = site.data.i18n[lang] | default: site.data.i18n.en -%}
+{%- assign base = '/' -%}
+{%- if lang == 'zh' %}{% assign base = '/zh/' %}{% endif %}
+
+<header class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">{{ page.section | default: t.tags_page.kicker }}</p>
+    <h1>{{ page.title | default: t.tags_page.title }}</h1>
+    <p>{{ page.description | default: t.tags_page.description }}</p>
+  </div>
+</header>
+
+<div class="article">
+  <div class="wrap">
+    <main id="main">
+      <div class="tag-filter">
+        <label class="sr-only" for="tag-filter-input">{{ t.tags_page.filter_label }}</label>
+        <input id="tag-filter-input" type="search" placeholder="{{ t.tags_page.filter }}" data-tag-filter autocomplete="off">
+        <p class="tag-filter__status" data-tag-status aria-live="polite"></p>
+      </div>
+
+      <ul class="chips" style="margin-bottom: var(--space-6)">
+        {%- assign sorted_tags = site.tags | sort %}
+        {%- for tag in sorted_tags %}
+        <li>
+          <a class="chip" href="#{{ tag[0] | slugify }}">
+            {{ tag[0] }}
+            <span class="chip__count">{{ tag[1].size }}</span>
+          </a>
+        </li>
+        {%- endfor %}
+      </ul>
+
+      {%- for tag in sorted_tags %}
+      <section class="tag-group" id="{{ tag[0] | slugify }}" data-tag-group data-tag-name="{{ tag[0] | downcase }}">
+        <p class="year">{{ tag[0] }} · {{ tag[1].size }}</p>
+        <ul class="rows">
+          {%- for post in tag[1] %}
+          <li class="row" data-tag-row>
+            <span class="row__date">{{ post.date | date: "%Y · %m · %d" }}</span>
+            <a class="row__title" href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a>
+            <span class="row__meta">{{ post.tags | first }}</span>
+          </li>
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- endfor %}
+
+      <p class="empty" data-tag-empty hidden>{{ t.tags_page.empty }}</p>
+    </main>
+  </div>
+</div>

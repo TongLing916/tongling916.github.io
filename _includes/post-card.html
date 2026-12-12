@@ -1,12 +1,19 @@
 {%- assign p = include.post -%}
+{%- assign t = include.t | default: site.data.i18n.en -%}
+{%- assign lang = include.lang | default: 'en' -%}
+{%- if lang == 'zh' -%}
+  {%- assign card_date = p.date | date: "%Y.%m.%d" -%}
+{%- else -%}
+  {%- assign card_date = p.date | date: "%Y.%m.%d" -%}
+{%- endif -%}
 {%- assign words = p.content | strip_html | number_of_words -%}
 {%- assign minutes = words | divided_by: 220 | plus: 1 -%}
 <article class="card{% if include.featured %} card--featured{% endif %}" data-reveal>
   <div class="card__kicker">
-    <span>{{ p.date | date: "%Y.%m.%d" }}</span>
+    <span>{{ card_date }}</span>
     {%- if p.series %}<span>·</span><span>{{ p.series }}</span>{% endif %}
     <span>·</span>
-    <span>{{ minutes }} min</span>
+    <span>{{ minutes }} {{ t.ui.reading_time }}</span>
   </div>
   <a href="{{ p.url | prepend: site.baseurl }}">
     <h3 class="card__title">{{ p.title }}</h3>

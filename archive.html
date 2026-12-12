@@ -4,36 +4,6 @@ title: Archive
 section: Everything
 description: "All notes, newest first, grouped by year."
 permalink: /archive/
+lang: en
 ---
-
-<header class="page-head">
-  <div class="wrap">
-    <p class="eyebrow">{{ page.section }}</p>
-    <h1>Archive</h1>
-    <p>{{ site.posts.size }} notes on SLAM, geometry, reconstruction and the code in between. Newest first.</p>
-  </div>
-</header>
-
-<div class="article">
-  <div class="wrap">
-    <main id="main">
-      {%- assign years = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
-      {%- for year in years %}
-      <section aria-labelledby="y{{ year.name }}">
-        <p class="year" id="y{{ year.name }}">{{ year.name }} <span class="chip__count">· {{ year.items.size }}</span></p>
-        <ul class="rows">
-          {%- for post in year.items %}
-          <li class="row">
-            <span class="row__date">{{ post.date | date: "%m · %d" }}</span>
-            <a class="row__title" href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a>
-            <span class="row__meta">
-              {%- if post.series %}{{ post.series }}{% else %}{{ post.tags | first }}{% endif %}
-            </span>
-          </li>
-          {%- endfor %}
-        </ul>
-      </section>
-      {%- endfor %}
-    </main>
-  </div>
-</div>
+{% include archive-list.html %}
