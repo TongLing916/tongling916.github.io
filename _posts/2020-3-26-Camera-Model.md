@@ -6,8 +6,9 @@ author:     Tong
 catalog: true
 tags:
     - Technique
-description: "Camera models for visual odometry: pinhole projection, distortion, and the projection and back-projection equations."
-featured: true
+description: "Camera model equations from Usenko et al. 2018, kept as a reference crib sheet."
+lang: en
+archived: true
 ---
 
 ## [The Double Sphere Camera Model](https://vision.in.tum.de/research/vslam/double-sphere) [^Usenko18]

@@ -7,6 +7,8 @@ catalog: true
 tags:
     - Technique
 description: "Plane sweeping for urban 3-D reconstruction from street-level video: cost volumes, warping and regularization."
+lang: en
+archived: true
 ---
 
 ## Real-time plane-sweeping stereo with multiple sweeping directions [^Gallup07]

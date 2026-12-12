@@ -4,14 +4,15 @@ layout: default
 {%- assign lang = page.lang | default: site.lang | default: 'en' -%}
 {%- assign t = site.data.i18n[lang] -%}
 {%- if t == nil -%}{%- assign t = site.data.i18n.en -%}{%- endif -%}
+{%- assign active_posts = site.posts | where_exp: "p", "p.archived != true" -%}
 {%- assign words = page.content | strip_html | number_of_words -%}
 {%- assign minutes = words | divided_by: 220 | plus: 1 -%}
 {%- if lang == 'zh' -%}
   {%- assign date_format = "%Y-%m-%d" -%}
-  {%- assign tag_base = "/zh/tags/" -%}
+  {%- assign tag_base = "/tags/" -%}
 {%- else -%}
   {%- assign date_format = "%b %-d, %Y" -%}
-  {%- assign tag_base = "/tags/" -%}
+  {%- assign tag_base = "/en/tags/" -%}
 {%- endif -%}
 
 <header class="page-head post-head">
@@ -35,6 +36,16 @@ layout: default
 <div class="article">
   <div class="wrap article__layout">
     <main id="main">
+      {%- if page.archived %}
+      <p class="notice notice--archive">
+        {%- if page.merged_into %}
+        {{ t.post.archived_merged | default: "This note has been merged into" }}
+        <a href="{{ page.merged_into | prepend: site.baseurl }}">{{ t.post.merged_target | default: "the consolidated note" }}</a>.
+        {%- else %}
+        {{ t.post.archived_note | default: "This is a historical note from 2018-2020, kept for reference." }}
+        {%- endif %}
+      </p>
+      {%- endif %}
       <article class="prose" data-content>
         {{ content }}
       </article>
@@ -65,7 +76,7 @@ layout: default
         <div class="grid grid--3">
           {%- assign shown = 0 -%}
           {%- assign page_tag_str = page.tags | join: "|" -%}
-          {%- for post in site.posts -%}
+          {%- for post in active_posts -%}
             {%- if post.url == page.url -%}{%- continue -%}{%- endif -%}
             {%- assign shared = 0 -%}
             {%- for tag in post.tags -%}

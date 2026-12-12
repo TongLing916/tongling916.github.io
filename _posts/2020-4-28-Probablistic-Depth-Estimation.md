@@ -9,6 +9,8 @@ tags:
 description: "Probabilistic depth estimation for dense reconstruction: the REMODE formulation and its uncertainty model."
 series: Reconstruction
 series_order: 5
+lang: en
+archived: true
 ---
 
 ## [Video-based, Real-Time Multi View Stereo](http://www.george-vogiatzis.org/) [^Vogiatzis11]

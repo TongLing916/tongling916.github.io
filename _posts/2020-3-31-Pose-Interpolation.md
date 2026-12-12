@@ -6,7 +6,9 @@ author:     Tong
 catalog: true
 tags:
     - Technique
-description: "Interpolating rigid-body motion: SLERP, dual quaternions and B-splines, and how to choose between them."
+description: "Paper notes on rigid-body motion interpolation: SLERP, dual quaternions and B-splines."
+lang: en
+archived: true
 ---
 
 > [Eigen::slerp()](https://eigen.tuxfamily.org/dox/classEigen_1_1QuaternionBase.html#ac840bde67d22f2deca330561c65d144e)
@@ -33,8 +35,6 @@ In this paper we compare many existing methods for camera trajectory interpolati
 
 - A $$C^{2}$$ continuous composite cubic Bezier curve __interpolates__ the control points but has __global control__.
 - A $$C^{2}$$ continuous cubic B-spline has __local control__ but only __approximates__ the control points.
-
-### Orientation interpolation methods
 
 ### Rigid body motion interpolation methods
 

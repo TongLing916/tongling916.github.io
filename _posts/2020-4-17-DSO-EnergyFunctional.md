@@ -6,10 +6,11 @@ author:     Tong
 catalog: true
 tags:
     - DSO
-description: "The DSO energy functional: photometric residuals, robust weights, and the linearization that follows from them."
+description: "Block forms for EnergyFunctional's adHost, adTarget and adHTdeltaF: how relative pose and photometric increments transform between frames."
 series: DSO
 series_order: 2
-featured: true
+lang: en
+archived: true
 ---
 
 > [Direct sparse odometry](https://vision.in.tum.de/research/vslam/dso)

@@ -1,7 +1,7 @@
 ---
 layout:     post
 title:      "VIO - Optimization"
-date:       2020-10-26
+date:       2020-10-28
 author:     Tong
 catalog: true
 tags:
@@ -9,6 +9,8 @@ tags:
 description: "Nonlinear optimization for visual-inertial odometry: residuals, Jacobians and the information matrix."
 series: VIO
 series_order: 3
+lang: en
+archived: true
 ---
 
 ## Convention
@@ -156,8 +158,6 @@ $$
 \end{bmatrix}
 \end{aligned}.
 $$
-
-## Prior Residual
 
 ## Inertial Residual
 
@@ -417,8 +417,6 @@ $$
    \frac{\partial \mathbf{r}_{\text{bg}}}{\partial \mathbf{b}^{\text{g}}_{j}} = \mathbf{I}
 \end{aligned}
 $$
-
-## Visual Residual
 
 ## Discussion
    

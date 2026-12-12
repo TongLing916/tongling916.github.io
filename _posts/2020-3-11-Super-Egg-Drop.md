@@ -6,7 +6,9 @@ author:     Tong
 catalog: true
 tags:
     - Algorithm
-description: "Egg drop via binary search plus dynamic programming, including the monotonic optimization that makes it fast."
+description: "Egg drop as a dynamic-programming problem: the floors-covered recurrence and variants."
+lang: zh
+archived: true
 ---
 
 ## [887\. Super Egg Drop](https://leetcode.com/problems/super-egg-drop/)

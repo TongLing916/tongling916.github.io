@@ -7,13 +7,15 @@ catalog: true
 tags:
     - SLAM
 description: "A running list of visual SLAM interview questions with short answers on geometry, PnP, loop closure and bundle adjustment."
+lang: zh
+archived: true
 ---
 
 > [视觉SLAM面试题汇总 - 第一部分](https://www.bilibili.com/read/cv7390089?share_source=weixin&share_medium=iphone&bbid=Z945F09203487802419BBC0EF65E97980843&ts=1605518957)
 
 > [视觉SLAM面试题汇总 - 第二部分](https://www.bilibili.com/read/cv7452301?share_source=weixin&share_medium=iphone&bbid=Z945F09203487802419BBC0EF65E97980843&ts=1605518972)
 
-1. SIFT和SUFT的区别。
+1. SIFT和SURF的区别。
 2. 相似变换、仿射变换、射影变换的区别。
 3. Homography、Essential和Fundamental Matrix的区别。
 4. 视差与深度的关系。
@@ -57,7 +59,7 @@ description: "A running list of visual SLAM interview questions with short answe
 37. 介绍Dog-Leg算法。
 38. VINS-Mono里面什么是边缘化？First Estimate Jacobian？一致性？可观性？
 39. 介绍VINS-Mono的优缺点
-40. 推到VINS-Mono里面的预积分公式。
+40. 推导VINS-Mono里面的预积分公式。
 41. 给定一些有噪声的GPS信号的时候如何去精准的定位？
 42. 如何标定IMU与相机之间的外参数？
 43. 给你xx误差的GPS，给你xx误差的惯导你怎么得到一个cm级别的地图?

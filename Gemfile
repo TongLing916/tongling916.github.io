@@ -1,7 +1,8 @@
 source "https://rubygems.org"
 
-# Jekyll 4 keeps the build fast and current. The site uses no custom plugins,
-# so it can also be built by the legacy GitHub Pages pipeline if needed.
+# Jekyll 4 keeps the build fast and current. The site uses no third-party
+# plugins (only the local _plugins/kdmath_escape.rb hook), so it can also be
+# built by the legacy GitHub Pages pipeline if needed.
 gem "jekyll", "~> 4.4"
 gem "kramdown-parser-gfm", "~> 1.1"
 gem "webrick", "~> 1.9"

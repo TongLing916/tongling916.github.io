@@ -9,12 +9,6 @@ DSO:
 VIO:
   blurb: "Visual-inertial estimation, from initialization to optimization."
   blurb_zh: "视觉惯性估计：从初始化到优化。"
-Reconstruction:
-  blurb: "From sparse structure to dense multi-view stereo."
-  blurb_zh: "从稀疏结构到稠密多视图立体。"
-Installation:
-  blurb: "Build notes for the SLAM stack, errors included."
-  blurb_zh: "SLAM 工具链的编译笔记，附踩坑记录。"
 Cheatsheet:
   blurb: "Formulas worth keeping within reach."
   blurb_zh: "值得放在手边的公式。"

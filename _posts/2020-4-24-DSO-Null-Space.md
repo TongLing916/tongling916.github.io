@@ -8,7 +8,9 @@ tags:
     - DSO
 description: "Null spaces in DSO's Hessian: which directions are unobservable, and how the gauge freedom shows up in practice."
 series: DSO
-series_order: 10
+series_order: 3
+lang: en
+foundation: true
 ---
 
 > [Direct sparse odometry](https://vision.in.tum.de/research/vslam/dso)
@@ -18,9 +20,9 @@ series_order: 10
 > [(Chinese) DSO零空间与尺度漂移](https://blog.csdn.net/xxxlinttp/article/details/100080080)
 
 
-## What is Null Space? 
+## What is Null Space?
 
-A null space is usually defined in combination with a matrix, namely 
+A null space is usually defined in combination with a matrix, namely
 
 $$
 \mathbf{H} \mathbf{x} = \mathbf{0}
@@ -36,34 +38,34 @@ $$
 \mathbf{J}^{T} \mathbf{J} \mathbf{x} = -\mathbf{J}^{T} \mathbf{e}
 $$
 
-If $$\mathbf{J}^{T} \mathbf{J}$$ is invertible, we obtain the __only__ one solution 
+If $$\mathbf{J}^{T} \mathbf{J}$$ is invertible, we obtain the __only__ one solution
 
 $$
 \mathbf{x} = -(\mathbf{J}^{T} \mathbf{J})^{-1} \mathbf{J}^{T} \mathbf{e}
 $$, which means we project $$\mathbf{e}$$ into the column space of $$\mathbf{J}$$. (Reference: [MIT Linear Algebra](https://ocw.mit.edu/courses/mathematics/18-06sc-linear-algebra-fall-2011/least-squares-determinants-and-eigenvalues/projections-onto-subspaces/))
 
-However, if $$\mathbf{J}^{T} \mathbf{J}$$ is __not__ invertible, i.e., there are some free variables to choose so that 
+However, if $$\mathbf{J}^{T} \mathbf{J}$$ is __not__ invertible, i.e., there are some free variables to choose so that
 
 $$
 \mathbf{J}^{T} \mathbf{J} \Delta\mathbf{x} = 0
 $$
 
-Therefore, if we find one solution $$\mathbf{x}$$ fulfilling $$\mathbf{J}^{T} \mathbf{J} \mathbf{x} = -\mathbf{J}^{T} \mathbf{e}$$, then $$\mathbf{x} + \lambda\Delta\mathbf{x}$$ is also a solution, i.e., we have infinite solutions for the problem $$\mathbf{J}^{T} \mathbf{J} \mathbf{x} = -\mathbf{J}^{T} \mathbf{e}$$. 
+Therefore, if we find one solution $$\mathbf{x}$$ fulfilling $$\mathbf{J}^{T} \mathbf{J} \mathbf{x} = -\mathbf{J}^{T} \mathbf{e}$$, then $$\mathbf{x} + \lambda\Delta\mathbf{x}$$ is also a solution, i.e., we have infinite solutions for the problem $$\mathbf{J}^{T} \mathbf{J} \mathbf{x} = -\mathbf{J}^{T} \mathbf{e}$$.
 
 ## What is Null Space in DSO?
 
-DSO, as a __monocular__ visual odometry system, suffers __scale ambiguity__. That is, if we scale the whole trajecotry and points' positions, it does __not__ affect the optimization (e.g. Gauss-Newton, Levenberg-Marquadt).
+DSO, as a __monocular__ visual odometry system, suffers __scale ambiguity__. That is, if we scale the whole trajectory and points' positions, it does __not__ affect the optimization (e.g. Gauss-Newton, Levenberg-Marquadt).
 
 What's more, like any other SLAM system, there is also a coordinate system ambiguity. That is, if we multiply all camera poses with a $$\text{SE}(3)$$ (rigid-body transformation), it does not make any difference in the optimization. The result of SLAM / VO will still be perfect, if it was. :)
 
-The above 7 degrees of freedom are common in all monocular system. If they change for all poses and points, the result of the optimization in the sytem remain the same. Specifically, DSO introduces two new variables - photometric parameters. If these two change for all frames, our results will also remain the same.
+The 6-DoF pose plus 1-DoF scale gives 7 degrees of freedom, common to all monocular systems: if they change for all poses and points, the optimization result in the system stays the same. DSO adds two global photometric parameters $$a$$ and $$b$$, so the full gauge freedom is 9-dimensional: if those two change for all frames, the result also stays the same.
 
 These DoF can be considered __null space__ for the optimization in SLAM / VO.
 
-With the description above, it seems impossible to solve the optimization in SLAM, because there are infinite solutions to the optimization. To overcome this problem, several things can be done. 
+With the description above, it seems impossible to solve the optimization in SLAM, because there are infinite solutions to the optimization. To overcome this problem, several things can be done.
 - In ORB-SLAM2, we need to __fix__ some poses every time when we want to perform optimization (local BA or global BA or pose graph optimization).
-- In DSO, we stronly rely on the first estimate of poses, then when we perform optimization, 
-  - we only optimize the poses and points in a small region. 
+- In DSO, we strongly rely on the first estimate of poses, then when we perform optimization,
+  - we only optimize the poses and points in a small region.
   - we remove the influence of the null space.
 
 ## How does DSO Use Null Space?
@@ -74,7 +76,7 @@ The idea is quite simple, we only remain the part of $$\mathbf{x}$$ which are or
 
 How can we compute the projection matrix onto the null space?
 
-To answer this question, we need to firstly understand how those DoF affect the increment. The question actaully becomes computation of derivatives of poses and a, b wrt. free variables. This could be done in a [numerical way](http://www.ceres-solver.org/numerical_derivatives.html#central-differences)
+To answer this question, we need to firstly understand how those DoF affect the increment. The question actually becomes computation of derivatives of poses and a, b wrt. free variables. This could be done in a [numerical way](http://www.ceres-solver.org/numerical_derivatives.html#central-differences)
 
 $$
 \frac{\partial f}{\partial x} \approx \frac{f(x + h) - f(x - h)}{2h}
@@ -119,7 +121,7 @@ void FrameHessian::setStateZero(const Vec10& state_zero) {
 
 Now that we have all derivatives denoted by the Jacobian matrix $$\mathbf{J}$$, what does $$\mathbf{J}$$ mean?
 
-Assume we have computed an increment $$\Delta \mathbf{x}$$ by minimizng our energy function $$\mathbf{E}(\mathbf{x}_{k} + \Delta \mathbf{x})$$ using Gauss-Newton (or LM). Then, we can trust that the $$\Delta\mathbf{x} + \mathbf{J}^{T} \delta{\mathbf{y}}$$ ( where $$\delta{\mathbf{y}}$$ is a perturbation on the free variables pose, scale and photometric parameters) is also a solution to minimize our energy function, i.e., __both solutions lead to the same energy__. 
+Assume we have computed an increment $$\Delta \mathbf{x}$$ by minimizing our energy function $$\mathbf{E}(\mathbf{x}_{k} + \Delta \mathbf{x})$$ using Gauss-Newton (or LM). Then, we can trust that the $$\Delta\mathbf{x} + \mathbf{J}^{T} \delta{\mathbf{y}}$$ ( where $$\delta{\mathbf{y}}$$ is a perturbation on the free variables pose, scale and photometric parameters) is also a solution to minimize our energy function, i.e., __both solutions lead to the same energy__.
 
 Let's come back to the original question - How can we compute the projection matrix onto the null space? As we can see, $$\mathbf{J}^{T} \delta{\mathbf{y}}$$ lies in the column space of $$\mathbf{J}^{T}$$. Let's denote $$\mathbf{J}^{T}$$ by $$\mathbf{N}$$.
 
@@ -140,7 +142,7 @@ if $$\mathbf{N}^{T}\mathbf{N}$$ is not invertible,
 
 Note: if $$A=U \Sigma V^{\mathrm{T}}$$ (the SVD), then its pseudoinverse is $$A^{+}=V \Sigma^{+} U^{\mathrm{T}}$$.
 
-Therefore, we can remove the influence of null space by computing 
+Therefore, we can remove the influence of null space by computing
 
 $$
 \mathbf{x} - \mathbf{N} \mathbf{N}^{+}\mathbf{x}

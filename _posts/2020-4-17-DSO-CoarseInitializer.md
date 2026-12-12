@@ -6,9 +6,11 @@ author:     Tong
 catalog: true
 tags:
     - DSO
-description: "DSO's coarse initializer: the pyramid search over scale, the energy it minimizes, and the code that carries it out."
+description: "A symbol map for DSO's CoarseInitializer: how the code's residual and derivative variables correspond to the notation in the Jacobian notes."
 series: DSO
 series_order: 1
+lang: en
+archived: true
 ---
 
 > [Direct sparse odometry](https://vision.in.tum.de/research/vslam/dso)

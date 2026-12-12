@@ -7,6 +7,8 @@ catalog: true
 tags:
     - Technique
 description: "J-Linkage fits multiple model instances to noisy data by clustering preferences under the Jaccard distance."
+lang: en
+archived: true
 ---
 
 ## [J-linkage](http://www.diegm.uniud.it/fusiello/demo/jlk/)[^Toldo08]

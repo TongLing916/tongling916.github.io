@@ -6,7 +6,9 @@ author:     Tong
 catalog: true
 tags:
     - SLAM
-description: "Eigen in practice: storage order, STL containers, expression templates, inverses and solving least squares."
+description: "Eigen in practice: storage order, STL containers, inverses and choosing a linear solver."
+lang: en
+foundation: true
 ---
 
 ## [Storage orders](https://eigen.tuxfamily.org/dox/group__TopicStorageOrders.html)
@@ -51,17 +53,6 @@ std::vector<Eigen::Vector2d>
 ```
 
 ## Initialization
-
-```c++
-int dim = 15;
-
-// OK
-Eigen::MatrixXd H1(dim, dim);
-
-// Bad (Compilation fails)
-Eigen::Matrix<double, dim, dim> H2;
-```
-
 
 ```c++
 int dim = 15;
@@ -474,25 +465,9 @@ cout << matB;
 0 4
 ```
 
-### Problem 3
+### A note on aliasing and resizing
 
-- Moreover, starting in __Eigen 3.3__, aliasing is __not assumed__ if the destination matrix is __resized__ and the product is not directly assigned to the destination. Therefore, the following example is also wrong:
-
-```c++
-MatrixXf A(2,2), B(3,2);
-B << 2, 0,  0, 3, 1, 1;
-A << 2, 0, 0, -2;
-A = (B * A).cwiseAbs();
-cout << A;
-``` 
-
-```bash
-4 0
-0 6
-2 2
-```
-
-### Solution 3
+Starting with __Eigen 3.3__, aliasing is __not assumed__ if the destination matrix is __resized__ and the product is not directly assigned to the destination. The historical advice was still to force evaluation when the expression is ambiguous:
 
 ```c++
 MatrixXf A(2,2), B(3,2);
@@ -507,5 +482,7 @@ cout << A;
 0 6
 2 2
 ```
+
+In modern Eigen the version without `.eval()` usually gives the same result; keep `.eval()` when maintaining older code or when the aliasing is genuinely ambiguous. Do not use the old "Problem 3" output as proof of a bug — it no longer reproduces on Eigen 3.3+.
 
 

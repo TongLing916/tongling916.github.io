@@ -6,9 +6,11 @@ author:     Tong
 catalog: true
 tags:
     - DSO
-description: "EFResidual in DSO: how a residual is frozen when a point is removed, and the formula behind that bookkeeping."
+description: "EFResidual's fixLinearizationF: freezing a residual when a point is removed."
 series: DSO
 series_order: 5
+lang: en
+archived: true
 ---
 
 > [Direct sparse odometry](https://vision.in.tum.de/research/vslam/dso)

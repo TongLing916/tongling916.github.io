@@ -8,7 +8,9 @@ tags:
     - SLAM
 description: "The Schur complement, block elimination and Gauss-Newton, with the DSO example worked through end to end."
 series: Cheatsheet
-series_order: 3
+series_order: 2
+lang: en
+foundation: true
 ---
 
 ## Foreknowledge

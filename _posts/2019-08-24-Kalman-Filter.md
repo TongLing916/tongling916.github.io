@@ -7,6 +7,8 @@ catalog: true
 tags:
     - SLAM
 description: "The Kalman filter as recursive Gaussian belief computation for continuous state spaces, with the math worked out."
+lang: en
+foundation: true
 ---
 
 > [Probablistic Robotics](https://docs.ufpr.br/~danielsantos/ProbabilisticRobotics.pdf)
@@ -112,9 +114,9 @@ class KalmanFilter():
     # - Bk    :  Control matrix (optional) (n x n)
     # ===========================================================
 
-    def prediction(self, Ak, Rk, uk=0, Bk=0):
-        if Bk == 0:
-            Bk = np.zeros(1)
+    def prediction(self, Ak, Rk, uk=0, Bk=None):
+        if Bk is None:
+            Bk = np.zeros((self.x.shape[0], 1))
         self.x = np.dot(Ak, self.x) + np.dot(Bk, uk)
         self.P = np.dot(np.dot(Ak, self.P), Ak.T) + Rk
 
@@ -136,8 +138,8 @@ class KalmanFilter():
     # - Ck   :  Measurement matrix
     # - Qk   :  Measurement covariance noise matrix Qk = E{v v^T}
     # ===========================================================
-    
-    def update(self, zk, Ck, Qk):               
+
+    def update(self, zk, Ck, Qk):
         temp1 = np.dot(self.P, Ck.T)
         temp2 = np.dot(np.dot(Ck, self.P), Ck.T) + Qk
         temp3 = inv(temp2)
@@ -148,8 +150,6 @@ class KalmanFilter():
         self.P = np.dot(self.I - np.dot(K_k, Ck), self.P)
 ```
 
-
-### Implementation (C++)
 
 ## Extended Kalman Filter
 
@@ -196,7 +196,3 @@ $$
 * EKFs are incapable of representing multimodal beliefs. (Remedy: multi-hypothesis (extended) Kalman filter (MHEKF))
 
 * An important limitation of the EKF arises from the fact that it approximates state transitions and measurements using linear Taylor expansions.
-
-### Implementation (Python)
-
-### Implementation (C++)

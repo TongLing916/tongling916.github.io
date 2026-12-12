@@ -6,7 +6,9 @@ author:     Tong
 catalog: true
 tags:
     - Technique
-description: "Robust estimation from RANSAC minimal sets to MSAC scoring, plus robust cost functions for least-squares problems."
+description: "Robust fitting with RANSAC and least median of squares, plus a worked C++ RANSAC example."
+lang: zh
+foundation: true
 ---
 
 ## RANSAC (Random Sample Consensus)[^Fischler81]

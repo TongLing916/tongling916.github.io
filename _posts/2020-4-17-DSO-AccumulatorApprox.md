@@ -6,9 +6,11 @@ author:     Tong
 catalog: true
 tags:
     - DSO
-description: "The DSO accumulator: the H and b blocks, their memory layout, and how the approximation is assembled."
+description: "AccumulatorApprox: the 13x13 H block layout used by DSO's optimizer."
 series: DSO
 series_order: 6
+lang: en
+archived: true
 ---
 
 > [Direct sparse odometry](https://vision.in.tum.de/research/vslam/dso)

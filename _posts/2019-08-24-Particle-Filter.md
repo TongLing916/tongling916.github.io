@@ -7,6 +7,8 @@ catalog: true
 tags:
     - SLAM
 description: "Particle filters approximate the posterior with random samples: the derivation, resampling, and the practical caveats."
+lang: en
+archived: true
 ---
 
 > <<Probablistic Robotics>>

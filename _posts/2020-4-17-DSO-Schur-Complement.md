@@ -8,7 +8,9 @@ tags:
     - DSO
 description: "Applying the Schur complement to DSO's Hessian to marginalize points and keep the pose system small."
 series: DSO
-series_order: 8
+series_order: 2
+lang: en
+foundation: true
 ---
 
 > [Direct sparse odometry](https://vision.in.tum.de/research/vslam/dso)
@@ -268,16 +270,16 @@ $$
 
 | Variable used in `CoarseInitializer` | Variable used here     | Meaning               |
 | ------------------------------------ | ---------- | -------------- |
-| `JbBuffer_new[i][0]`                 | $$\frac{\partial r_{i}}{\partial t^x}\frac{\partial r_{i}}{\partial \rho_{i}}$$    | 第`i`个点提供的计算$$\mathbf{H}_{12}$$所需的中间量                      |
-| `JbBuffer_new[i][1]`                 | $$\frac{\partial r_{i}}{\partial t^y}\frac{\partial r_{i}}{\partial \rho_{i}}$$    | 第`i`个点提供的计算$$\mathbf{H}_{12}$$所需的中间量                      |
-| `JbBuffer_new[i][2]`                 | $$\frac{\partial r_{i}}{\partial t^z}\frac{\partial r_{i}}{\partial \rho_{i}}$$    | 第`i`个点提供的计算$$\mathbf{H}_{12}$$所需的中间量                      |
-| `JbBuffer_new[i][3]`                 | $$\frac{\partial r_{i}}{\partial \phi^x}\frac{\partial r_{i}}{\partial \rho_{i}}$$ | 第`i`个点提供的计算$$\mathbf{H}_{12}$$所需的中间量                      |
-| `JbBuffer_new[i][4]`                 | $$\frac{\partial r_{i}}{\partial \phi^y}\frac{\partial r_{i}}{\partial \rho_{i}}$$ | 第`i`个点提供的计算$$\mathbf{H}_{12}$$所需的中间量                      |
-| `JbBuffer_new[i][5]`                 | $$\frac{\partial r_{i}}{\partial \phi^z}\frac{\partial r_{i}}{\partial \rho_{i}}$$ | 第`i`个点提供的计算$$\mathbf{H}_{12}$$所需的中间量                      |
-| `JbBuffer_new[i][6]`                 | $$\frac{\partial r_{i}}{\partial a}\frac{\partial r_{i}}{\partial \rho_{i}}$$      | 第`i`个点提供的计算$$\mathbf{H}_{12}$$所需的中间量                      |
-| `JbBuffer_new[i][7]`                 | $$\frac{\partial r_{i}}{\partial b}\frac{\partial r_{i}}{\partial \rho_{i}}$$      | 第`i`个点提供的计算$$\mathbf{H}_{12}$$所需的中间量                      |
-| `JbBuffer_new[i][8]`                 | $$r_{i} \frac{\partial r_{i}}{\partial \rho_{i}}$$         | 第`i`个点提供的计算$$\mathbf{b}$$所需的中间量   |
-| `JbBuffer_new[i][9]`                 | $$(\frac{\partial r_{i}}{\partial \rho_{i}})^2$$           | 第`i`个点提供的计算$$\mathbf{H}_{22}$$以及$$\mathbf{H}_{22}^{-1}$$所需的中间量                    |
+| `JbBuffer_new[i][0]`                 | $$\frac{\partial r_{i}}{\partial t^x}\frac{\partial r_{i}}{\partial \rho_{i}}$$    | intermediate quantity from point `i` for $$\mathbf{H}_{12}$$                      |
+| `JbBuffer_new[i][1]`                 | $$\frac{\partial r_{i}}{\partial t^y}\frac{\partial r_{i}}{\partial \rho_{i}}$$    | intermediate quantity from point `i` for $$\mathbf{H}_{12}$$                      |
+| `JbBuffer_new[i][2]`                 | $$\frac{\partial r_{i}}{\partial t^z}\frac{\partial r_{i}}{\partial \rho_{i}}$$    | intermediate quantity from point `i` for $$\mathbf{H}_{12}$$                      |
+| `JbBuffer_new[i][3]`                 | $$\frac{\partial r_{i}}{\partial \phi^x}\frac{\partial r_{i}}{\partial \rho_{i}}$$ | intermediate quantity from point `i` for $$\mathbf{H}_{12}$$                      |
+| `JbBuffer_new[i][4]`                 | $$\frac{\partial r_{i}}{\partial \phi^y}\frac{\partial r_{i}}{\partial \rho_{i}}$$ | intermediate quantity from point `i` for $$\mathbf{H}_{12}$$                      |
+| `JbBuffer_new[i][5]`                 | $$\frac{\partial r_{i}}{\partial \phi^z}\frac{\partial r_{i}}{\partial \rho_{i}}$$ | intermediate quantity from point `i` for $$\mathbf{H}_{12}$$                      |
+| `JbBuffer_new[i][6]`                 | $$\frac{\partial r_{i}}{\partial a}\frac{\partial r_{i}}{\partial \rho_{i}}$$      | intermediate quantity from point `i` for $$\mathbf{H}_{12}$$                      |
+| `JbBuffer_new[i][7]`                 | $$\frac{\partial r_{i}}{\partial b}\frac{\partial r_{i}}{\partial \rho_{i}}$$      | intermediate quantity from point `i` for $$\mathbf{H}_{12}$$                      |
+| `JbBuffer_new[i][8]`                 | $$r_{i} \frac{\partial r_{i}}{\partial \rho_{i}}$$         | intermediate quantity from point `i` for $$\mathbf{b}$$   |
+| `JbBuffer_new[i][9]`                 | $$(\frac{\partial r_{i}}{\partial \rho_{i}})^2$$           | intermediate quantity from point `i` for $$\mathbf{H}_{22}$$ and $$\mathbf{H}_{22}^{-1}$$                    |
 | `Accumulator9 acc9`                  |          | 计算$$\mathbf{H}_{11}$$和$$\mathbf{b}_{1}$$     |
 | `Accumulator9 acc9SC`                |          | 计算$$\mathbf{H}_{12} \mathbf{H}_{22}^{-1} \mathbf{H}_{12}^{T}$$和$$\mathbf{H}_{12} \mathbf{H}_{22}^{-1} \mathbf{b}_{2}$$ |
 | `Accumulator11 E`                    |          | 计算总的光度误差      |

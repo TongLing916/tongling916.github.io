@@ -28,7 +28,7 @@ function check(name, ok, detail = '') {
     String(await page.locator('.card').count()));
   check('home: no raw LaTeX in excerpts', await page.evaluate(() =>
     !/\\begin\{|\\phi|\$\$/.test(document.querySelector('main, body').innerText)));
-  check('home: note rows', (await page.locator('.row').count()) > 20);
+  check('home: note rows', (await page.locator('.row').count()) > 5);
   await page.screenshot({ path: '/tmp/shot-home-dark.png', fullPage: false });
 
   // theme toggle
@@ -58,7 +58,7 @@ function check(name, ok, detail = '') {
   await page.keyboard.press('Escape');
 
   // post page
-  const post = '/2020/11/20/Rotation/';
+  const post = '/2020/11/29/Rotation/';
   await page.goto(BASE + post, { waitUntil: 'networkidle' });
   check('post: no horizontal overflow',
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),

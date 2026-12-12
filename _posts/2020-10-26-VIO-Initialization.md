@@ -9,13 +9,15 @@ tags:
 description: "IMU initialization for visual-inertial odometry: recovering scale, gravity, velocity and biases before the estimator starts."
 series: VIO
 series_order: 1
+lang: en
+archived: true
 ---
 
 ## Goal
 
 - The goal of this step is to obtain good initial values for the inertial variables $$\mathcal{X}_{I}=\left[\mathbf{v}_{b_{0}}^{b_{0}}, \mathbf{v}_{b_{1}}^{b_{1}}, \ldots \mathbf{v}_{b_{m}}^{b_{n}}, \mathbf{g}^{c_{0}}, s\right]$$:
-  1. body velocties (3x1)
-     - number of velocties = number of image frames
+  1. body velocities (3x1)
+     - number of velocities = number of image frames
      - we integrate IMU measurements between two image frames.
   2. gravity (3x1)
      - usually given magnitude such as 9.81.
@@ -63,7 +65,7 @@ The basic idea is to match the up-to-scale visual structure with IMU preintegrat
      - $$\mathbf{J}\mathbf{x}=\mathbf{r} \rightarrow \mathbf{J}^{T}\mathbf{J}\mathbf{x}=\mathbf{J}^{T}\mathbf{r} $$
    - Therefore, we just need to stack all information between two consecutive frames, and solve for the increment of gyroscope bias. Take carefully the indices of the frames in the Hessian matrix.
    - The new gyroscope bias equals to the orignal one plus the computed increment.
-   - After update of gyroscope bias, we need to repropogate using the new gyroscope bias.
+   - After update of gyroscope bias, we need to repropagate using the new gyroscope bias.
 
 2. Velocity, Gravity Vector, and Metric Scale Initialization
    - We need to find the relationships between preintegration (positions and velocities) and variables to find
@@ -109,7 +111,7 @@ The basic idea is to match the up-to-scale visual structure with IMU preintegrat
 
 ### C. Visual-Inertial MAP Estimation
 
-- Joint visula-inertial optimization.
+- Joint visual-inertial optimization.
 - Common bias for all keyframes.
 - Same prior information.
 

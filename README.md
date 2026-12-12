@@ -1,7 +1,7 @@
 # Tong's Blog
 
 A personal notebook: code, mathematics, and ideas that are still taking shape.
-The home-page copy lives in `_config.yml` (`hero-title`, `hero-accent`, `hero-lede`),
+The home-page copy lives in `_data/i18n.yml` (the `hero` block for each language),
 so the site is not pinned to any one topic.
 
 A dependency-free static site: Jekyll for templating, one hand-written CSS design
@@ -47,7 +47,8 @@ img/            post images; unused originals live in img/_archive (not publishe
 scripts/        content analysis, migration and lint
 _plugins/       kdmath_escape.rb (escapes < > & in TeX before the browser parses it)
 _data/i18n.yml  interface strings for every language
-zh/             the Chinese edition of the pages (posts stay wherever they are)
+en/             the English edition of the pages (posts stay wherever they are)
+zh/             redirects from the old Chinese URLs to /
 ```
 
 ## Writing
@@ -86,8 +87,9 @@ featured: true       # optional; pins it to the home page
 
 ## Two languages
 
-The interface is bilingual (English at `/`, Chinese at `/zh/`). Post bodies are
+The interface is bilingual (Chinese at `/`, English at `/en/`). Post bodies are
 never machine-translated: a note is written once, in whatever language you like.
+The old `/zh/` URLs are small redirects to the Chinese root.
 
 - A page or post renders Chinese chrome by declaring `lang: zh` in its front matter.
   Everything else falls back to English.
@@ -104,15 +106,15 @@ never machine-translated: a note is written once, in whatever language you like.
 
   The `中文 / EN` button in the navigation uses `translation` when present,
   otherwise it goes to the other edition's home page.
-- `/zh/` has its own home, archive, tags, series and about pages; they are thin
-  wrappers around `_includes/*.html`, so editing one include updates both editions.
+- `/en/` has its own home, archive, tags, series, legacy and about pages; they are
+  thin wrappers around `_includes/*.html`, so editing one include updates both editions.
 - The feed, search index and sitemap are shared; `sitemap.xml` lists every page.
 
 ## Deploy
 
 Push to `master`. `.github/workflows/pages.yml` lints the content, builds with
-Jekyll 4 and publishes the artifact to GitHub Pages. The site itself needs no
-custom plugins, so it also builds on the legacy Pages pipeline if you ever pin
+Jekyll 4 and publishes the artifact to GitHub Pages. The site needs no
+third-party plugins, so it also builds on the legacy Pages pipeline if you ever pin
 Jekyll 3.9 — but the workflow is the supported path.
 
 One-time repository setting: **Settings → Pages → Source: GitHub Actions**.

@@ -8,23 +8,24 @@ tags:
     - VIO
 description: "On-manifold IMU preintegration: why naive integration fails, and how preintegrated measurements and Jacobians work."
 series: VIO
-series_order: 2
-featured: true
+series_order: 1
+lang: en
+foundation: true
 ---
 
 ## Motivation[^Forster16]
 
-Once we have IMU measurements, we can integrate them to estimate the __orientation__, __velocity__, and __position__. The IMU measurements can be represented as 
+Once we have IMU measurements, we can integrate them to estimate the __orientation__, __velocity__, and __position__. The IMU measurements can be represented as
 
 $$
-\tilde{\boldsymbol{\omega}}^{\text{b}} = \boldsymbol{\omega}^{\text{b}} + \mathbf{b}^{\text{g}} + \mathbf{n}_{\mathbf{b}^\text{g}}, 
+\tilde{\boldsymbol{\omega}}^{\text{b}} = \boldsymbol{\omega}^{\text{b}} + \mathbf{b}^{\text{g}} + \mathbf{n}_{\mathbf{b}^\text{g}},
 $$
 
 $$
 \tilde{\mathbf{a}}^{\text{b}} = \mathbf{q}_{\text{bw}}(\mathbf{a}^{\text{w}} + \mathbf{g}^{\text{w}}) + \mathbf{b}^{\text{a}} + \mathbf{n}_{\mathbf{b}^\text{a}}.
 $$
 
-Ignoring the noises and biases (i.e., considering only nominal state[^Sola17]), we have 
+Ignoring the noises and biases (i.e., considering only nominal state[^Sola17]), we have
 
 $$
 \mathbf{a}^{\text{b}} = \mathbf{q}_{\text{bw}}(\mathbf{a}^{\text{w}} + \mathbf{g}^{\text{w}})
@@ -34,7 +35,7 @@ $$
 \mathbf{a}^{\text{w}} = \mathbf{q}_{\text{wb}}\mathbf{a}^{\text{b}} - \mathbf{g}^{\text{w}}
 $$
 
-With the measurements from $$i$$ to $$j$$ (elapsed time: $$\Delta t$$), the orientation $$\mathbf{q}_{\text{wb}}$$, velocity $$\mathbf{v}^{\text{w}}$$, and position $$\mathbf{p}_{\text{wb}}$$ are integrated continuously using 
+With the measurements from $$i$$ to $$j$$ (elapsed time: $$\Delta t$$), the orientation $$\mathbf{q}_{\text{wb}}$$, velocity $$\mathbf{v}^{\text{w}}$$, and position $$\mathbf{p}_{\text{wb}}$$ are integrated continuously using
 
 $$
 \mathbf{q}_{\text{wb}_{j}} = \int_{t \in [i, j]} (\mathbf{q}_{\text{wb}_{t}} \otimes \begin{bmatrix}
@@ -46,7 +47,7 @@ $$
 \begin{aligned}
     \mathbf{v}^{\text{w}}_{j} &= \mathbf{v}^{\text{w}}_{i} + \int_{t \in [i, j]} \mathbf{a}^{\text{w}_{t}} dt \\
     &= \mathbf{v}^{\text{w}}_{i} + \int_{t \in [i, j]} (\mathbf{q}_{\text{wb}_{t}}\mathbf{a}^{\text{b}_{t}} - \mathbf{g}^{\text{w}}) dt \\
-    &= \mathbf{v}^{\text{w}}_{i} - \mathbf{g}^{\text{w}} \Delta t  + \int_{t \in [i, j]} (\mathbf{q}_{\text{wb}_{t}}\mathbf{a}^{\text{b}_{t}})dt 
+    &= \mathbf{v}^{\text{w}}_{i} - \mathbf{g}^{\text{w}} \Delta t  + \int_{t \in [i, j]} (\mathbf{q}_{\text{wb}_{t}}\mathbf{a}^{\text{b}_{t}})dt
 \end{aligned}
 $$
 
@@ -59,7 +60,7 @@ $$
 
 However, the __problem__ in the above integration is that every time we update the orientation $$\mathbf{q}_{\text{wb}_{t}}$$, the velocity $$\mathbf{v}^{\text{w}}_{\text{j}}$$ and position $$\mathbf{p}_{\text{wb}}$$ will be affected. That means that we need to reintegrate the velocity and position, which is time-consuming.
 
-To overcome this problem, we can reformulate the above integration into __preintegration__ with a very simple formula, i.e., 
+To overcome this problem, we can reformulate the above integration into __preintegration__ with a very simple formula, i.e.,
 
 $$
 \color{red}{\mathbf{q}_{\text{wb}_{t}} = \mathbf{q}_{\text{wb}_{i}} \otimes \mathbf{q}_{\text{b}_{i} \text{b}_{t}}}.
@@ -67,19 +68,19 @@ $$
 
 __Why is this equation useful and effective?__
 
-Our previous integrations are converted into the following ones, 
+Our previous integrations are converted into the following ones,
 
 $$
 \begin{aligned}
-    \mathbf{q}_{\text{wb}_{j}} &= \int_{t \in [i, j]} (\mathbf{q}_{\text{wb}_{t}} \otimes 
+    \mathbf{q}_{\text{wb}_{j}} &= \int_{t \in [i, j]} (\mathbf{q}_{\text{wb}_{t}} \otimes
     \begin{bmatrix}
         0 \\ \frac{1}{2} \boldsymbol{\omega}^{\text{b}_{t}}
     \end{bmatrix}) dt \\
-    &= \int_{t \in [i, j]} (\mathbf{q}_{\text{wb}_{i}} \otimes \mathbf{q}_{\text{b}_{i} \text{b}_{t}} \otimes 
+    &= \int_{t \in [i, j]} (\mathbf{q}_{\text{wb}_{i}} \otimes \mathbf{q}_{\text{b}_{i} \text{b}_{t}} \otimes
     \begin{bmatrix}
         0 \\ \frac{1}{2} \boldsymbol{\omega}^{\text{b}_{t}}
     \end{bmatrix}) dt \\
-    &= \mathbf{q}_{\text{wb}_{i}} \otimes \int_{t \in [i, j]} (\mathbf{q}_{\text{b}_{i} \text{b}_{t}} \otimes 
+    &= \mathbf{q}_{\text{wb}_{i}} \otimes \int_{t \in [i, j]} (\mathbf{q}_{\text{b}_{i} \text{b}_{t}} \otimes
     \begin{bmatrix}
         0 \\ \frac{1}{2} \boldsymbol{\omega}^{\text{b}_{t}}
     \end{bmatrix}) dt \\
@@ -105,10 +106,10 @@ $$
 \end{aligned},
 $$
 
-where 
+where
 
 $$
-\mathbf{q}_{\text{b}_{i} \text{b}_{j}} = \int_{t \in [i, j]} (\mathbf{q}_{\text{b}_{i} \text{b}_{t}} \otimes 
+\mathbf{q}_{\text{b}_{i} \text{b}_{j}} = \int_{t \in [i, j]} (\mathbf{q}_{\text{b}_{i} \text{b}_{t}} \otimes
     \begin{bmatrix}
         0 \\ \frac{1}{2} \boldsymbol{\omega}^{\text{b}_{t}}
     \end{bmatrix}) dt
@@ -135,7 +136,7 @@ $$
     \mathbf{b}^{\text{g}}_{j}
 \end{bmatrix} =
 \begin{bmatrix}
-    \mathbf{p}_{\text{wb}_{i}} + \mathbf{v}^{\text{w}}_{i} \Delta t - \frac{1}{2} \mathbf{g}^{\text{w}} \Delta t^{2} + \mathbf{q}_{\text{wb}_{i}} \color{red}{\boldsymbol{\alpha}_{\text{b}_{i} \text{b}_{j}}} \\ 
+    \mathbf{p}_{\text{wb}_{i}} + \mathbf{v}^{\text{w}}_{i} \Delta t - \frac{1}{2} \mathbf{g}^{\text{w}} \Delta t^{2} + \mathbf{q}_{\text{wb}_{i}} \color{red}{\boldsymbol{\alpha}_{\text{b}_{i} \text{b}_{j}}} \\
     \mathbf{q}_{\text{wb}_{i}} \otimes \color{red}{\mathbf{q}_{\text{b}_{i} \text{b}_{j}}} \\
     \mathbf{v}^{\text{w}}_{i} - \mathbf{g}^{\text{w}} \Delta t  + \mathbf{q}_{\text{wb}_{i}} \color{red}{\boldsymbol{\beta}_{\text{b}_{i} \text{b}_{j}}} \\
     \mathbf{b}^{\text{a}}_{i} \\
@@ -143,19 +144,19 @@ $$
 \end{bmatrix}
 $$
 
-Besides, the [preintegration residual](https://tongling916.github.io/2020/10/26/VIO-Optimization/#inertial-residual) can be represented by 
+Besides, the [preintegration residual](https://tongling916.github.io/2020/10/28/VIO-Optimization/#inertial-residual) can be represented by
 $$
-\mathbf{r}_{\mathcal{B}}(\mathbf{x}_{i}, \mathbf{x}_{j})= 
+\mathbf{r}_{\mathcal{B}}(\mathbf{x}_{i}, \mathbf{x}_{j})=
 \begin{bmatrix}
    \mathbf{r}_{\text{p}} \\
    \mathbf{r}_{\text{q}} \\
    \mathbf{r}_{\text{v}} \\
    \mathbf{r}_{\text{ba}} \\
-   \mathbf{r}_{\text{bg}} 
-\end{bmatrix} = 
+   \mathbf{r}_{\text{bg}}
+\end{bmatrix} =
 \begin{bmatrix}
    \mathbf{q}_{\text{b}_{i}\text{w}}(\mathbf{p}_{\text{wb}_{j}} - \mathbf{p}_{\text{wb}_{i}} - \mathbf{v}_{\text{wb}_{i}} \Delta t + \frac{1}{2}\mathbf{g}^{\text{w}}\Delta t^{2}) - \color{red}{\hat{\boldsymbol{\alpha}}_{\text{b}_{i}\text{b}_{j}}} \\
-   2 [\color{red}{\hat{\mathbf{q}}_{\text{b}_{j}\text{b}_{i}}} \otimes (\mathbf{q}_{\text{b}_{i}\text{w}} \otimes \mathbf{q}_{\text{wb}_{j}})]_{\text{xyz}} \\ 
+   2 [\color{red}{\hat{\mathbf{q}}_{\text{b}_{j}\text{b}_{i}}} \otimes (\mathbf{q}_{\text{b}_{i}\text{w}} \otimes \mathbf{q}_{\text{wb}_{j}})]_{\text{xyz}} \\
    \mathbf{q}_{\text{b}_{i}\text{w}} (\mathbf{v}_{\text{wb}_{j}} - \mathbf{v}_{\text{wb}_{i}} + \mathbf{g}^{\text{w}} \Delta t) - \color{red}{\hat{\boldsymbol{\beta}}_{\text{b}_{i}\text{b}_{j}}} \\
    \mathbf{b}^{\text{a}}_{j} - \mathbf{b}^{\text{a}}_{i} \\
    \mathbf{b}^{\text{g}}_{j} - \mathbf{b}^{\text{g}}_{i}
@@ -203,7 +204,7 @@ $$
 \color{red}{\boldsymbol{\alpha}_{\text{b}_{i}\text{b}_{k+1}}} = \boldsymbol{\alpha}_{\text{b}_{i}\text{b}_{k}} +\boldsymbol{\beta}_{\text{b}_{i}\text{b}_{k}} \delta t + \frac{1}{2}\bar{\mathbf{a}}^{\text{b}_{i}} \delta t^2
 $$
 
-Note that although there are probably multiple IMU measurements between $$i$$ and $$j$$, we actually __always__ use $$\mathbf{b}^{\text{a}}_{i}$$ and $$\mathbf{b}^{\text{g}}_{i}$$ to propagate the measurements. 
+Note that although there are probably multiple IMU measurements between $$i$$ and $$j$$, we actually __always__ use $$\mathbf{b}^{\text{a}}_{i}$$ and $$\mathbf{b}^{\text{g}}_{i}$$ to propagate the measurements.
 
 ## Error Propagation
 
@@ -212,14 +213,14 @@ __Where does error come from?__
 2. Noise. (Measurement noise, random walk noise in IMU)
 
 __Why do we need to propagte error?__
-1. Computation of covariance, whose inverse is used as information matrix of preintegration residual in optimization. 
-2. Computation of preintegration residual. Because we also optimize biases, the change of biases could also affect the IMU preintegration values $$\hat{\boldsymbol{\alpha}}_{\text{b}_{i}\text{b}_{j}}$$, $$\hat{\mathbf{q}}_{\text{b}_{j}\text{b}_{i}}$$, and $$\hat{\boldsymbol{\beta}}_{\text{b}_{i}\text{b}_{j}}$$. 
+1. Computation of covariance, whose inverse is used as information matrix of preintegration residual in optimization.
+2. Computation of preintegration residual. Because we also optimize biases, the change of biases could also affect the IMU preintegration values $$\hat{\boldsymbol{\alpha}}_{\text{b}_{i}\text{b}_{j}}$$, $$\hat{\mathbf{q}}_{\text{b}_{j}\text{b}_{i}}$$, and $$\hat{\boldsymbol{\beta}}_{\text{b}_{i}\text{b}_{j}}$$.
 
 __How do we propagte error?__
 
 Assumed that we have
-$$\dot{\delta \mathbf{x}} = \mathbf{A}\delta\mathbf{x} + \mathbf{B}\mathbf{n},$$ 
-we have then 
+$$\dot{\delta \mathbf{x}} = \mathbf{A}\delta\mathbf{x} + \mathbf{B}\mathbf{n},$$
+we have then
 
 $$
 \begin{aligned}
@@ -230,7 +231,7 @@ $$
 \end{aligned}
 $$
 
-Therefore, the jacobian and covariance propagation are 
+Therefore, the jacobian and covariance propagation are
 
 $$
 \delta \mathbf{x}_{k+2} = \color{red}{(\mathbf{F}_{k+1}\mathbf{F}_{k})}\delta\mathbf{x}_{k} + \dots
@@ -269,7 +270,7 @@ $$
 \end{bmatrix},
 $$
 
-where 
+where
 
 $$
 \mathbf{F}_{15\times15} =
@@ -301,7 +302,7 @@ $$
 $$
 
 $$
-\mathbf{G}_{15\times18} = 
+\mathbf{G}_{15\times18} =
 \begin{bmatrix}
     \mathbf{g}_{11} & \mathbf{g}_{12} & \mathbf{g}_{13} & \mathbf{g}_{14} & \mathbf{0} & \mathbf{0} \\
     \mathbf{0} & \mathbf{g}_{22} & \mathbf{0} & \mathbf{g}_{24} & \mathbf{0} & \mathbf{0} \\
@@ -338,17 +339,17 @@ __How does the update of biases affect preintegration values?__
 During optimization, we update states (position, orientation, velocity, biases) after each iteration. That means that we need to compute a new residual at the new state using the formula
 
 $$
-\mathbf{r}_{\mathcal{B}}(\mathbf{x}_{i}, \mathbf{x}_{j})= 
+\mathbf{r}_{\mathcal{B}}(\mathbf{x}_{i}, \mathbf{x}_{j})=
 \begin{bmatrix}
    \mathbf{r}_{\text{p}} \\
    \mathbf{r}_{\text{q}} \\
    \mathbf{r}_{\text{v}} \\
    \mathbf{r}_{\text{ba}} \\
-   \mathbf{r}_{\text{bg}} 
-\end{bmatrix} = 
+   \mathbf{r}_{\text{bg}}
+\end{bmatrix} =
 \begin{bmatrix}
    \mathbf{q}_{\text{b}_{i}\text{w}}(\mathbf{p}_{\text{wb}_{j}} - \mathbf{p}_{\text{wb}_{i}} - \mathbf{v}_{\text{wb}_{i}} \Delta t + \frac{1}{2}\mathbf{g}^{\text{w}}\Delta t^{2}) - \color{red}{\hat{\boldsymbol{\alpha}}_{\text{b}_{i}\text{b}_{j}}} \\
-   2 [\color{red}{\hat{\mathbf{q}}_{\text{b}_{j}\text{b}_{i}}} \otimes (\mathbf{q}_{\text{b}_{i}\text{w}} \otimes \mathbf{q}_{\text{wb}_{j}})]_{\text{xyz}} \\ 
+   2 [\color{red}{\hat{\mathbf{q}}_{\text{b}_{j}\text{b}_{i}}} \otimes (\mathbf{q}_{\text{b}_{i}\text{w}} \otimes \mathbf{q}_{\text{wb}_{j}})]_{\text{xyz}} \\
    \mathbf{q}_{\text{b}_{i}\text{w}} (\mathbf{v}_{\text{wb}_{j}} - \mathbf{v}_{\text{wb}_{i}} + \mathbf{g}^{\text{w}} \Delta t) - \color{red}{\hat{\boldsymbol{\beta}}_{\text{b}_{i}\text{b}_{j}}} \\
    \mathbf{b}^{\text{a}}_{j} - \mathbf{b}^{\text{a}}_{i} \\
    \mathbf{b}^{\text{g}}_{j} - \mathbf{b}^{\text{g}}_{i}
@@ -359,13 +360,13 @@ However, the preintegrations are also affected by the update of biases (see [mid
 
 $$
 \begin{aligned}
-\hat{\boldsymbol{\alpha}}^{\text{new}}_{\text{b}_{i}\text{b}_{j}} &= \hat{\boldsymbol{\alpha}}^{\text{old}}_{\text{b}_{i}\text{b}_{j}} + \delta \boldsymbol{\alpha}_{\text{b}_{i}\text{b}_{j}}\\ &= \hat{\boldsymbol{\alpha}}^{\text{old}}_{\text{b}_{i}\text{b}_{j}}+\frac{\partial \delta\boldsymbol{\alpha}_{\text{b}_{i}\text{b}_{j}}}{\partial \delta\mathbf{b}^{\text{a}}_{i}} \delta \mathbf{b}_{i}^{\text{a}}+\frac{\partial \delta\boldsymbol{\alpha}_{\text{b}_{i}\text{b}_{j}}}{\partial \delta\mathbf{b}^{\text{g}}_{i}} \delta \mathbf{b}_{i}^{\text{g}} 
+\hat{\boldsymbol{\alpha}}^{\text{new}}_{\text{b}_{i}\text{b}_{j}} &= \hat{\boldsymbol{\alpha}}^{\text{old}}_{\text{b}_{i}\text{b}_{j}} + \delta \boldsymbol{\alpha}_{\text{b}_{i}\text{b}_{j}}\\ &= \hat{\boldsymbol{\alpha}}^{\text{old}}_{\text{b}_{i}\text{b}_{j}}+\frac{\partial \delta\boldsymbol{\alpha}_{\text{b}_{i}\text{b}_{j}}}{\partial \delta\mathbf{b}^{\text{a}}_{i}} \delta \mathbf{b}_{i}^{\text{a}}+\frac{\partial \delta\boldsymbol{\alpha}_{\text{b}_{i}\text{b}_{j}}}{\partial \delta\mathbf{b}^{\text{g}}_{i}} \delta \mathbf{b}_{i}^{\text{g}}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-\hat{\boldsymbol{\beta}}^{\text{new}}_{\text{b}_{i}\text{b}_{j}} &= \hat{\boldsymbol{\beta}}^{\text{old}}_{\text{b}_{i}\text{b}_{j}} + \delta \boldsymbol{\beta}_{\text{b}_{i}\text{b}_{j}}\\ &= \hat{\boldsymbol{\beta}}^{\text{old}}_{\text{b}_{i}\text{b}_{j}}+\frac{\partial \delta\boldsymbol{\beta}_{\text{b}_{i}\text{b}_{j}}}{\partial \delta\mathbf{b}^{\text{a}}_{i}} \delta \mathbf{b}_{i}^{\text{a}}+\frac{\partial \delta\boldsymbol{\beta}_{\text{b}_{i}\text{b}_{j}}}{\partial \delta\mathbf{b}^{\text{g}}_{i}} \delta \mathbf{b}_{i}^{\text{g}} 
+\hat{\boldsymbol{\beta}}^{\text{new}}_{\text{b}_{i}\text{b}_{j}} &= \hat{\boldsymbol{\beta}}^{\text{old}}_{\text{b}_{i}\text{b}_{j}} + \delta \boldsymbol{\beta}_{\text{b}_{i}\text{b}_{j}}\\ &= \hat{\boldsymbol{\beta}}^{\text{old}}_{\text{b}_{i}\text{b}_{j}}+\frac{\partial \delta\boldsymbol{\beta}_{\text{b}_{i}\text{b}_{j}}}{\partial \delta\mathbf{b}^{\text{a}}_{i}} \delta \mathbf{b}_{i}^{\text{a}}+\frac{\partial \delta\boldsymbol{\beta}_{\text{b}_{i}\text{b}_{j}}}{\partial \delta\mathbf{b}^{\text{g}}_{i}} \delta \mathbf{b}_{i}^{\text{g}}
 \end{aligned}
 $$
 
@@ -373,9 +374,9 @@ $$
 \begin{aligned}
 \hat{\mathbf{q}}^{\text{new}}_{\text{b}_{i}\text{b}_{j}} &= \hat{\mathbf{q}}^{\text{old}}_{\text{b}_{i}\text{b}_{j}} \otimes \begin{bmatrix}
    1 \\ \frac{1}{2} \delta\boldsymbol{\theta}_{\text{b}_{i}\text{b}_{j}}
-   \end{bmatrix} \\ &= \hat{\mathbf{q}}^{\text{old}}_{\text{b}_{i}\text{b}_{j}} \otimes 
+   \end{bmatrix} \\ &= \hat{\mathbf{q}}^{\text{old}}_{\text{b}_{i}\text{b}_{j}} \otimes
    \begin{bmatrix}
-        1 \\ \frac{1}{2} \frac{\partial \delta\boldsymbol{\theta}_{\text{b}_{i}\text{b}_{j}}}{\partial \delta\mathbf{b}^{\text{g}}_{i}} \delta \mathbf{b}^{\text{g}}_{i} 
+        1 \\ \frac{1}{2} \frac{\partial \delta\boldsymbol{\theta}_{\text{b}_{i}\text{b}_{j}}}{\partial \delta\mathbf{b}^{\text{g}}_{i}} \delta \mathbf{b}^{\text{g}}_{i}
     \end{bmatrix}
 \end{aligned}
 $$

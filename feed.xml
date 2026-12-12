@@ -11,7 +11,8 @@ layout: null
     <language>{{ site.lang | default: 'en' }}</language>
     <lastBuildDate>{{ site.time | date_to_rfc822 }}</lastBuildDate>
     <generator>Jekyll v{{ jekyll.version }}</generator>
-    {%- for post in site.posts limit: 20 %}
+    {%- assign active_posts = site.posts | where_exp: "p", "p.archived != true" %}
+    {%- for post in active_posts limit: 20 %}
     <item>
       <title>{{ post.title | xml_escape }}</title>
       <link>{{ post.url | prepend: site.baseurl | prepend: site.url }}</link>

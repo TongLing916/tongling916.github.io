@@ -99,20 +99,6 @@ SERIES = {
         "2020-10-27-VIO-Preintegration.md",
         "2020-10-28-VIO-Optimization.md",
     ],
-    "Installation": [
-        "2018-10-25-Install-ORB-SLAM.md",
-        "2018-10-27-Install-ORB-SLAM-2.md",
-        "2018-11-25-Install-Pangolin.md",
-        "2018-11-25-Install-Code-MonoTUM.md",
-        "2018-11-25-Install-Metric-Evaluator.md",
-    ],
-    "Reconstruction": [
-        "2020-3-14-OpenMVG.md",
-        "2020-3-14-OpenMVS.md",
-        "2020-4-19-PMVS.md",
-        "2020-4-4-Multi-View-Stereo-Tutorial.md",
-        "2020-4-28-Probablistic-Depth-Estimation.md",
-    ],
     "Cheatsheet": [
         "2020-11-29-Rotation.md",
         "2020-4-2-Jacobian-Matrices.md",
@@ -120,14 +106,9 @@ SERIES = {
     ],
 }
 
-FEATURED = {
-    "2020-11-29-Rotation.md",
-    "2020-4-2-Jacobian-Matrices.md",
-    "2020-10-27-VIO-Preintegration.md",
-    "2020-4-17-DSO-EnergyFunctional.md",
-    "2020-3-26-Camera-Model.md",
-    "2019-09-18-Design-Patterns.md",
-}
+# Featured posts are chosen by hand for the home page; the migration must not
+# re-add old flags after they have been retired.
+FEATURED = set()
 
 TITLE_FIXES = {
     "DSO - CoraseInitializer": "DSO - CoarseInitializer",

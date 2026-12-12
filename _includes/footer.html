@@ -1,14 +1,14 @@
 {%- assign t = include.t -%}
 {%- assign lang = include.lang | default: 'en' -%}
 {%- assign base = '/' -%}
-{%- if lang == 'zh' %}{% assign base = '/zh/' %}{% endif %}
+{%- if lang == 'en' %}{% assign base = '/en/' %}{% endif %}
 <footer class="footer" role="contentinfo">
   <div class="wrap">
     <div class="footer__grid">
       <div class="footer__brand">
         <a class="brand" href="{{ base | prepend: site.baseurl }}">
           <span class="brand__mark" aria-hidden="true">TL</span>
-          <span>Tong&rsquo;s Blog</span>
+          <span>{{ site.title }}</span>
         </a>
         <p style="margin-top: 0.9rem">{{ t.hero.lede | truncate: 110 }}</p>
       </div>
@@ -20,6 +20,7 @@
           <li><a href="{{ base | append: 'series/' | prepend: site.baseurl }}">{{ t.nav.series }}</a></li>
           <li><a href="{{ base | append: 'archive/' | prepend: site.baseurl }}">{{ t.nav.archive }}</a></li>
           <li><a href="{{ base | append: 'tags/' | prepend: site.baseurl }}">{{ t.nav.tags }}</a></li>
+          <li><a href="{{ base | append: 'legacy/' | prepend: site.baseurl }}">{{ t.nav.legacy }}</a></li>
           <li><a href="{{ base | append: 'about/' | prepend: site.baseurl }}">{{ t.nav.about }}</a></li>
         </ul>
       </div>
@@ -33,9 +34,9 @@
           <li><a href="{{ '/feed.xml' | prepend: site.baseurl }}">RSS</a></li>
           <li><a href="{{ '/llms.txt' | prepend: site.baseurl }}">llms.txt</a></li>
           {%- if lang == 'zh' %}
-          <li><a href="{{ '/' | prepend: site.baseurl }}" hreflang="en">English</a></li>
+          <li><a href="{{ '/en/' | prepend: site.baseurl }}" hreflang="en">English</a></li>
           {%- else %}
-          <li><a href="{{ '/zh/' | prepend: site.baseurl }}" hreflang="zh">中文</a></li>
+          <li><a href="{{ '/' | prepend: site.baseurl }}" hreflang="zh">中文</a></li>
           {%- endif %}
         </ul>
       </div>

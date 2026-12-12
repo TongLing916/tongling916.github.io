@@ -7,6 +7,8 @@ catalog: true
 tags:
     - C++
 description: "C++ rules of thumb: the rule of three, const correctness, RAII and the details that bite in real code."
+lang: en
+archived: true
 ---
 
 ## [Rule of Three](https://stackoverflow.com/questions/4172722/what-is-the-rule-of-three)

@@ -1,9 +1,9 @@
 {%- assign t = include.t -%}
 {%- assign lang = include.lang | default: 'en' -%}
 {%- if lang == 'zh' -%}
-  {%- assign switch_url = '/' | prepend: site.baseurl -%}
+  {%- assign switch_url = '/en/' | prepend: site.baseurl -%}
 {%- else -%}
-  {%- assign switch_url = '/zh/' | prepend: site.baseurl -%}
+  {%- assign switch_url = '/' | prepend: site.baseurl -%}
 {%- endif -%}
 {%- if page.translation -%}
   {%- assign switch_url = page.translation | prepend: site.baseurl -%}
@@ -11,18 +11,18 @@
 
 <nav class="nav" aria-label="{% if lang == 'zh' %}主导航{% else %}Primary{% endif %}">
   <div class="wrap nav__inner">
-    <a class="brand" href="{{ '/' | prepend: site.baseurl }}{% if lang == 'zh' %}zh/{% endif %}">
+    <a class="brand" href="{{ '/' | prepend: site.baseurl }}{% if lang == 'en' %}en/{% endif %}">
       <span class="brand__mark" aria-hidden="true">TL</span>
-      <span>Tong&rsquo;s Blog</span>
+      <span>{{ site.title }}</span>
     </a>
 
     {%- assign current = page.url | default: '/' -%}
     {%- if lang == 'zh' -%}
-      {%- assign items = "/zh/,/zh/series/,/zh/archive/,/zh/tags/,/zh/about/" | split: "," -%}
+      {%- assign items = "/,/series/,/archive/,/legacy/,/about/" | split: "," -%}
     {%- else -%}
-      {%- assign items = "/,/series/,/archive/,/tags/,/about/" | split: "," -%}
+      {%- assign items = "/en/,/en/series/,/en/archive/,/en/legacy/,/en/about/" | split: "," -%}
     {%- endif -%}
-    {%- assign labels = "home,series,archive,tags,about" | split: "," -%}
+    {%- assign labels = "home,series,archive,legacy,about" | split: "," -%}
     <ul class="nav__links" id="nav-links">
       {%- for href in items %}
         {%- assign key = labels[forloop.index0] %}

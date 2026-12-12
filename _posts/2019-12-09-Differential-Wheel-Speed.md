@@ -7,6 +7,8 @@ catalog: true
 tags:
     - SLAM
 description: "Differential-drive kinematics and odometry: the pose update and its derivation from wheel speeds."
+lang: en
+archived: true
 ---
 
 > <<Introduction to autonomous mobile robots>> 5.2.4 An error model for odometric position estimation
@@ -57,7 +59,7 @@ $$ = distance between the two wheels of differential-drive robot.
 Thus, we get the updated position $$p^{\prime}$$:
 
 $$
-p^{\prime}=\left[\begin{array}{c}{x^{\top}} \\ {y^{\prime}} \\ {\theta^{\prime}}\end{array}\right]=p+\left[\begin{array}{c}{\Delta s \cos (\theta+\Delta \theta / 2)} \\ {\Delta s \sin (\theta+\Delta \theta / 2)} \\ {\Delta \theta}\end{array}\right]=\left[\begin{array}{l}{x} \\ {y} \\ {\theta}\end{array}\right]+\left[\begin{array}{c}{\Delta s \cos (\theta+\Delta \theta / 2)} \\ {\Delta s \sin (\theta+\Delta \theta / 2)} \\ {\Delta \theta}\end{array}\right].
+p^{\prime}=\left[\begin{array}{c}{x^{\prime}} \\ {y^{\prime}} \\ {\theta^{\prime}}\end{array}\right]=p+\left[\begin{array}{c}{\Delta s \cos (\theta+\Delta \theta / 2)} \\ {\Delta s \sin (\theta+\Delta \theta / 2)} \\ {\Delta \theta}\end{array}\right]=\left[\begin{array}{l}{x} \\ {y} \\ {\theta}\end{array}\right]+\left[\begin{array}{c}{\Delta s \cos (\theta+\Delta \theta / 2)} \\ {\Delta s \sin (\theta+\Delta \theta / 2)} \\ {\Delta \theta}\end{array}\right].
 $$
 
 Further, we obtain

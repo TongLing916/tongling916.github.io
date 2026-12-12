@@ -1,0 +1,46 @@
+{%- assign lang = page.lang | default: site.lang | default: 'en' -%}
+{%- assign t = site.data.i18n[lang] | default: site.data.i18n.en -%}
+
+<header class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">{{ page.section | default: t.legacy.kicker }}</p>
+    <h1>{{ page.title | default: t.legacy.title }}</h1>
+    <p>{{ page.description | default: t.legacy.description }}</p>
+  </div>
+</header>
+
+<div class="article">
+  <div class="wrap">
+    <main id="main">
+      {%- assign archived = site.posts | where: "archived", true -%}
+      {%- assign years = archived | group_by_exp: "post", "post.date | date: '%Y'" %}
+      {%- for year in years %}
+      <section aria-labelledby="ly{{ year.name }}">
+        <p class="year" id="ly{{ year.name }}">{{ year.name }} <span class="chip__count">· {{ year.items.size }}</span></p>
+        <ul class="rows">
+          {%- for post in year.items %}
+          <li class="row">
+            <span class="row__date">{{ post.date | date: "%m · %d" }}</span>
+            <a class="row__title" href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a>
+            <span class="row__meta">
+              {%- if post.merged_into %}
+              <span class="badge">{{ t.legacy.merged | default: "Merged" }}</span>
+              {%- else %}
+              <span class="badge">{{ t.legacy.badge | default: "Archive" }}</span>
+              {%- endif %}
+              {{ post.tags | first }}
+            </span>
+          </li>
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- endfor %}
+      {%- if archived.size == 0 %}
+      <p class="empty">{{ t.legacy.empty | default: "No archived notes yet." }}</p>
+      {%- endif %}
+      <p style="margin-top: var(--space-5)">
+        <a class="btn" href="{{ '/archive/' | prepend: site.baseurl }}">{{ t.legacy.back | default: "Back to the active archive" }}</a>
+      </p>
+    </main>
+  </div>
+</div>

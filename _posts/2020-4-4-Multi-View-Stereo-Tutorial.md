@@ -9,6 +9,8 @@ tags:
 description: "A hands-on tour of multi-view stereo: the taxonomy of algorithms and the practical choices behind them."
 series: Reconstruction
 series_order: 4
+lang: en
+archived: true
 ---
 
 ## Abstract [^Furukawa15]

@@ -7,6 +7,8 @@ catalog: true
 tags:
     - Algorithm
 description: "Knapsack variants -- 0/1, complete, multiple, mixed and 2-D cost -- with the DP recurrences and rolling-array tricks."
+lang: zh
+archived: true
 ---
 
 ## 参考资料

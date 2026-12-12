@@ -9,6 +9,8 @@ tags:
 description: "Building ORB-SLAM on Ubuntu 16.04 with ROS Kinetic, and the dependency problems that show up along the way."
 series: Installation
 series_order: 1
+lang: zh
+archived: true
 ---
 
 今天根据[ORB-SLAM][github-orb-slam]上面的提示，在VMWare中的Ubuntu16.04上安装了ORB-SLAM，下面是安装过程中遇到的一些问题。（注意：由于是Ubuntu16.04，所以本人ROS安装的版本是kinect，而不是indigo）

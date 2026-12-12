@@ -6,9 +6,11 @@ author:     Tong
 catalog: true
 tags:
     - DSO
-description: "How DSO accumulates the Gauss-Newton Hessian with SSE, and what each of its three modes does."
+description: "AccumulatedTopHessianSSE: DSO's Hessian accumulation modes and the adjoint identities behind them."
 series: DSO
 series_order: 7
+lang: en
+archived: true
 ---
 
 > [Direct sparse odometry](https://vision.in.tum.de/research/vslam/dso)

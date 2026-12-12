@@ -1,18 +1,18 @@
 ---
 layout: default
-title: About
-section: Human
-description: "Der Weg ist das Ziel."
+title: 关于
+section: 关于
+description: "Der Weg ist das Ziel. 路就是目的地。"
 permalink: /about/
-lang: en
-translation: /zh/about/
-translation_lang: zh
+lang: zh
+translation: /en/about/
+translation_lang: en
 ---
 
 <header class="page-head">
   <div class="wrap">
     <p class="eyebrow">{{ page.section }}</p>
-    <h1>About</h1>
+    <h1>关于</h1>
     <p>{{ page.description }}</p>
   </div>
 </header>
@@ -23,17 +23,18 @@ translation_lang: zh
       <div class="about">
         <div class="about__intro">
           <div class="about__avatar">
-            <img src="{{ '/img/about-me-2.jpg' | prepend: site.baseurl }}" alt="Portrait of Tong" width="480" height="480" loading="lazy" decoding="async">
+            <img src="{{ '/img/about-me-2.jpg' | prepend: site.baseurl }}" alt="Tong 的头像" width="480" height="480" loading="lazy" decoding="async">
           </div>
           <div>
-            <h2>Hello, I&rsquo;m Tong.</h2>
+            <h2>你好，我是 Tong。</h2>
             <p class="about__lede">
-              I keep this notebook to remember what I learn and to think in public: sometimes a
-              derivation, sometimes a bug, sometimes an essay with no code in it at all.
+              我用这个博客记住学到的东西，也用来把想法想清楚：有时是一次推导，
+              有时是一个 bug，有时是一本书，或者一个还没想清楚的问题。
             </p>
             <p>
-              Most entries start as a question I could not answer quickly, then become a note, then
-              become a page. If a formula is here, there is a decent chance I got it wrong once first.
+              我做过 SLAM / 视觉，现在也在关注 AI，但这里不打算把自己包装成某个领域的专家。
+              想到什么写什么，写错了就改。旧的技术笔记没有删，放在
+              <a href="{{ '/legacy/' | prepend: site.baseurl }}">旧笔记</a>里，留作参考。
             </p>
             <div class="hero__actions" style="margin-top: 1.4rem">
               <a class="btn btn--primary" href="https://github.com/{{ site.github_username }}" rel="me">GitHub</a>
@@ -44,21 +45,22 @@ translation_lang: zh
 
         <div class="grid grid--3" style="margin-top: var(--space-6)">
           <section class="card">
-            <div class="card__kicker">Currently</div>
-            <h3 class="card__title">Learning in public</h3>
-            <p class="card__desc">Writing up whatever I am learning, mostly estimation and geometry, occasionally something else entirely.</p>
+            <div class="card__kicker">最近</div>
+            <h3 class="card__title">随便写写</h3>
+            <p class="card__desc">技术、阅读、生活，想到什么写什么；不保证成体系。</p>
           </section>
           <section class="card">
-            <div class="card__kicker">Interests</div>
-            <h3 class="card__title">Perception &amp; math</h3>
-            <p class="card__desc">State estimation, multi-view stereo, Lie groups, optimisation, clean C++, and whatever else catches my attention.</p>
+            <div class="card__kicker">兴趣</div>
+            <h3 class="card__title">感知、数学与 AI</h3>
+            <p class="card__desc">状态估计、几何、优化，以及最近在看的 AI；偶尔跑题到别的地方。</p>
           </section>
           <section class="card">
-            <div class="card__kicker">Elsewhere</div>
-            <h3 class="card__title">Find me</h3>
+            <div class="card__kicker">别处</div>
+            <h3 class="card__title">找到我</h3>
             <p class="card__desc">
               <a href="https://github.com/{{ site.github_username }}" rel="me">GitHub</a> ·
-              <a href="{{ '/feed.xml' | prepend: site.baseurl }}">RSS</a>
+              <a href="{{ '/feed.xml' | prepend: site.baseurl }}">RSS</a> ·
+              <a href="{{ '/en/about/' | prepend: site.baseurl }}" hreflang="en">English</a>
             </p>
           </section>
         </div>
@@ -66,16 +68,15 @@ translation_lang: zh
         <section class="section" aria-labelledby="colophon">
           <div class="section__head">
             <div>
-              <p class="eyebrow">Colophon</p>
-              <h2 id="colophon" style="font-size: var(--step-2)">How this site is built</h2>
+              <p class="eyebrow">技术栈</p>
+              <h2 id="colophon" style="font-size: var(--step-2)">这个站点是怎么搭的</h2>
             </div>
           </div>
           <div class="prose">
             <p>
-              A static Jekyll site deployed on GitHub Pages. No framework, no tracking script,
-              no client-side secrets. The type is set in Space Grotesk, Inter and JetBrains Mono;
-              mathematics is rendered by KaTeX; the hero is a small WebGL fragment shader that
-              steps aside when your device asks for less motion.
+              一个静态的 Jekyll 站点，部署在 GitHub Pages 上。没有框架、没有统计脚本、
+              没有前端保存的密钥。字体是 Space Grotesk、Inter 和 JetBrains Mono；
+              公式由 KaTeX 渲染；首页背景是一小段 WebGL 着色器，设备要求减少动效时它会自动让位。
             </p>
           </div>
         </section>

@@ -1,12 +1,14 @@
 ---
 layout:     post
 title:      "Bugs in ORB-SLAM2"
-date:       2018-12-09
+date:       2018-12-08
 author:     Tong
 catalog: true
 tags:
     - SLAM
 description: "Initialization bugs found in ORB-SLAM2, and how fixing them changes runtime on KITTI and TUM RGB-D sequences."
+lang: en
+archived: true
 ---
 
 > The issue about Bug 1 and 2 can be found in this [website][github-bug-1-2].

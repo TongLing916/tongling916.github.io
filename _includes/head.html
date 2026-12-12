@@ -10,17 +10,21 @@
   {%- if page_desc == nil or page_desc == "" -%}
     {%- assign page_desc = site.description -%}
   {%- endif -%}
-  {%- assign page_title = page.title | default: site.SEOTitle -%}
+  {%- assign seo_title = t.seo_title | default: site.SEOTitle -%}
+  {%- assign page_title = page.title | default: seo_title -%}
   {%- if page.title -%}
     {%- assign full_title = page.title | append: " · " | append: site.title -%}
   {%- else -%}
-    {%- assign full_title = site.title | append: " · " | append: site.SEOTitle -%}
+    {%- assign full_title = site.title | append: " · " | append: seo_title -%}
   {%- endif -%}
   {%- assign canonical = page.url | replace: 'index.html', '' | prepend: site.baseurl | prepend: site.url -%}
   {%- assign og_image = page.og_image | default: '/img/og-default.png' | prepend: site.url -%}
 
   <title>{{ full_title | escape }}</title>
   <meta name="description" content="{{ page_desc | strip_html | normalize_whitespace | escape }}">
+  {%- if page.archived %}
+  <meta name="robots" content="noindex, follow">
+  {%- endif %}
   <meta name="keywords" content="{{ site.keyword }}">
   <meta name="author" content="{{ page.author | default: site.author }}">
   <meta name="theme-color" content="#05070f" media="(prefers-color-scheme: dark)">

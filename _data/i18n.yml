@@ -7,12 +7,14 @@
 
 en:
   code: en
+  seo_title: "Notes and essays"
   switch_label: "中文"
   nav:
     home: Home
     series: Series
     archive: Archive
     tags: Tags
+    legacy: Old notes
     about: About
     rss: RSS
   ui:
@@ -47,6 +49,8 @@ en:
   sections:
     featured: Featured
     start: Start here
+    foundation: Notes
+    foundation_title: Technical notes
     series: Series
     threads: Long-form threads
     threads_desc: Groups of notes that read better together.
@@ -67,6 +71,17 @@ en:
     prev_series: Previous in series
     next_series: Next in series
     part: part
+    archived_note: "This is a historical note from 2018-2020, kept for reference."
+    archived_merged: "This note has been merged into"
+    merged_target: "the consolidated note"
+  legacy:
+    badge: Archive
+    merged: Merged
+    kicker: Archive
+    title: Old notes
+    description: "Notes from 2018-2020 on SLAM, vision and C++. Kept for reference, no longer updated."
+    empty: No archived notes yet.
+    back: Back to the active archive
   footer:
     explore: Explore
     elsewhere: Elsewhere
@@ -91,12 +106,14 @@ en:
 
 zh:
   code: zh
+  seo_title: "笔记与随笔"
   switch_label: EN
   nav:
     home: 首页
     series: 系列
     archive: 归档
     tags: 标签
+    legacy: 旧笔记
     about: 关于
     rss: 订阅
   ui:
@@ -131,6 +148,8 @@ zh:
   sections:
     featured: 精选
     start: 从这里开始
+    foundation: 笔记
+    foundation_title: 技术笔记
     series: 系列
     threads: 系列长文
     threads_desc: 放在一起读才成立的笔记。
@@ -151,6 +170,17 @@ zh:
     prev_series: 系列上一篇
     next_series: 系列下一篇
     part: 第
+    archived_note: "这是一篇 2018–2020 年的历史笔记，保留作参考。"
+    archived_merged: "这篇笔记已合并到"
+    merged_target: "合并后的文章"
+  legacy:
+    badge: 历史
+    merged: 已合并
+    kicker: 档案
+    title: 旧笔记
+    description: "2018–2020 年的一些技术笔记，留作参考，不再更新。"
+    empty: 还没有归档笔记。
+    back: 回到当前归档
   footer:
     explore: 浏览
     elsewhere: 别处

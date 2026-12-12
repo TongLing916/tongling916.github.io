@@ -1,11 +1,18 @@
 {%- assign lang = include.lang | default: 'en' -%}
 {%- assign t = include.t | default: site.data.i18n.en -%}
-{%- assign post_count = site.posts | size -%}
-{%- assign tag_count = site.tags | size -%}
+{%- assign active_posts = site.posts | where_exp: "p", "p.archived != true" -%}
+{%- assign post_count = active_posts | size -%}
+{%- assign active_tag_names = "" | split: "" -%}
+{%- for post in active_posts -%}
+  {%- for tag in post.tags -%}
+    {%- unless active_tag_names contains tag -%}{%- assign active_tag_names = active_tag_names | push: tag -%}{%- endunless -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- assign tag_count = active_tag_names | size -%}
 {%- if lang == 'zh' -%}
-  {%- assign base = '/zh/' -%}
-{%- else -%}
   {%- assign base = '/' -%}
+{%- else -%}
+  {%- assign base = '/en/' -%}
 {%- endif -%}
 
 <header class="hero">
@@ -35,18 +42,18 @@
       <span><b>{{ post_count }}</b>{{ t.hero.stat_notes }}</span>
       <span><b>{{ tag_count }}</b>{{ t.hero.stat_tags }}</span>
       <span><b>2018</b>{{ t.hero.stat_since }}</span>
-      <span><b>{{ site.posts.first.date | date: "%Y.%m" }}</b>{{ t.hero.stat_latest }}</span>
+      <span><b>{{ active_posts.first.date | date: "%Y.%m" }}</b>{{ t.hero.stat_latest }}</span>
     </div>
   </div>
 </header>
 
 <div class="wrap">
-  {%- assign featured = site.posts | where: "featured", true -%}
+  {%- assign featured = active_posts | where: "featured", true -%}
   {%- if featured.size > 0 %}
   <section class="section" aria-labelledby="featured-title">
     <div class="section__head">
       <div>
-        <p class="eyebrow">01 / {{ t.sections.featured }}</p>
+        <p class="eyebrow">{{ t.sections.featured }}</p>
         <h2 id="featured-title">{{ t.sections.start }}</h2>
       </div>
       <a class="section__link" href="{{ base | append: 'archive/' | prepend: site.baseurl }}">{{ t.sections.all_notes }} →</a>
@@ -59,15 +66,32 @@
   </section>
   {%- endif %}
 
+  {%- assign foundation = active_posts | where: "foundation", true -%}
+  {%- if foundation.size > 0 %}
+  <section class="section" aria-labelledby="foundation-title">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">{{ t.sections.foundation | default: "Foundation" }}</p>
+        <h2 id="foundation-title">{{ t.sections.foundation_title | default: "Technical foundation" }}</h2>
+      </div>
+    </div>
+    <div class="grid grid--3">
+      {%- for post in foundation limit: 6 %}
+        {% include post-card.html post=post lang=lang t=t %}
+      {%- endfor %}
+    </div>
+  </section>
+  {%- endif %}
+
   <section class="section" aria-labelledby="series-title">
     <div class="section__head">
       <div>
-        <p class="eyebrow">02 / {{ t.sections.series }}</p>
+        <p class="eyebrow">{{ t.sections.series }}</p>
         <h2 id="series-title">{{ t.sections.threads }}</h2>
       </div>
       <a class="section__link" href="{{ base | append: 'series/' | prepend: site.baseurl }}">{{ t.sections.all_series }} →</a>
     </div>
-    {%- assign series_groups = site.posts | group_by: "series" -%}
+    {%- assign series_groups = active_posts | group_by: "series" -%}
     {%- assign series_shown = 0 -%}
     <div class="grid grid--2">
       {%- for group in series_groups %}
@@ -99,13 +123,13 @@
   <section class="section" id="notes" aria-labelledby="notes-title">
     <div class="section__head">
       <div>
-        <p class="eyebrow">03 / {{ t.sections.archive }}</p>
+        <p class="eyebrow">{{ t.sections.archive }}</p>
         <h2 id="notes-title">{{ t.sections.all_notes }}</h2>
       </div>
       <a class="section__link" href="{{ base | append: 'archive/' | prepend: site.baseurl }}">{{ t.sections.open_archive }} →</a>
     </div>
 
-    {%- assign years = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
+    {%- assign years = active_posts | group_by_exp: "post", "post.date | date: '%Y'" %}
     {%- for year in years limit: 3 %}
       <p class="year">{{ year.name }}</p>
       <ul class="rows">
@@ -123,7 +147,7 @@
   <section class="section" aria-labelledby="tags-title">
     <div class="section__head">
       <div>
-        <p class="eyebrow">04 / {{ t.sections.index }}</p>
+        <p class="eyebrow">{{ t.sections.index }}</p>
         <h2 id="tags-title">{{ t.sections.by_tag }}</h2>
       </div>
       <a class="section__link" href="{{ base | append: 'tags/' | prepend: site.baseurl }}">{{ t.sections.by_tag }} →</a>
@@ -131,12 +155,16 @@
     <ul class="chips">
       {%- assign sorted_tags = site.tags | sort %}
       {%- for tag in sorted_tags %}
+        {%- assign active_count = 0 -%}
+        {%- for post in tag[1] -%}{%- unless post.archived -%}{%- assign active_count = active_count | plus: 1 -%}{%- endunless -%}{%- endfor -%}
+        {%- if active_count > 0 %}
       <li>
         <a class="chip" href="{{ base | append: 'tags/' | prepend: site.baseurl }}#{{ tag[0] | slugify }}">
           {{ tag[0] }}
-          <span class="chip__count">{{ tag[1].size }}</span>
+          <span class="chip__count">{{ active_count }}</span>
         </a>
       </li>
+        {%- endif %}
       {%- endfor %}
     </ul>
   </section>

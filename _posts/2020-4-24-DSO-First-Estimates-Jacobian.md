@@ -6,9 +6,11 @@ author:     Tong
 catalog: true
 tags:
     - DSO
-description: "Observability and consistency in EKF SLAM, and how first-estimates Jacobians keep the null space correct."
+description: "First-estimates Jacobians and why DSO freezes J_geo and J_photo at the first estimate."
 series: DSO
 series_order: 9
+lang: en
+archived: true
 ---
 
 ## Analysis and Improvement of the Consistency of Extended Kalman Filter Based SLAM [^Huang08]

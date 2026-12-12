@@ -1,0 +1,89 @@
+---
+layout: default
+title: About
+section: Human
+description: "Der Weg ist das Ziel."
+permalink: /en/about/
+lang: en
+translation: /about/
+translation_lang: zh
+---
+
+<header class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">{{ page.section }}</p>
+    <h1>About</h1>
+    <p>{{ page.description }}</p>
+  </div>
+</header>
+
+<div class="article">
+  <div class="wrap">
+    <main id="main">
+      <div class="about">
+        <div class="about__intro">
+          <div class="about__avatar">
+            <img src="{{ '/img/about-me-2.jpg' | prepend: site.baseurl }}" alt="Portrait of Tong" width="480" height="480" loading="lazy" decoding="async">
+          </div>
+          <div>
+            <h2>Hello, I&rsquo;m Tong.</h2>
+            <p class="about__lede">
+              I keep this notebook to remember what I learn and to think in public: sometimes a
+              derivation, sometimes a bug, sometimes a book, sometimes a question I have not
+              figured out yet.
+            </p>
+            <p>
+              I used to work on SLAM and vision, and I still follow AI, but this is not a place
+              where I pretend to be an expert in anything. I write whatever I am chewing on, and
+              fix it when I get it wrong. The old technical notes are in the
+              <a href="{{ '/en/legacy/' | prepend: site.baseurl }}">old notes</a> section.
+            </p>
+            <div class="hero__actions" style="margin-top: 1.4rem">
+              <a class="btn btn--primary" href="https://github.com/{{ site.github_username }}" rel="me">GitHub</a>
+              <a class="btn" href="{{ '/feed.xml' | prepend: site.baseurl }}">RSS</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid--3" style="margin-top: var(--space-6)">
+          <section class="card">
+            <div class="card__kicker">Currently</div>
+            <h3 class="card__title">Writing to think</h3>
+            <p class="card__desc">Notes on code, books, life, and whatever else is on my mind. No grand system.</p>
+          </section>
+          <section class="card">
+            <div class="card__kicker">Interests</div>
+            <h3 class="card__title">Perception, math and AI</h3>
+            <p class="card__desc">State estimation, geometry, optimization, and whatever AI thing I am reading this month.</p>
+          </section>
+          <section class="card">
+            <div class="card__kicker">Elsewhere</div>
+            <h3 class="card__title">Find me</h3>
+            <p class="card__desc">
+              <a href="https://github.com/{{ site.github_username }}" rel="me">GitHub</a> ·
+              <a href="{{ '/feed.xml' | prepend: site.baseurl }}">RSS</a> ·
+              <a href="{{ '/about/' | prepend: site.baseurl }}" hreflang="zh">中文</a>
+            </p>
+          </section>
+        </div>
+
+        <section class="section" aria-labelledby="colophon">
+          <div class="section__head">
+            <div>
+              <p class="eyebrow">Colophon</p>
+              <h2 id="colophon" style="font-size: var(--step-2)">How this site is built</h2>
+            </div>
+          </div>
+          <div class="prose">
+            <p>
+              A static Jekyll site deployed on GitHub Pages. No framework, no tracking script,
+              no client-side secrets. The type is set in Space Grotesk, Inter and JetBrains Mono;
+              mathematics is rendered by KaTeX; the hero is a small WebGL fragment shader that
+              steps aside when your device asks for less motion.
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>

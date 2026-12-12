@@ -9,7 +9,8 @@ tags:
 description: "A Jacobian cheatsheet for SLAM: Lie group and Lie algebra derivatives, Huber weights and reprojection errors."
 series: Cheatsheet
 series_order: 2
-featured: true
+lang: en
+archived: true
 ---
 
 ## Wiki
@@ -428,7 +429,7 @@ $$
 $$
 
 
-## [Preintegration Error](https://tongling916.github.io/2020/10/26/VIO-Optimization/#inertial-residual)
+## [Preintegration Error](https://tongling916.github.io/2020/10/28/VIO-Optimization/#inertial-residual)
 
 ## Literature
 

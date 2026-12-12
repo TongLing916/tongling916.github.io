@@ -6,7 +6,9 @@ author:     Tong
 catalog: true
 tags:
     - SLAM
-description: "How g2o represents poses and updates them, and what that means for writing custom vertices and edges."
+description: "A note that g2o updates poses by left multiplication, so Jacobians need left perturbations."
+lang: en
+archived: true
 ---
 
 > [Github](https://github.com/RainerKuemmerle/g2o)

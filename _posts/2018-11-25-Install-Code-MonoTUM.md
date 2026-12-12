@@ -9,6 +9,8 @@ tags:
 description: "Fixing the aruco build error that appears when compiling the TUM monocular visual odometry code."
 series: Installation
 series_order: 4
+lang: zh
+archived: true
 ---
 
 > [source code][tum-code]
@@ -26,7 +28,7 @@ series_order: 4
    cv::cvtColor(TheInputImage,TheInputImage,CV_BGR2RGB);
 {% endhighlight %}
 
-Solution: 这主要是使用的opencv版本不同带来的问题，打开```aruco_test_board_gl_mask.cpp.cpp```和```utilsaruco_test_board_gl.cpp.cpp```，加入下面头文件
+Solution: 这主要是使用的 OpenCV 版本不同带来的问题。打开 `aruco_test_board_gl_mask.cpp` 和 `utilsaruco_test_board_gl.cpp`，加入下面的头文件。
 
 {% highlight bash %}
 #include "opencv2/imgproc.hpp"

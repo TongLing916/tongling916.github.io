@@ -7,6 +7,8 @@ catalog: true
 tags:
     - SLAM
 description: "Answers to the ETH 'Vision Algorithms for Mobile Robotics' understanding checks, question by question."
+lang: en
+archived: true
 ---
 
 ## 1. Introduction to Computer Vision and Visual Odometry

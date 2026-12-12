@@ -7,6 +7,8 @@ catalog: true
 tags:
     - C++
 description: "Boost.Serialization in practice: pointers, versioning, archives, and the traps of serializing object graphs."
+lang: en
+archived: true
 ---
 
 > <http://www.ocoudert.com/blog/2011/07/09/a-practical-guide-to-c-serialization/>

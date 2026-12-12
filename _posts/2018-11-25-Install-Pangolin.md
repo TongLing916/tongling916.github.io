@@ -9,6 +9,8 @@ tags:
 description: "Reinstalling Pangolin and rebuilding ORB-SLAM2: the TooN compile error and the fix that clears it."
 series: Installation
 series_order: 3
+lang: zh
+archived: true
 ---
 
 今天不小心把安装好的Pangolin删掉了，而且还把ORB-SLAM2移到了别的文件夹，导致需要重新编译pangolin和ORB-SLAM2。Pangolin的下载地址是这个[网站][github-pangolin]。下面是

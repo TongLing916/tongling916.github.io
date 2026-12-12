@@ -6,25 +6,27 @@ permalink: /llms.txt
 
 > {{ site.description }}
 
-A personal technical blog about visual SLAM, visual-inertial odometry, dense
-reconstruction, the mathematics behind them, and the C++ that implements them.
-Notes are plain, mostly self-contained write-ups; mathematics is rendered with KaTeX.
+A personal notebook: code, mathematics, books, and ideas that are still taking
+shape. Some notes are technical, some are just things I am thinking about. The
+2018-2020 SLAM / vision / C++ notes are kept as an archive. Mathematics is
+rendered with KaTeX.
 
 ## Notes
-{% for post in site.posts %}
+{% assign active_posts = site.posts | where_exp: "p", "p.archived != true" %}{% for post in active_posts %}
 - [{{ post.title }}]({{ post.url | prepend: site.baseurl | prepend: site.url }}): {{ post.description | default: post.subtitle }}{% endfor %}
 
 ## Pages
-- [Home]({{ '/' | prepend: site.url }})
+- [首页]({{ '/' | prepend: site.url }})
+- [English]({{ '/en/' | prepend: site.baseurl | prepend: site.url }})
 - [Archive]({{ '/archive/' | prepend: site.baseurl | prepend: site.url }})
 - [Tags]({{ '/tags/' | prepend: site.baseurl | prepend: site.url }})
+- [Old notes]({{ '/legacy/' | prepend: site.baseurl | prepend: site.url }})
 - [About]({{ '/about/' | prepend: site.baseurl | prepend: site.url }})
 
 ## Series
-DSO: direct sparse odometry, read line by line.
-VIO: visual-inertial initialization, preintegration and optimization.
-Reconstruction: multi-view stereo from sparse to dense.
-Installation: build notes for the SLAM toolchain.
+DSO: direct sparse odometry, read one class at a time.
+VIO: visual-inertial estimation, from initialization to optimization.
+Cheatsheet: rotation, Jacobians and Schur complements worth keeping within reach.
 
 ## Usage
 Content is CC BY 4.0. If you use these notes, link back to the original page.

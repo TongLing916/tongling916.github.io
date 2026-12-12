@@ -2,23 +2,24 @@
 # Tong's Blog - site configuration
 # =============================================================
 title: "Tong's Blog"
-SEOTitle: "Notes on code, math and half-formed ideas"
-description: "A personal notebook about whatever I am learning: code, mathematics, and ideas that are still taking shape."
-tagline: "Learning by doing, then writing it down."
-keyword: "notes, code, mathematics, geometry, computer vision, C++, essays"
+SEOTitle: "Notes and essays"
+description: "Tong 的个人笔记：技术、阅读、生活，以及还没想清楚的想法。"
+tagline: "想到哪，写到哪。"
+keyword: "笔记, 随笔, 技术, 阅读, 生活, AI, SLAM, C++, 数学"
 author: "Tong"
-lang: en
+lang: zh
 url: "https://tongling916.github.io"
 baseurl: ""
 github_username: tongling916
 github_repo: "https://github.com/tongling916/tongling916.github.io"
 twitter_username:
 
-# Home page hero — edit these three lines and the whole first screen changes.
-hero-kicker: "Notebook"
-hero-title: "Notes from the latent space."
-hero-accent: "latent space"
-hero-lede: "Whatever I am chewing on: a derivation, a stubborn bug, a book, an idea that has not settled yet. Written down while learning, kept honest by the code."
+# Home page hero — the live copy lives in _data/i18n.yml (hero block).
+# These keys are kept as a single-language fallback for future templates.
+hero-kicker: "笔记本"
+hero-title: "想到哪，写到哪。"
+hero-accent: "想到哪，写到哪"
+hero-lede: "一次推导、一个卡住的 bug、一本书、一个还没定型的念头。边学边记，用代码兜底。"
 
 # Build
 permalink: pretty
@@ -65,7 +66,7 @@ defaults:
     values:
       layout: post
       catalog: true
-      lang: en
+      lang: zh
 
 # Progressive web app
 service-worker: true

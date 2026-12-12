@@ -7,6 +7,8 @@ catalog: true
 tags:
     - Technique
 description: "Feature detection from Harris corners to Shi-Tomasi and line-segment detectors, with non-maximum suppression."
+lang: en
+archived: true
 ---
 
 > https://www.vlfeat.org/
