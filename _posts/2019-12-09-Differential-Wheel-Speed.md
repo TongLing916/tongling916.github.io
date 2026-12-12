@@ -6,15 +6,16 @@ author:     Tong
 catalog: true
 tags:
     - SLAM
+description: "Differential-drive kinematics and odometry: the pose update and its derivation from wheel speeds."
 ---
 
 > <<Introduction to autonomous mobile robots>> 5.2.4 An error model for odometric position estimation
 
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/differential_drive_robot.PNG?token=AEVZO3PONHDOT3IMURGZUCK6PKYMA)
+![Differential drive robot with wheel speeds and pose](/img/differential_drive_robot.PNG)
 
 
-### Motion model of A differential-drive robot
+## Motion model of A differential-drive robot
 
 The pose of a robot is represented by the vector:
 
@@ -65,6 +66,6 @@ $$
 p^{\prime}=f\left(x, y, \theta, \Delta s_{r}, \Delta s_{l}\right)=\left[\begin{array}{c}{\frac{\Delta s_{r}+\Delta s_{l}}{2} \cos \left(\theta+\frac{\Delta s_{r}-\Delta s_{l}}{2 b}\right)} \\ {\frac{\Delta s_{r}+\Delta s_{l}}{2} \sin \left(\theta+\frac{\Delta s_{r}-\Delta s_{l}}{2 b}\right)} \\ {\frac{\Delta s_{r}-\Delta s_{l}}{b}}\end{array}\right].
 $$
 
-### Mathematical Proof
+## Mathematical Proof
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/proof_of_differential_model.PNG?token=AEVZO3JJ26DR5QCN3JQZKSK6PKYOS)
+![Derivation of the differential drive pose update](/img/proof_of_differential_model.webp)

@@ -6,9 +6,13 @@ author:     Tong
 catalog: true
 tags:
     - VIO
+description: "On-manifold IMU preintegration: why naive integration fails, and how preintegrated measurements and Jacobians work."
+series: VIO
+series_order: 2
+featured: true
 ---
 
-### Motivation[^Forster16]
+## Motivation[^Forster16]
 
 Once we have IMU measurements, we can integrate them to estimate the __orientation__, __velocity__, and __position__. The IMU measurements can be represented as 
 
@@ -158,7 +162,7 @@ $$
 \end{bmatrix}.
 $$
 
-### Preintegration
+## Preintegration
 
 Now, we are concerned about the computation of preintegration values. Due to the fact that we can only obtain discrete IMU measurements, we need to find a way to propagte measurements from timestamp $$i$$ to $$j$$ (Note that there could be multiple measurements between $$i$$ and $$j$$).
 
@@ -201,7 +205,7 @@ $$
 
 Note that although there are probably multiple IMU measurements between $$i$$ and $$j$$, we actually __always__ use $$\mathbf{b}^{\text{a}}_{i}$$ and $$\mathbf{b}^{\text{g}}_{i}$$ to propagate the measurements. 
 
-### Error Propagation
+## Error Propagation
 
 __Where does error come from?__
 1. Last state. (Error in last state is propagated into the current state)
@@ -376,11 +380,11 @@ $$
 \end{aligned}
 $$
 
-### Discussion
+## Discussion
 
 1. When do we need preintegration? (VINS-Mono vs. MSCKF)
 
-### Literature
+## Literature
 
 [^Forster16]: Forster, Christian, et al. "On-Manifold Preintegration for Real-Time Visual--Inertial Odometry." IEEE Transactions on Robotics 33.1 (2016): 1-21.
 

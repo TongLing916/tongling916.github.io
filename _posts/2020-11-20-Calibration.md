@@ -6,11 +6,12 @@ author:     Tong
 catalog: true
 tags:
     - SLAM
+description: "Camera and IMU calibration tools and workflows: Kalibr, Allan variance and AprilTag targets."
 ---
 
 > [Chinese Blog](https://zhuanlan.zhihu.com/p/268908000)
 
-### Tools
+## Tools
 
 - [kalibr](https://github.com/ethz-asl/kalibr)
 - [kalibr allan](https://github.com/rpng/kalibr_allan)
@@ -22,15 +23,15 @@ tags:
 - [IMU Intrisic](https://github.com/Kyle-ak/imu_tk)
 - [LiDAR Align](https://github.com/ethz-asl/lidar_align)
 
-### Intrinsics
+## Intrinsics
 
-#### Camera 
+### Camera 
 
 1. [Projection model](https://tongling916.github.io/2020/03/26/Camera-Model/)
 2. Distortion model[^Brown66]
 3. [Photometric calibration](https://github.com/tum-vision/online_photometric_calibration)[^Engel16][^Bergmann17]
 
-#### IMU
+### IMU
 
 1. [kalibr](https://github.com/ethz-asl/kalibr/wiki/Multi-IMU-and-IMU-intrinsic-calibration)
 2. [IMU noise](https://github.com/ethz-asl/kalibr/wiki/IMU-Noise-Model)
@@ -38,34 +39,34 @@ tags:
 4. [Degenerate motion](http://udel.edu/~pgeneva/downloads/papers/r05.pdf)[^Yang19]
 
 
-### Extrinsics
+## Extrinsics
 
-#### Camera-Camera
+### Camera-Camera
 
 1. [kalibr](https://github.com/ethz-asl/kalibr/wiki/multiple-camera-calibration)
 2. [CamOdoCal](https://github.com/hengli/camodocal)[^Heng13][^Heng14][^Heng15]
 3. AprilTag[^Olson11][^Wang16][^Krogius19]
    - As each AprilTag marker has a unique identifier, calibration will work even if multiple cameras observe different parts of the target.
 
-#### Camera-IMU
+### Camera-IMU
 
 1. [kalibr](https://github.com/ethz-asl/kalibr/wiki/camera-imu-calibration)
 2. [vmav-ros-pkg](https://github.com/hengli/vmav-ros-pkg)[^Heng14b] [^Heng15b] [^Heng15c]
 
-#### IMU-IMU
+### IMU-IMU
 
 1. [kalibr](https://github.com/ethz-asl/kalibr/wiki/Multi-IMU-and-IMU-intrinsic-calibration)[^Furgale13] [^Furgale12] [^Rehder16b] [^Zhang02]
 
-#### Camera-LiDAR
+### Camera-LiDAR
 
 1. [laser-cam-calib](https://github.com/zhixy/Laser-Camera-Calibration-Toolbox)[^Zhang04] [^Vasconcelos12]
 2. [kalibr](https://github.com/ethz-asl/kalibr/wiki/Camera-IMU-LRF-calibration)[^Zhang04] [^Rehder16a]
 3. [LIBCBDETECT](http://www.cvlibs.net/software/libcbdetect/)[^Geiger12]
 
-#### Camera-Radar
+### Camera-Radar
 
 
-### Literature
+## Literature
 
 [^Yang19]: Yang, Yulin; Geneva, Patrick; Eckenhoff, Kevin; Huang, Guoquan. "Degenerate Motion Analysis for Aided INS with Online Spatial and Temporal Sensor Calibration." 2019 RAL.
 

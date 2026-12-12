@@ -6,9 +6,12 @@ author:     Tong
 catalog: true
 tags:
     - SLAM
+description: "The Schur complement, block elimination and Gauss-Newton, with the DSO example worked through end to end."
+series: Cheatsheet
+series_order: 3
 ---
 
-### Foreknowledge
+## Foreknowledge
 
 - For a diagonal matrix
 
@@ -28,9 +31,9 @@ $$A^{-1}=\left(\begin{array}{cccc}
 0 & 0 & \cdots & 1 / a_{n n}
 \end{array}\right)$$
 
-### Schur Complement [^Barfoot17]
+## Schur Complement [^Barfoot17]
 
-#### Problem Formulation
+### Problem Formulation
 
 In Newton's or Gauss-Newton method, we often need to solve the following equation
 
@@ -52,11 +55,11 @@ $$\underbrace{\left[\begin{array}{ll}
 |$$\mathbf{x}_{1}$$|`K` variables to optimize|
 |$$\mathbf{x}_{2}$$|`M` variables to optimize|
 
-#### Technique
+### Technique
 
 If $$\mathbf{H}_{22}$$ has some sparse structure (diagonal matrix) like below, 
 
-![](https://cdn.mathpix.com/snip/images/PsleFG3qjwvIi4xNH6qIO7jG1vqZIb3Flt6z1gPaADY.original.fullsize.png)
+![PsleFG3qjwvIi4xNH6qIO7jG1vqZIb3Flt6z1gPaADY.original.fullsize](/img/schur_complement_derivation.png)
 
 we can exploit this sparsity by premultiplying both sides by
 $$\left[\begin{array}{cc}
@@ -89,7 +92,7 @@ $$K \ll  M$$.
 
 To speed up solving $$\delta \mathbf{x}_{1}$$, we can use some decomposition techniques introduced soon.
 
-#### Gauss-Newton
+### Gauss-Newton
 
 As explained in this [Themenrunde](https://github.com/TongLing916/tongling916.github.io/blob/master/documents/Themenrunde_LDSO.pdf), the variables used in Gauss-Newton are computed as follows (Suppose weight matrix is an identity matrix)
 
@@ -102,15 +105,15 @@ $$\mathbf{b} = \mathbf{J}^T\mathbf{e}$$
 |$$\mathbf{J}$$|Jacobian matrix|
 |$$\mathbf{e}$$|residual vector|
 
-### Decomposition 
+## Decomposition 
 
 - Cholesky Decomposition [^Barfoot17]
 
 - $$LDL^T$$ Decomposition [^Hartley04]
 
-### [Example - DSO](http://tongling916.github.io/2020/04/17/DSO-Schur-Complement/) [^Engel18]
+## [Example - DSO](http://tongling916.github.io/2020/04/17/DSO-Schur-Complement/) [^Engel18]
 
-### Visualization [^Sola16]
+## Visualization [^Sola16]
 
 - Schur complement
 
@@ -240,7 +243,7 @@ subplot(2,3,6), spy(inv(Hll)), title 'H_{LL}^{−1}'
 ```
 
 
-### Literature
+## Literature
 
 [^Engel18]: Engel, Jakob, Vladlen Koltun, and Daniel Cremers. "Direct Sparse Odometry." IEEE Transactions on Pattern Analysis and Machine Intelligence 40.3 (2018): 611-625.
 

@@ -6,17 +6,21 @@ author:     Tong
 catalog: true
 tags:
     - SLAM
+description: "A Jacobian cheatsheet for SLAM: Lie group and Lie algebra derivatives, Huber weights and reprojection errors."
+series: Cheatsheet
+series_order: 2
+featured: true
 ---
 
-### Wiki
+## Wiki
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/computation_lie_1.jpg)
+![Composition of Lie group transformations](/img/computation_lie_1.jpg)
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/computation_lie_2.jpg)
+![Lie algebra Jacobian identities](/img/computation_lie_2.jpg)
 
-### Convention
+## Convention
 
-#### Lie Group - Lie Algebra
+### Lie Group - Lie Algebra
 
 - Lie algebra / group is defined as follows. Note: `translation` in Lie Algebra is not equal to the translation $$\mathbf{t}$$ in Lie group.
 
@@ -152,7 +156,7 @@ s\mathbf{R} & \mathbf{t}^{\wedge}\mathbf{R} & -\mathbf{t}\\
 | $$\eta$$                                | scalar                  |
 | $$\boldsymbol{\xi} \in \mathbb{R}^{6}$$ | lie algebra (e.g. pose) |
 
-#### Huber Cost Function [^Hartley04]
+### Huber Cost Function [^Hartley04]
 
 $$
 \begin{aligned}
@@ -190,7 +194,7 @@ $$
 The coefficient $$\omega_{h} = \sqrt{\lambda (2 - \lambda)}$$ will be called __Huber weight__ in the following sections.
 
 
-### [Reprojection Error](https://github.com/raulmur/ORB_SLAM2/blob/master/Thirdparty/g2o/g2o/types/types_six_dof_expmap.cpp#L103) (Pinhole)
+## [Reprojection Error](https://github.com/raulmur/ORB_SLAM2/blob/master/Thirdparty/g2o/g2o/types/types_six_dof_expmap.cpp#L103) (Pinhole)
 
 The reprojection error is defined as follows
 
@@ -209,7 +213,7 @@ __Note__: In the cost function above, there is an implicit conversion to ensure 
 | $$\mathbf{x}$$                                                                          | 3D point (__to optimize__)                       |
 | $$\mathbf{p}_{c} = \begin{bmatrix}x_{c} \\ y_{c} \\ z_{c}\end{bmatrix}$$                | 3D point in the camera $$i$$'s coordinate system |
 
-#### 3D point
+### 3D point
 
 $$
 \frac{\partial \mathbf{r}}{\partial \mathbf{x}} = \frac{\partial \mathbf{r}}{\partial \mathbf{p}_{c}} \frac{\partial \mathbf{p}_{c}}{\partial \mathbf{x}}
@@ -250,7 +254,7 @@ $$
  \end{bmatrix}\mathbf{R}
 $$
 
-#### Absolute camera pose
+### Absolute camera pose
 
 $$
 \frac{\partial \mathbf{r}}{\partial \boldsymbol{\xi}_{iw}} = \frac{\partial \mathbf{r}}{\partial \mathbf{p}_{c}} \frac{\partial \mathbf{p}_{c}}{\partial \boldsymbol{\xi}_{iw}}
@@ -266,7 +270,7 @@ $$
 \end{aligned}
 $$
 
-### [Reprojection Error](https://github.com/lsyads/fisheye-ORB-SLAM/blob/master/Thirdparty/g2o/g2o/types/types_six_dof_expmap.cpp#L141) ([EUCM](http://tongling916.github.io/2020/03/26/Camera-Model/#extended-unified-camera-model-))
+## [Reprojection Error](https://github.com/lsyads/fisheye-ORB-SLAM/blob/master/Thirdparty/g2o/g2o/types/types_six_dof_expmap.cpp#L141) ([EUCM](http://tongling916.github.io/2020/03/26/Camera-Model/#extended-unified-camera-model-))
 
 The reprojection error is defined as follows
 
@@ -312,7 +316,7 @@ $$\rho=\sqrt{\beta\left(x^{2}+y^{2}\right)+z^{2}}$$
 | $$\mathbf{x}$$                                                            | 3D point (__to optimize__)                 |
 | $$\mathbf{p}_{c} = \begin{bmatrix}x_{c} \\ y_{c} \\ z_{c}\end{bmatrix}$$  | 3D point in the camera's coordinate system |
 
-#### 3D point
+### 3D point
 
 $$
 \frac{\partial \mathbf{r}}{\partial \mathbf{x}} = \frac{\partial \mathbf{r}}{\partial \mathbf{p}_{c}} \frac{\partial \mathbf{p}_{c}}{\partial \mathbf{x}}
@@ -337,7 +341,7 @@ $$
 \frac{\partial \mathbf{p}_{c}}{\partial \mathbf{x}} = \frac{\partial (\mathbf{R}\mathbf{x} + \mathbf{t})}{\partial \mathbf{x}} = \mathbf{R}
 $$
 
-#### Absolute camera pose
+### Absolute camera pose
 
 $$
 \frac{\partial \mathbf{r}}{\partial \boldsymbol{\xi}_{iw}} = \frac{\partial \mathbf{r}}{\partial \mathbf{p}_{c}} \frac{\partial \mathbf{p}_{c}}{\partial \boldsymbol{\xi}_{iw}}
@@ -348,27 +352,27 @@ $$
 $$
 
 
-### Photometric Error (3D Point)
+## Photometric Error (3D Point)
 
-#### Camera Pose
+### Camera Pose
 
-#### 3D Point
+### 3D Point
 
-### Photometric Error (Inverse Depth)
+## Photometric Error (Inverse Depth)
 
-#### Camera Pose
+### Camera Pose
 
-#### Inverse Depth
+### Inverse Depth
 
-### [Photometric Error (DSO)](http://tongling916.github.io/2020/04/17/DSO-Jacobians/)
+## [Photometric Error (DSO)](http://tongling916.github.io/2020/04/17/DSO-Jacobians/)
 
-### Photometric Error (Plane)
+## Photometric Error (Plane)
 
-#### Plane [a, b, c, d]
+### Plane [a, b, c, d]
 
-### Pose Graph Error
+## Pose Graph Error
 
-#### SE(3)
+### SE(3)
 
 - Residual
 $$\mathbf{r}_{ji} = \ln{(\bar{\mathbf{T}}_{ji} \mathbf{T}_{iw} \mathbf{T}_{jw}^{-1})^{\vee}}$$
@@ -380,7 +384,7 @@ $$\mathbf{r}_{ji} = \ln{(\bar{\mathbf{T}}_{ji} \mathbf{T}_{iw} \mathbf{T}_{jw}^{
 | $$\mathbf{T}_{iw}, \mathbf{T}_{jw}$$             | variables to optimize (Lie group)                      |
 | $$\boldsymbol{\xi}_{iw}, \boldsymbol{\xi}_{jw}$$ | variables to optimize (Lie algebra)                    |
 
-#### Sim(3)
+### Sim(3)
 
 - Residual
 $$\mathbf{r}_{ji} = \ln{(\bar{\mathbf{S}}_{ji} \mathbf{S}_{iw} \mathbf{S}_{jw}^{-1})^{\vee}}$$
@@ -424,9 +428,9 @@ $$
 $$
 
 
-### [Preintegration Error](https://tongling916.github.io/2020/10/26/VIO-Optimization/#inertial-residual)
+## [Preintegration Error](https://tongling916.github.io/2020/10/26/VIO-Optimization/#inertial-residual)
 
-### Literature
+## Literature
 
 [^Hartley04]: R. Hartley and A. Zisserman, Multiple View Geometry in Computer Vision, 2nd ed. Cambridge University Press, 2004.
 

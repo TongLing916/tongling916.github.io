@@ -1,25 +1,25 @@
 ---
 layout: default
-description: "Nothing but beer here. 🍺"
-header-img: "img/404-bg.jpg"
+shader: true
+title: "Signal lost"
+description: "This page does not exist."
 permalink: /404.html
 ---
 
-
-<!-- Page Header -->
-<header class="intro-header" style="background-image: url('{{ site.baseurl }}/{% if page.header-img %}{{ page.header-img }}{% else %}{{ site.header-img }}{% endif %}')">
-	<div class="container">
-		<div class="row">
-			<div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-				<div class="site-heading" id="tag-heading">
-					<h1>404</h1>
-					<span class="subheading">{{ page.description }}</span>
-				</div>
-			</div>
-		</div>
-	</div>
-</header>
-
-<script>
-	document.body.classList.add('page-fullscreen');
-</script>
+<main id="main" class="lost">
+  <canvas class="hero__canvas" data-shader aria-hidden="true"></canvas>
+  <div class="noise" aria-hidden="true"></div>
+  <div class="wrap lost__inner">
+    <p class="eyebrow">Signal lost</p>
+    <p class="lost__code">404</p>
+    <h1>This page drifted out of the map.</h1>
+    <p class="hero__lede">
+      No pose estimate for this URL. The link may be old, the note may have moved,
+      or the page never existed in the first place.
+    </p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="{{ '/' | prepend: site.baseurl }}">Back to home</a>
+      <a class="btn" href="{{ '/archive/' | prepend: site.baseurl }}">Browse the archive</a>
+    </div>
+  </div>
+</main>

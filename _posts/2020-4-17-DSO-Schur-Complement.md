@@ -6,15 +6,18 @@ author:     Tong
 catalog: true
 tags:
     - DSO
+description: "Applying the Schur complement to DSO's Hessian to marginalize points and keep the pose system small."
+series: DSO
+series_order: 8
 ---
 
 > [Direct sparse odometry](https://vision.in.tum.de/research/vslam/dso)
 
 > Foreknowledge about Schur complement can be found [here](http://tongling916.github.io/2020/04/02/Schur-Complement/)
 
-### Initialization
+## Initialization
 
-#### Preparation
+### Preparation
 
 As introduced [here](http://tongling916.github.io/2020/04/02/Jacobian-Matrices/), we have 
 
@@ -239,7 +242,7 @@ $$\begin{aligned}
 \end{aligned}
 $$
 
-#### Schur complement
+### Schur complement
 
 Obviously, we can exploit the spartsiy in $$\mathbf{H}_{22}$$ to solve $$\delta \mathbf{x}_{1}$$ with
 
@@ -261,7 +264,7 @@ $$
 \end{bmatrix}
 $$
 
-#### Codes
+### Codes
 
 | Variable used in `CoarseInitializer` | Variable used here     | Meaning               |
 | ------------------------------------ | ---------- | -------------- |
@@ -279,9 +282,9 @@ $$
 | `Accumulator9 acc9SC`                |          | 计算$$\mathbf{H}_{12} \mathbf{H}_{22}^{-1} \mathbf{H}_{12}^{T}$$和$$\mathbf{H}_{12} \mathbf{H}_{22}^{-1} \mathbf{b}_{2}$$ |
 | `Accumulator11 E`                    |          | 计算总的光度误差      |
 
-### Sliding Window Optimization
+## Sliding Window Optimization
 
-#### Preparation
+### Preparation
 
 For convenience, we consider only __one__ residual (which is DEFINITELY __IMPOSSIBLE__) wrt. two frames in the following sections. 
 
@@ -308,7 +311,7 @@ $$\mathbf{x}_1 = \begin{bmatrix}\mathbf{C} \\ \boldsymbol{\xi}_{iw} \\ \mathbf{a
 | $$\mathbf{a}_{j}=\begin{bmatrix}a_{j} \\ b_{j}\end{bmatrix}$$ | photometric parameters of frame j (`2 x 1`)|
 | $$\rho$$ | inverse depth (`1 x 1`)|
 
-#### Hessian
+### Hessian
 
 $$
 \begin{aligned}
@@ -424,7 +427,7 @@ $$
 \end{bmatrix}
 $$
 
-#### b
+### b
 
 $$
 \begin{aligned}
@@ -456,7 +459,7 @@ r (\frac{\partial r}{\partial \rho})^{T}
 \end{bmatrix}
 $$
 
-#### Implementation
+### Implementation
 
 In the real implementation, the author didn't directly compute $$\frac{\partial r}{\partial \boldsymbol{\xi}_{iw}}$$, $$\frac{\partial r}{\partial \boldsymbol{\xi}_{jw}}$$, $$\frac{\partial r}{\partial \mathbf{a}_{i}}$$ and $$\frac{\partial r}{\partial \mathbf{a}_{j}}$$. Instead, he used the chain rules 
 
@@ -513,7 +516,7 @@ $$
 
 Details about these Jacobians can be found in this [post](http://tongling916.github.io/2020/04/17/DSO-Jacobians/).
 
-#### Schur Complement
+### Schur Complement
 
 $$(\mathbf{H}_{11}-\mathbf{H}_{12} \mathbf{H}_{22}^{-1} \mathbf{H}_{12}^{T})\delta \mathbf{x}_{1} = -(\mathbf{b}_{1}-\mathbf{H}_{12} \mathbf{H}_{22}^{-1} \mathbf{b}_{2})$$
 

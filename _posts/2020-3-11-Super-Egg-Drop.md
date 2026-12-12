@@ -6,9 +6,10 @@ author:     Tong
 catalog: true
 tags:
     - Algorithm
+description: "Egg drop via binary search plus dynamic programming, including the monotonic optimization that makes it fast."
 ---
 
-### [887\. Super Egg Drop](https://leetcode.com/problems/super-egg-drop/)
+## [887\. Super Egg Drop](https://leetcode.com/problems/super-egg-drop/)
 
 Difficulty: **Hard**
 
@@ -27,7 +28,7 @@ What is the minimum number of moves that you need to know with certainty what `
 
 **Example 1:**
 
-```
+```text
 Input: K = 1, N = 2
 Output: 2
 Explanation:
@@ -40,7 +41,7 @@ Hence, we needed 2 moves in the worst case to know what F is with certainty.
 
 **Example 2:**
 
-```
+```text
 Input: K = 2, N = 6
 Output: 3
 ```
@@ -48,7 +49,7 @@ Output: 3
 
 **Example 3:**
 
-```
+```text
 Input: K = 3, N = 14
 Output: 4
 ```
@@ -58,7 +59,7 @@ Output: 4
 1.  `1 <= K <= 100`
 2.  `1 <= N <= 10000`
 
-#### Naive Solution (TLE)
+### Naive Solution (TLE)
 
 - 假设`moves[i][j]`代表`i`个鸡蛋和`j`层楼的最小移动数，那么如果我们把这第`i`个鸡蛋在第`k`层扔下，那么
     - 如果鸡蛋碎了，那么`floor[i][j] = 1 + floor[i - 1][k - 1]`.
@@ -93,7 +94,7 @@ class Solution {
 
 ```
 
-#### Solution
+### Solution
 
 - `floors[i][j]`代表`i`个鸡蛋和`j`次移动，能检测的最多楼层数。所以，状态转移方程是`floors[i][j] = floors[i - 1][j - 1] + floors[i - 1][j] + 1`. 这意味着当我们移动一次时，
     - 如果鸡蛋碎了，我们就可以检验`floors[i - 1][j - 1]`层。
@@ -118,9 +119,9 @@ class Solution {
 };
 ```
 
-### [Please Do Break the Crystal](https://ocw.mit.edu/courses/electrical-engineering-and-computer-science/6-s095-programming-for-the-puzzled-january-iap-2018/puzzle-3-you-can-read-minds/)
+## [Please Do Break the Crystal](https://ocw.mit.edu/courses/electrical-engineering-and-computer-science/6-s095-programming-for-the-puzzled-january-iap-2018/puzzle-3-you-can-read-minds/)
 
-#### Solution (Python)
+### Solution (Python)
 
 ```python
 #Programming for the Puzzled -- Srini Devadas
@@ -173,7 +174,7 @@ def convertToDecimal(r, d, rep):
     return number
 ```
 
-### [飞机最低可俯冲高度](https://www.nowcoder.com/questionTerminal/19a79b34213649ab97eb721675750d1a)
+## [飞机最低可俯冲高度](https://www.nowcoder.com/questionTerminal/19a79b34213649ab97eb721675750d1a)
 
 > [讲解](https://www.bilibili.com/video/av56611894)
 
@@ -229,7 +230,7 @@ tips:
 无需考虑物理学上的合理性。
 ```
 
-#### Solution
+### Solution
 
 ```c++
 #include <iostream>

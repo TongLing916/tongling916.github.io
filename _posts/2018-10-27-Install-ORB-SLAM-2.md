@@ -6,6 +6,9 @@ author:     Tong
 catalog: true
 tags:
     - Installation
+description: "Building ORB-SLAM2 from source, including the CMake and library issues that appear on a fresh Ubuntu 16.04."
+series: Installation
+series_order: 2
 ---
 
 今天根据[ORB-SLAM 2][github-orb-slam-2]上面的提示，在VMWare中的Ubuntu16.04上安装了ORB-SLAM 2，下面是安装过程中遇到的一些问题。

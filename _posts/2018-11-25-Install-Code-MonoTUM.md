@@ -6,7 +6,11 @@ author:     Tong
 catalog: true
 tags:
     - Installation
+description: "Fixing the aruco build error that appears when compiling the TUM monocular visual odometry code."
+series: Installation
+series_order: 4
 ---
+
 > [source code][tum-code]
 
 在安装thirdparty/aruco-1.3.0,碰到下面的问题

@@ -6,15 +6,18 @@ author:     Tong
 catalog: true
 tags:
     - DSO
+description: "How DSO accumulates the Gauss-Newton Hessian with SSE, and what each of its three modes does."
+series: DSO
+series_order: 7
 ---
 
 > [Direct sparse odometry](https://vision.in.tum.de/research/vslam/dso)
 
-### Variable
+## Variable
 
-### Function
+## Function
 
-#### void addPoint()
+### void addPoint()
 
 ```c++
 template <int mode>
@@ -26,7 +29,7 @@ void addPoint(EFPoint* const p, const EnergyFunctional* const ef,
   - `marginalize: mode = 2`
   - `linearize (mode = 1)`: NOT USED, because there are NEVER linearized and active points available.
 
-#### void stitchDoubleInternal()
+### void stitchDoubleInternal()
 
 ```c++
 void stitchDoubleInternal(MatXX* H, VecX* b, const EnergyFunctional* const EF,
@@ -48,7 +51,7 @@ void stitchDoubleInternal(MatXX* H, VecX* b, const EnergyFunctional* const EF,
   - $$\begin{bmatrix}(\frac{\partial r}{\partial \boldsymbol{\xi}_{iw}})^{T} \frac{\partial r}{\partial \mathbf{C}} \\ (\frac{\partial r}{\partial \mathbf{a}_{i}})^{T}\frac{\partial r}{\partial \mathbf{C}} \end{bmatrix} = \begin{bmatrix} (\frac{\partial \boldsymbol{\xi}_{ji}}{\partial \boldsymbol{\xi}_{iw}})^{T} & \\ & (\frac{\partial \mathbf{a}_{ji}}{\partial \mathbf{a}_{i}})^{T}\end{bmatrix} \begin{bmatrix}(\frac{\partial r}{\partial  \boldsymbol{\xi}_{ji}})^{T} \frac{\partial r}{\partial  \mathbf{C}} \\ (\frac{\partial r}{\partial \mathbf{a}_{ji}})^{T} \frac{\partial r}{\partial  \mathbf{C}} \end{bmatrix}$$
   - $$\begin{bmatrix}r(\frac{\partial r}{\partial \boldsymbol{\xi}_{iw}})^{T} \\ r(\frac{\partial r}{\partial \mathbf{a}_{i}})^{T} \end{bmatrix} = \begin{bmatrix} (\frac{\partial \boldsymbol{\xi}_{ji}}{\partial \boldsymbol{\xi}_{iw}})^{T} & \\ & (\frac{\partial \mathbf{a}_{ji}}{\partial \mathbf{a}_{i}})^{T}\end{bmatrix}\begin{bmatrix}r(\frac{\partial r}{\partial \boldsymbol{\xi}_{ji}})^{T} \\ r(\frac{\partial r}{\partial \mathbf{a}_{ji}})^{T} \end{bmatrix}$$
   
-#### void stitchDoubleMT()
+### void stitchDoubleMT()
 
 ```c++
 void stitchDoubleMT(IndexThreadReduce<Vec10>* red, MatXX& H, VecX& b,

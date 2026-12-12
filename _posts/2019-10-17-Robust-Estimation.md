@@ -6,15 +6,16 @@ author:     Tong
 catalog: true
 tags:
     - Technique
+description: "Robust estimation from RANSAC minimal sets to MSAC scoring, plus robust cost functions for least-squares problems."
 ---
 
-### RANSAC (Random Sample Consensus)[^Fischler81]
+## RANSAC (Random Sample Consensus)[^Fischler81]
 
-#### 目标
+### 目标
 
 一个模型与含有野值得数据集$$S$$的鲁棒拟合。（由最小集推测的模型根据在阈值距离内的点数来计分）
 
-#### 算法
+### 算法
 
 1. 随机地从$$S$$中选择$$s$$个数据点组成的一个样本作为模型的一个例示。
 2. 确定在模型距离阈值$$t$$内的数据点集$$S_i$$，$$S_i$$称为采样的一致集并定义$$S$$的内点。
@@ -22,15 +23,15 @@ tags:
 4. 如果$$S_i$$的大小小于$$T$$，选择一个新的子集并重复上面的过程。
 5. 经过N次实验选择最大一致集$$S_i$$，并用$$S_i$$的所有点重估计模型。
 
-#### 问题
+### 问题
 
 如果选取算法中的三个阈值$$t$$, $$N$$, $$T$$?
 
-#### 距离阈值$$t$$
+### 距离阈值$$t$$
 
 我们希望选择的距离阈值$$t$$使点为内点的概率是$$\alpha$$。该计算需要知道内点到模型的距离的概率分布。但是如果假定测量误差为零均值和标准方差$$\sigma$$的高斯分布，那么$$t$$的值可以算出。计算时还要考虑模型的余维度。通常$$\alpha$$取$$0.95$$。
 
-#### 采样次数$$N$$
+### 采样次数$$N$$
 
 只要采样次数$$N$$足够大，以保证由$$s$$个点组成的随机样本中至少有一次没有野值的概率为$$p$$，通常$$p$$取为$$0.99$$。假设$$w$$是任意选择的数据点为内点的概率，那么$$\epsilon = 1 - w$$是其为野值的概率。则$$
 \left(1-w^{s}\right)^{N}=1-p
@@ -50,30 +51,30 @@ $$
 3. 终止
 
 
-#### 一致集大小$$T$$
+### 一致集大小$$T$$
 
 在给定野值的假定比例后，如果一致集大小接近期望属于该数据集的内点数时迭代就停止，即对$$n$$个数据，$$
 T=(1-\epsilon) n
 $$。
 
-### 最小中值平方估计(Least Median of Squares, LMS)
+## 最小中值平方估计(Least Median of Squares, LMS)
 
-#### 目标
+### 目标
 
 根据数据中所有点的距离中值，选择具有最小中值的模型。
 
-#### 优点
+### 优点
 
 不需要阈值或误差方差的先验知识。
 
-#### 缺点
+### 缺点
 
 如果多余一半的数据是野值，那么它要失败，因为距离的中值可能是一个野值。
 
 解决办法：用野值的比例来确定它所选的距离。例如有50%野值时可取低于中值的阈值。
 
 
-### [编程题：线性回归](https://www.nowcoder.com/questionTerminal/9d4d2ab1cca947ec88912fc7761e537b)
+## [编程题：线性回归](https://www.nowcoder.com/questionTerminal/9d4d2ab1cca947ec88912fc7761e537b)
 
 [参考资料](https://blog.csdn.net/LaplaceSmoothing/article/details/94581854)
 
@@ -103,7 +104,7 @@ ax+by+c＝0的形式
 本题共有10个测试点，每个点会根据选手输出的参数计算非噪音数据点的拟合误差E，并根据E来对每个数据点进行评分0-10分
 输入数据的范围在0-10000
 
-#### 实现
+### 实现
 
 ```c++
 #include <cmath>
@@ -189,6 +190,6 @@ int main() {
 }
 ```
 
-### Literature
+## Literature
 
 [^Fischler81]: Fischler, Martin A., and Robert C. Bolles. "Random sample consensus: a paradigm for model fitting with applications to image analysis and automated cartography." Communications of the ACM 24.6 (1981): 381-395.

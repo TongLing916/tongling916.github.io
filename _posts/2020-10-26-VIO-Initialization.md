@@ -6,9 +6,12 @@ author:     Tong
 catalog: true
 tags:
     - VIO
+description: "IMU initialization for visual-inertial odometry: recovering scale, gravity, velocity and biases before the estimator starts."
+series: VIO
+series_order: 1
 ---
 
-### Goal
+## Goal
 
 - The goal of this step is to obtain good initial values for the inertial variables $$\mathcal{X}_{I}=\left[\mathbf{v}_{b_{0}}^{b_{0}}, \mathbf{v}_{b_{1}}^{b_{1}}, \ldots \mathbf{v}_{b_{m}}^{b_{n}}, \mathbf{g}^{c_{0}}, s\right]$$:
   1. body velocties (3x1)
@@ -23,18 +26,18 @@ tags:
   4. gyroscope bias (3x1)
      - should be estimated
 
-### [VINS Mono](https://github.com/HKUST-Aerial-Robotics/VINS-Mono)[^Qin17]
+## [VINS Mono](https://github.com/HKUST-Aerial-Robotics/VINS-Mono)[^Qin17]
 
-#### Idea
+### Idea
 
 The basic idea is to match the up-to-scale visual structure with IMU preintegration.
 
-#### Assumption
+### Assumption
 
 1. $$q_{bc}$$ is already known (calibrated offline or online).
 2. $$t_{bc}$$ is assumed to be zero.
 
-#### A. Vision-Only SfM in Sliding Window
+### A. Vision-Only SfM in Sliding Window
 
 1. Find correspondences through KLT tracker using Shi-Tomasi corners.
    - Repeat this step until we have tracked enough images (e.g. 10).
@@ -49,7 +52,7 @@ The basic idea is to match the up-to-scale visual structure with IMU preintegrat
    2. Bundle adjustment to update all $$T_{wc}$$ (world is now camera 0). Note that we do not update points' positions here.
 4. Update camera poses by solving PnP again using optimized camera poses
 
-#### B. Visual-Inertial Alignment
+### B. Visual-Inertial Alignment
 
 1. Gyroscope Bias Calibration
    - Using absolute rotation of two frames and preintegration between them, we would like to get $$\mathbf{q}_{b_{k+1}}^{c_{0}} \otimes \mathbf{q}_{b_{k}}^{c_{0}} \otimes \gamma_{b_{k+1}}^{b_{k}}=\begin{bmatrix} 1 \\ \mathbf{0} \end{bmatrix}$$
@@ -82,7 +85,7 @@ The basic idea is to match the up-to-scale visual structure with IMU preintegrat
    5. Align gravity to the direction $$\begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}$$
    6. Convert position, velocity, and rotation change to the world system
 
-#### Discussion
+### Discussion
 
 - Why don't we estimate accelerometer bias?
    - Usually small value compared to gravity's magnitude --> Hard to estimate.
@@ -90,31 +93,31 @@ The basic idea is to match the up-to-scale visual structure with IMU preintegrat
 - Failure cases
   - Pure rotation: Not able to do SfM.
 
-### [ORB-SLAM3](https://github.com/UZ-SLAMLab/ORB_SLAM3) [^Campos20]
+## [ORB-SLAM3](https://github.com/UZ-SLAMLab/ORB_SLAM3) [^Campos20]
 
-#### Idea
+### Idea
 
 - Consider the IMU initialization as a MAP estimation problem.
 
-#### A. Vision-Only MAP Estimation
+### A. Vision-Only MAP Estimation
 
 - Visual SLAM only. Recover a up-to-scale map composed of 10 camera poses and hundreds of points.
 
-#### B. Inertial-Only MAP Estimation
+### B. Inertial-Only MAP Estimation
 
 - Align IMU trajectory and ORB-SLAM trajectory. Solve in one single step for all inertial parameters. 
 
-#### C. Visual-Inertial MAP Estimation
+### C. Visual-Inertial MAP Estimation
 
 - Joint visula-inertial optimization.
 - Common bias for all keyframes.
 - Same prior information.
 
-#### Discussion
+### Discussion
 
 - We do not assume IMU biases to be zero.
 
-### Literature
+## Literature
 
 [^Qin17]: Qin, Tong, and Shaojie Shen. "Robust initialization of monocular visual-inertial estimation on aerial robots." 2017 IROS.
 

@@ -6,54 +6,55 @@ author:     Tong
 catalog: true
 tags:
     - Technique
+description: "Interpolating rigid-body motion: SLERP, dual quaternions and B-splines, and how to choose between them."
 ---
 
 > [Eigen::slerp()](https://eigen.tuxfamily.org/dox/classEigen_1_1QuaternionBase.html#ac840bde67d22f2deca330561c65d144e)
 
-### [Survey of Higher Order Rigid Body Motion Interpolation Methods for Keyframe Animation and Continuous-Time Trajectory Estimation](https://github.com/adrelino/interpolation-methods/) [^Haarbach18]
+## [Survey of Higher Order Rigid Body Motion Interpolation Methods for Keyframe Animation and Continuous-Time Trajectory Estimation](https://github.com/adrelino/interpolation-methods/) [^Haarbach18]
 
-#### Abstract 
+### Abstract 
 
 In this survey, we carefully analyze the characteristics of higher order rigid body motion interpolation methods to obtain a continuous trajectory from a descrete set of poses. We first discuss the tradeoff between continuity, local control and approximation of classical Euclidean interpolation schemes such Bezier and B-splines. The benefits of the manifold of unit quaternions $$\mathbb{SU}\left ( 2 \right )$$, a double-cover of rotation matrices $$\mathbb{SO}\left ( 3 \right )$$, as rotation parameterization are presented, which allow for an elegant formulation of higher order orientation interpolation with easy analytic derivatives, made possible through the Lie Algebra $$su(2)$$ of pure quaternions and the cumulative form of cubic B-splines. The same construction scheme is then applied for joint interpolation in the full rigid body pose space, which had previously been done for the matrix representation $$\mathbb{SE}\left ( 3 \right )$$ and its twists, but not for the more efficient unit dual quaternion $$\mathbb{DH}_{1}$$ and its screw motions. Both suffer from the effects of coupling translation and rotation that have mostly been ignored by previous work. We thus conclude that split interpolation [^Kim95] in $$\mathbb{R}^{3} \times \mathbb{S U}(2)$$ is preferable for most applications. Our final runtime experiments show that joint interpolation in $$\mathbb{SE}\left ( 3 \right )$$ is 2 times and in $$\mathbb{DH}_{1}$$ 13 times slower - which furthermore justifies our suggestion from a practical point of view. 
 
-#### Introduction
+### Introduction
 
 In this paper we compare many existing methods for camera trajectory interpolation providing an intuitive visual and experimental comparison among them and highlighting insights that are not obvious. In the end we furthermore briefly introduce two novel formulations (ScFus, DLFus) of higher order dual quaternion interpolation as efficient alternatives to the usual joint interpolation with $$\mathbb{SE}\left ( 3 \right )$$ matrices.
 
 
-#### Related Literature
+### Related Literature
 
 - Orientation interpolation methods, e.g. SLERP (Spherical linear interpolation)[^Shoemake85], SQUAD (Spherical cubic spline quadrangle)[^Shoemake87], CuBsp (Cumulative B-spline curve)[^Kim95].
 - Rigid body motion interpolation methods, SpFus (Spline Fusion twist curve)[^Lovegrove13] [^Perez15].
 - Continuous-time estimation theory [^Sommer15]
 - Dual quaternion approaches [^Busam17] [^Busam16]
 
-#### Euclidean interpolation methods
+### Euclidean interpolation methods
 
 - A $$C^{2}$$ continuous composite cubic Bezier curve __interpolates__ the control points but has __global control__.
 - A $$C^{2}$$ continuous cubic B-spline has __local control__ but only __approximates__ the control points.
 
-#### Orientation interpolation methods
+### Orientation interpolation methods
 
-#### Rigid body motion interpolation methods
+### Rigid body motion interpolation methods
 
 - Dual quaternions [^Kavan06] [^Kenwright12]
 
-### Camera Pose Filtering with Local Regression Geodesics on the Riemannian Manifold of Dual Quaternions [^Busam17]
+## Camera Pose Filtering with Local Regression Geodesics on the Riemannian Manifold of Dual Quaternions [^Busam17]
 
-#### Abstract 
+### Abstract 
 
 Time-varying, smooth trajectory estimation is of great interest to the vision community for accurate and well behaving 3D systems. In this paper, we propose a novel principal component local regression filter acting directly on the Riemannian manifold of unit dual quaternions DH1. We use a numerically stable Lie algebra of the dual quaternions together with exp and log operators to locally linearize the 6D pose space. Unlike state of the art path smoothing methods which either operate on $$\mathbb{SO}\left ( 3 \right )$$ of rotation matrices or the hypersphere H1 of quaternions, we treat the orientation and translation jointly on the dual quaternion quadric in the 7-dimensional real projective space RP7. We provide an outlier-robust IRLS algorithm for generic pose filtering exploiting this manifold structure. Besides our theoretical analysis, our experiments on synthetic and real data show the practical advantages of the manifold aware filtering on pose tracking and smoothing.
 
-### A General Construction Scheme for Unit Quaternion Curves with Simple High Order Derivatives [^Kim95]
+## A General Construction Scheme for Unit Quaternion Curves with Simple High Order Derivatives [^Kim95]
 
-#### Abstract 
+### Abstract 
 
 This paper proposes a new class of unit quaternion curves in $$\mathbb{SO}\left ( 3 \right )$$. A general method is developed that transforms a curve in $$R^3$$ (defined as a weighted sum of basis functions) into its unit quaternion analogue in $$\mathbb{SO}\left ( 3 \right )$$. Applying the method to well-known spline curves (such as Bezier, Hermite, and B-spline curves), we are able to construct various unit quaternion curves which share many important differential properties with their original curves.
 
 Many of our naive common beliefs in geometry break down even in the simple non-Euclidean space $$S^3$$ or $$\mathbb{SO}\left ( 3 \right )$$. For example, the de Casteljau type construction of cubic B-spline quaternion curves does not preserve $$C^2$$-continuity[^Kim95b]. Through the use of decomposition into simple primitive quaternion curves, our quaternion curves preserves most of the algebraic and differential properties of the original spline curves.
 
-#### Introduction
+### Introduction
 
 - __Split interpolation (SPLIT)__ in $$\mathbb{R}^{3} \times \mathbb{S U}(2)$$ separately interpolates orientation and position by applying SLERP (Spherical linear interpolation)[^Shoemake85] on $$\mathrm{q}_{0}$$, $$\mathrm{q}_{1}$$ and LERP (linear interpolation) on $$\mathrm{t}_{0}$$, $$\mathrm{t}_{0}$$ along $$u \in[0,1]$$:
 
@@ -66,13 +67,13 @@ $$
 $$
 
 
-### Animating rotation with quaternion curves [^Shoemake85]
+## Animating rotation with quaternion curves [^Shoemake85]
 
-#### Abstract 
+### Abstract 
 
 Solid bodies roll and tumble through space. In computer animation, so do cameras. The rotations of these objects are best described using a four coordinate system, quaternions, as is shown in this paper. Of all quaternions, those on the unit sphere are most suitable for animation, but the question of how to construct curves on spheres has not been much explored. This paper gives on answer by presenting a new kind of spline curve, created on a sphere, suitable for smoothly in-betweening (i.e. interpolating) sequences of arbitrary rotations. Both theory and experiment show that the motion generated is smooth and natural, without quirks found in earlier methods.
 
-### Literature
+## Literature
 
 [^Haarbach18]: Haarbach, Adrian, Tolga Birdal, and Slobodan Ilic. "Survey of higher order rigid body motion interpolation methods for keyframe animation and continuous-time trajectory estimation." 2018 International Conference on 3D Vision (3DV). IEEE, 2018.
 

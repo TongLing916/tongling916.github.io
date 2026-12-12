@@ -6,23 +6,24 @@ author:     Tong
 catalog: true
 tags:
     - SLAM
+description: "The Kalman filter as recursive Gaussian belief computation for continuous state spaces, with the math worked out."
 ---
 
 > [Probablistic Robotics](https://docs.ufpr.br/~danielsantos/ProbabilisticRobotics.pdf)
 
 > [Kalman Filter](https://www.kalmanfilter.net/default.aspx)
 
-### Bayes Filter
+## Bayes Filter
 
-![](https://raw.githubusercontent.com/TongLing916/tongling916.github.io/master/img/post-bayes-filter.PNG?token=AEVZO3PPN3OMJK4YA7YHVK26NRROC)
+![Recursive Bayes filter loop](/img/post-bayes-filter.PNG)
 
-### Kalman Filter
+## Kalman Filter
 
 The Kalman filter implements belief computation for continuous states. It is not applicable to discrete or hybrid state spaces.
 
 At time _t_, the belief is represented by the mean $$\mu_{t}$$ and the covariance $$\Sigma_{t}$$.
 
-#### Four assumptions
+### Four assumptions
 
 * Markov assumptions: the state is a complete summary of the past. (past and future data are independent if one knows the current state $$x_{t}$$)
 
@@ -54,7 +55,7 @@ $$
 \operatorname{bel}\left(x_{0}\right)=p\left(x_{0}\right)=\operatorname{det}\left(2 \pi \Sigma_{0}\right)^{-\frac{1}{2}} \exp \left\{-\frac{1}{2}\left(x_{0}-\mu_{0}\right)^{T} \Sigma_{0}^{-1}\left(x_{0}-\mu_{0}\right)\right\}
 $$
 
-#### Algorithm
+### Algorithm
 
 $$
 \begin{array}{lll}{1 :} & {\text { Algorithm Kalman filter }\left(\mu_{t-1}, u_{t}, z_{t}\right) :} \\ {2 :} & {\overline{\mu}_{t}=A_{t} \mu_{t-1}+B_{t} u_{t}} \\ {\text {3: }} & {\overline{\Sigma}_{t}=A_{t} \Sigma_{t-1} A_{t}^{T}+R_{t}} \\ {4 :} & {K_{t}=\overline{\Sigma}_{t} C_{t}^{T}\left(C_{t} \overline{\Sigma}_{t} C_{t}^{T}+Q_{t}\right)^{-1}} \\ {5 :} & {\mu_{t}=\overline{\mu}_{t}+K_{t}\left(z_{t}-C_{t} \overline{\mu}_{t}\right)} \\ {6 :} & {\Sigma_{t}=\left(I-K_{t} C_{t}\right) \overline{\Sigma}_{t}} \\ {7} & {\text { return } \mu_{t}, \Sigma_{t}}\end{array}
@@ -62,11 +63,11 @@ $$
 
 where $$K_{t}$$ is called __Kalman gain__. It specifies the degree to which the measurement is incorporated into the new state estimate.
 
-#### Shortcomings
+### Shortcomings
 
 * Gaussians are unimodal, that is, they posses a single maximum. Gaussian posteriors are a poor match for many global estimation problems in which many distinct hypotheses exist.
 
-#### Implementation (Python)
+### Implementation (Python)
 ```python
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
@@ -148,15 +149,15 @@ class KalmanFilter():
 ```
 
 
-#### Implementation (C++)
+### Implementation (C++)
 
-### Extended Kalman Filter
+## Extended Kalman Filter
 
-#### Introduction
+### Introduction
 
 The extended Kalman filter (EKF) calculates an approximation to the true belief. It represents this approximation by a Gaussian.
 
-#### Linearization
+### Linearization
 
 The key idea underlying the EKF is called __linearization__. EKFs utilize a method called (first order) Taylor expansion.
 
@@ -184,18 +185,18 @@ $$
 \begin{aligned} p\left(z_{t} | x_{t}\right)=& \operatorname{det}\left(2 \pi Q_{t}\right)^{-\frac{1}{2}} \exp \left\{-\frac{1}{2}\left[z_{t}-h\left(\overline{\mu}_{t}\right)-H_{t}\left(x_{t}-\overline{\mu}_{t}\right)\right]^{T}\right.\\ &\left.Q_{t}^{-1}\left[z_{t}-h\left(\overline{\mu}_{t}\right)-H_{t}\left(x_{t}-\overline{\mu}_{t}\right)\right]\right\} \end{aligned}
 $$
 
-#### Algorithm
+### Algorithm
 
 $$
 \begin{array}{l}{\text { Algorithm Extended Kalman filter }\left(\mu_{t-1}, \Sigma_{t-1}, u_{t}, z_{t}\right) :} \\ {\quad \overline{\mu}_{t}=g\left(u_{t}, \mu_{t-1}\right)} \\ {\quad \begin{array}{l}{\overline{\Sigma}_{t}=G_{t} \sum_{t-1} G_{t}^{T}+R_{t}} \\ {K_{t}=\overline{\Sigma}_{t} H_{t}^{T}\left(H_{t} \overline{\Sigma}_{t} H_{t}^{T}+Q_{t}\right)^{-1}} \\ {\mu_{t}=\overline{\mu}_{t}+K_{t}\left(z_{t}-h\left(\overline{\mu}_{t}\right)\right)} \\ {\Sigma_{t}=\left(I-K_{t} H_{t}\right) \overline{\Sigma}_{t}} \\ {\text { return } \mu_{t}, \Sigma_{t}}\end{array}}\end{array}
 $$
 
-#### Shortcomings
+### Shortcomings
 
 * EKFs are incapable of representing multimodal beliefs. (Remedy: multi-hypothesis (extended) Kalman filter (MHEKF))
 
 * An important limitation of the EKF arises from the fact that it approximates state transitions and measurements using linear Taylor expansions.
 
-#### Implementation (Python)
+### Implementation (Python)
 
-#### Implementation (C++)
+### Implementation (C++)

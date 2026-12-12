@@ -1,16 +1,17 @@
 ---
 layout:     post
-title:      "Bugs in ORB SLAM2"
+title:      "Bugs in ORB-SLAM2"
 date:       2018-12-09
 author:     Tong
 catalog: true
 tags:
     - SLAM
+description: "Initialization bugs found in ORB-SLAM2, and how fixing them changes runtime on KITTI and TUM RGB-D sequences."
 ---
 
 > The issue about Bug 1 and 2 can be found in this [website][github-bug-1-2].
 
-### Bug 1: Initializer.cc at about line 890 (?)
+## Bug 1: Initializer.cc at about line 890 (?)
 
 Report:
 1. for complex scene like kitti sequence 00, fixing this bug causes more time for initialization.
@@ -28,7 +29,7 @@ if(cosParallax<0.99998){
 ```
 
 
-### Bug 2: ORBmatcher.cc at about line 485
+## Bug 2: ORBmatcher.cc at about line 485
 
 > A tutorial about Histogram of gradients is found in this [website][web-hog]
 

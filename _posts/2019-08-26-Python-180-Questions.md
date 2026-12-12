@@ -6,9 +6,10 @@ author:     Tong
 catalog: true
 tags:
     - Language
+description: "180 short Python interview questions with concise answers, from standard-library trivia to language internals."
 ---
 
-### 基础
+## 基础
 
 1. 列出 5 个常用 Python 标准库？
 os, random, collections, sys, math
@@ -138,7 +139,7 @@ if __name__ == "__main__":
 10. 遇到 bug 如何处理
 
 
-### 语言特性
+## 语言特性
 1. [谈谈对 Python 和其他语言的区别](https://www.zhihu.com/question/21976478)
 
 Python属于比较“自由”的语言，首先变量使用前不需要声明类型，其次语句结束不需要使用分号作为结尾，同时不需要大括号进行代码块的标注，使用缩进对大括号进行代替。
@@ -164,7 +165,7 @@ Python属于比较“自由”的语言，首先变量使用前不需要声明�
 print
 * py2：print语句，语句就意味着可以直接跟要打印的东西，如果后面接的是一个元组对象，直接打印。（如果希望在 Python2 中 把 print 当函数使用，那么可以导入 future 模块 中的 print_function）
 * py3：print函数，函数就以为这必须要加上括号才能调用，如果接元组对象，可以接收多个位置参数，并可以打印。下面有个示例：
-```
+```text
 # py2
 >>> print("hello", "world")
 ('hello', 'world')
@@ -241,7 +242,7 @@ python3 彻底废弃了 long+int 双整数实现的方法, 统一为 int , 支�
 
 
 
-### 编码规范
+## 编码规范
 7. [什么是 PEP8?](https://blog.csdn.net/ratsniper/article/details/78954852)
 
 Python代码编码规范
@@ -251,7 +252,7 @@ Python代码编码规范
 import this
 ```
 
-```
+```text
 The Zen of Python, by Tim Peters
 
 Beautiful is better than ugly.
@@ -368,9 +369,9 @@ import lib1, lib2, lib3, lib4, lib5
 pylint, black
 
 
-### 数据类型
+## 数据类型
 
-#### 字符串
+### 字符串
 
 19. 列举 Python 中的基本数据类型？
 
@@ -405,7 +406,7 @@ pylint, black
 
 
 
-#### 列表
+### 列表
 
 30.已知 AList = [1,2,3,1,2],对 AList 列表元素去重，写出具体过程。
 
@@ -441,7 +442,7 @@ pylint, black
 
 
 
-### 综合
+## 综合
 41.Python 常用的数据结构的类型及其特性？
 
 42.如何交换字典 {"A"：1,"B"：2}的键和值？
@@ -461,7 +462,7 @@ pylint, black
 
 
 
-### 操作类题目
+## 操作类题目
 
 49.Python 交换两个变量的值
 
@@ -510,7 +511,7 @@ pylint, black
 
 
 
-### 高级特性
+## 高级特性
 
 70.函数装饰器有什么作用？请列举说明？
 
@@ -549,7 +550,7 @@ pylint, black
 87.当退出 Python 时是否释放所有内存分配？
 
 
-### 正则表达式
+## 正则表达式
 
 88.使用正则表达式匹配出<html><h1>百度一下，你就知道</html>中的地址
 
@@ -562,7 +563,7 @@ a="张明 98 分"，用 re.sub，将 98 替换为 100
 
 
 
-### 其他内容
+## 其他内容
 
 91.解释一下 python 中 pass 语句的作用？
 
@@ -629,7 +630,7 @@ a="张明 98 分"，用 re.sub，将 98 替换为 100
 
 
 
-### 算法和数据结构
+## 算法和数据结构
 
 122.已知：
 
@@ -681,7 +682,7 @@ a="张明 98 分"，用 re.sub，将 98 替换为 100
 
 
 
-### 并发
+## 并发
 159.举例说明 conccurent.future 的中线程池的用法
 
 160.说一说多线程，多进程和协程的区别。
@@ -702,7 +703,7 @@ a="张明 98 分"，用 re.sub，将 98 替换为 100
 
 168.threading.local 的作用？
 
-### Git 面试题
+## Git 面试题
 
 169.说说你知道的 git 命令
 

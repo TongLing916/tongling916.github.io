@@ -6,9 +6,10 @@ author:     Tong
 catalog: true
 tags:
     - Algorithm
+description: "Knapsack variants -- 0/1, complete, multiple, mixed and 2-D cost -- with the DP recurrences and rolling-array tricks."
 ---
 
-### 参考资料
+## 参考资料
 
 1. https://github.com/tianyicui/pack/blob/master/V2.pdf
 
@@ -16,7 +17,7 @@ tags:
 
 3. https://blog.csdn.net/u013166817/article/details/85449218
 
-### 背包问题 I —— [0-1背包无价值](https://www.lintcode.com/problem/backpack/description)
+## 背包问题 I —— [0-1背包无价值](https://www.lintcode.com/problem/backpack/description)
 
 
 在`n`个物品中挑选若干物品装入背包，最多能装多满？假设背包的大小为`m`，每个物品的大小为`A[i]`
@@ -27,13 +28,13 @@ tags:
 **Example**
 
 样例 1:
-```
+```text
 输入:  [3,4,8,5], backpack size=10
 输出:  9
 ```
 
 样例 2:
-```
+```text
 输入:  [2,3,5,7], backpack size=12
 输出:  12
 ```
@@ -82,13 +83,13 @@ int main()
 ```
 
 
-### 背包问题 II —— [0-1背包有价值](https://www.lintcode.com/problem/backpack-ii/)
+## 背包问题 II —— [0-1背包有价值](https://www.lintcode.com/problem/backpack-ii/)
 
 有 `n` 个物品和一个大小为 `m` 的背包. 给定数组 `A` 表示每个物品的大小和数组 `V` 表示每个物品的价值.
 
 问最多能装入背包的总价值是多大?
 
-```
+```text
 1. A[i], V[i], n, m 均为整数
 2. 你不能将物品进行切分
 3. 你所挑选的要装入背包的物品的总大小不能超过 m
@@ -96,14 +97,14 @@ int main()
 ```
 
 **样例1**
-```
+```text
 输入: m = 10, A = [2, 3, 5, 7], V = [1, 5, 2, 4]
 输出: 9
 解释: 装入 A[1] 和 A[3] 可以得到最大价值, V[1] + V[3] = 9
 ```
 
 **样例2**
-```
+```text
 输入: m = 10, A = [2, 3, 8], V = [2, 5, 8]
 输出: 10
 解释: 装入 A[0] 和 A[2] 可以得到最大价值, V[0] + V[2] = 10
@@ -152,7 +153,7 @@ int main()
 
 
 
-### 背包问题 III —— [完全背包问题](https://www.lintcode.com/problem/backpack-iii/)
+## 背包问题 III —— [完全背包问题](https://www.lintcode.com/problem/backpack-iii/)
 
 给定`n`种具有大小 `Ai` 和价值 `Vi` 的物品(每个物品可以取用无限次)和一个大小为 `m` 的一个背包, 你可以放入背包里的最大价值是多少?
 
@@ -200,7 +201,7 @@ int main()
 ```
 
 
-### 背包问题 IV —— [完全背包问题，返回方案数](https://www.lintcode.com/problem/backpack-iV/)
+## 背包问题 IV —— [完全背包问题，返回方案数](https://www.lintcode.com/problem/backpack-iV/)
 
 
 给出 `n` 个物品, 以及一个数组, `nums[i]`代表第`i`个物品的大小, 保证大小均为正数并且没有重复, 正整数 `target` 表示背包的大小, 找到能填满背包的方案数。
@@ -209,7 +210,7 @@ int main()
 **Example**
 
 样例 1:
-```
+```text
 给出候选物品集合 [2,3,6,7] 和 target 7,
 
 [7]
@@ -255,7 +256,7 @@ int main()
 }
 ```
 
-### 背包问题 V —— [0-1 背包问题，返回方案数](https://www.lintcode.com/problem/backpack-iV/)
+## 背包问题 V —— [0-1 背包问题，返回方案数](https://www.lintcode.com/problem/backpack-iV/)
 
 
 给出 `n` 个物品, 以及一个数组, `nums[i]` 代表第`i`个物品的大小, 保证大小均为正数并且没有重复, 正整数 `target` 表示背包的大小, 找到能填满背包的方案数。
@@ -264,7 +265,7 @@ int main()
 **Example**
 
 样例 1:
-```
+```text
 给出候选物品集合 [1,2,3,3,7] 以及 target 7
 
 [7]
@@ -312,7 +313,7 @@ int main()
 
 
 
-### 背包问题 VII —— [多重，价值](https://www.lintcode.com/problem/backpack-vii/description)
+## 背包问题 VII —— [多重，价值](https://www.lintcode.com/problem/backpack-vii/description)
 
 
 假设你身上有 n 元，超市里有多种大米可以选择，每种大米都是袋装的，必须整袋购买，给出每种大米的重量，价格以及数量，求最多能买多少公斤的大米
@@ -320,7 +321,7 @@ int main()
 **Example**
 
 样例 1:
-```
+```text
 Given:
 n = 8
 prices = [2,4]
@@ -391,7 +392,7 @@ int main()
 
 
 
-### 背包问题 VIII —— [多重，组合数](https://www.lintcode.com/problem/backpack-viii/description)
+## 背包问题 VIII —— [多重，组合数](https://www.lintcode.com/problem/backpack-viii/description)
 
 
 给一些不同价值和数量的硬币。找出这些硬币可以组合在1 ~ n范围内的值
@@ -399,7 +400,7 @@ int main()
 **Example**
 
 样例 1:
-```
+```text
 Given:
 n = 10
 value = [1,2,4]
@@ -508,7 +509,7 @@ int main()
 ```
 
 
-### 背包问题 IX —— [多重，最好方案](https://www.lintcode.com/problem/backpack-ix/description)
+## 背包问题 IX —— [多重，最好方案](https://www.lintcode.com/problem/backpack-ix/description)
 
 
 你总共有n万元，希望申请国外的大学，要申请的话需要交一定的申请费用，给出每个大学的申请费用以及你得到这个大学offer的成功概率，大学的数量是 m。如果经济条件允许，你可以申请多所大学。找到获得至少一份工作的最高可能性。
@@ -516,7 +517,7 @@ int main()
 **Example**
 
 样例 1:
-```
+```text
 给定:
 n = 10
 prices = [4,4,5]
@@ -576,7 +577,7 @@ int main()
 ```
 
 
-### [322\. Coin Change](https://leetcode.com/problems/coin-change/)
+## [322\. Coin Change](https://leetcode.com/problems/coin-change/)
 
 Difficulty: **Medium**
 
@@ -585,7 +586,7 @@ You are given coins of different denominations and a total amount of money _amou
 
 **Example 1:**
 
-```
+```text
 Input: coins = [1, 2, 5], amount = 11
 Output: 3
 Explanation: 11 = 5 + 5 + 1
@@ -593,7 +594,7 @@ Explanation: 11 = 5 + 5 + 1
 
 **Example 2:**
 
-```
+```text
 Input: coins = [2], amount = 3
 Output: -1
 ```
@@ -602,7 +603,7 @@ Output: -1
 You may assume that you have an infinite number of each kind of coin.
 
 
-#### Solution
+### Solution
 
 Language: **C++**
 
@@ -644,7 +645,7 @@ int main()
 ```
 
 
-### [518\. Coin Change 2](https://leetcode.com/problems/coin-change-2/)
+## [518\. Coin Change 2](https://leetcode.com/problems/coin-change-2/)
 
 Difficulty: **Medium**
 
@@ -653,7 +654,7 @@ You are given coins of different denominations and a total amount of money. Writ
 
 **Example 1:**
 
-```
+```text
 Input: amount = 5, coins = [1, 2, 5]
 Output: 4
 Explanation: there are four ways to make up the amount:
@@ -665,7 +666,7 @@ Explanation: there are four ways to make up the amount:
 
 **Example 2:**
 
-```
+```text
 Input: amount = 3, coins = [2]
 Output: 0
 Explanation: the amount of 3 cannot be made up just with coins of 2.
@@ -673,7 +674,7 @@ Explanation: the amount of 3 cannot be made up just with coins of 2.
 
 **Example 3:**
 
-```
+```text
 Input: amount = 10, coins = [10]
 Output: 1
 ```
@@ -688,7 +689,7 @@ You can assume that
 *   the answer is guaranteed to fit into signed 32-bit integer
 
 
-#### Solution
+### Solution
 
 Language: **C++**
 
@@ -726,7 +727,7 @@ int main()
 ```
 
 
-### [474\. Ones and Zeroes](https://leetcode.com/problems/ones-and-zeroes/)
+## [474\. Ones and Zeroes](https://leetcode.com/problems/ones-and-zeroes/)
 
 Difficulty: **Medium**
 
@@ -744,7 +745,7 @@ Now your task is to find the maximum number of strings that you can form with gi
 
 **Example 1:**
 
-```
+```text
 Input: Array = {"10", "0001", "111001", "1", "0"}, m = 5, n = 3
 Output: 4
 
@@ -753,7 +754,7 @@ Explanation: This are totally 4 strings can be formed by the using of 5 0s and 3
 
 **Example 2:**
 
-```
+```text
 Input: Array = {"10", "0", "1"}, m = 1, n = 1
 Output: 2
 
@@ -761,7 +762,7 @@ Explanation: You could form "10", but then you'd have nothing left. Better form 
 ```
 
 
-#### Solution
+### Solution
 
 Language: **C++**
 
@@ -803,7 +804,7 @@ int main()
 
 
 
-### [494\. Target Sum](https://leetcode.com/problems/target-sum/)
+## [494\. Target Sum](https://leetcode.com/problems/target-sum/)
 
 Difficulty: **Medium**
 
@@ -814,7 +815,7 @@ Find out how many ways to assign symbols to make sum of integers equal to target
 
 **Example 1:**  
 
-```
+```text
 Input: nums is [1, 1, 1, 1, 1], S is 3\.
 Output: 5
 Explanation:
@@ -835,7 +836,7 @@ There are 5 ways to assign symbols to make the sum of nums be target 3.
 3.  Your output answer is guaranteed to be fitted in a 32-bit integer.
 
 
-#### Solution
+### Solution
 
 Language: **C++**
 

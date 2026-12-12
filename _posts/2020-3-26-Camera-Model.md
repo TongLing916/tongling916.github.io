@@ -6,32 +6,34 @@ author:     Tong
 catalog: true
 tags:
     - Technique
+description: "Camera models for visual odometry: pinhole projection, distortion, and the projection and back-projection equations."
+featured: true
 ---
 
-### [The Double Sphere Camera Model](https://vision.in.tum.de/research/vslam/double-sphere) [^Usenko18]
+## [The Double Sphere Camera Model](https://vision.in.tum.de/research/vslam/double-sphere) [^Usenko18]
 
 > https://gitlab.com/VladyslavUsenko/basalt
 
 > https://github.com/VladyslavUsenko/basalt-mirror
 
-#### Abstract
+### Abstract
 
 Vision-based motion estimation and 3D reconstruction, which have numerous applications (e.g., autonomous driving, navigation systems for airborne devices and augmented reality) are receiving significant research attention. To increase the accuracy and robustness, several researchers have recently demonstrated the benefit of using large fieldof-view cameras for such applications.
 
 In this paper, we provide an extensive review of existing models for large field-of-view cameras. For each model we provide projection and unprojection functions and the subspace of points that result in valid projection. Then, we propose the Double Sphere camera model that well fits with large field-of-view lenses, is computationally inexpensive and has a closed-form inverse. We evaluate the model using a calibration dataset with several different lenses and compare the models using the metrics that are relevant for Visual Odometry, i.e., reprojection error, as well as computation time for projection and unprojection functions and their Jacobians. We also provide qualitative results and discuss the performance of all models.
 
-#### Introduction 
+### Introduction 
 
 - We propose a novel projection model for fisheye cameras that has the following advantages. 
     - The proposed projection model is well suited to represent the distortions of fisheye lenses.
     - The proposed model does not require computationally expensive trigonometric operations for projection and unprojection.
     - Differing from projection models based on higher order polynomials [^Kannala06] [^Scaramuzza06], that use iterative methods to unproject points, the inverse of the projection function exists in a closed form.
 
-#### Assumption
+### Assumption
 
 - For all camera models we assume all projections cross a single point (i.e., central projection) that defines the position of the camera coordinate frame. The orientation of the camera frame is defined as follows. The z axis is aligned with the principal axis of the camera, and two other orthogonal directions (x, y) align with the corresponding axes of the image plane.
 
-#### Pinhole Camera Model
+### Pinhole Camera Model
 
 - Projection function
 $$\pi(\mathbf{x}, \mathbf{i})=\left[\begin{array}{l}
@@ -52,7 +54,7 @@ m_{x} &=\frac{u-c_{x}}{f_{x}} \\
 m_{y} &=\frac{v-c_{y}}{f_{y}}
 \end{aligned}$$
 
-#### Unified Camera Model [^Geyer00] [^Ying04] [^Mei07]
+### Unified Camera Model [^Geyer00] [^Ying04] [^Mei07]
 
 - Projection function
 $$\pi(\mathbf{x}, \mathbf{i})=\left[\begin{array}{l}
@@ -93,7 +95,7 @@ $$\Theta=\left\{\begin{array}{ll}
 \left\{\mathbf{u} \in \mathbb{R}^{2} | r^{2} \leq \frac{(1-\alpha)^{2}}{2 \alpha-1}\right\} & \text { if } \alpha>0.5
 \end{array}\right.$$
 
-#### Extended Unified Camera Model [^Khomutenko15]
+### Extended Unified Camera Model [^Khomutenko15]
 
 The EUCM can be interpreted as a generalization of the UCM where the point is projected onto an ellipsoid symmetric around the z axis. That study also indicated that when treating the model as a projection on a quadratic surface followed by orthographic projection on the image plane the model is complete in the sense that it can represent all possible quadratic surfaces.
 
@@ -126,7 +128,7 @@ $$\Theta=\left\{\begin{array}{ll}
 \left\{\mathbf{u} \in \mathbb{R}^{2} | r^{2} \leq \frac{1}{\beta(2 \alpha-1)}\right\} & \text { if } \alpha>0.5
 \end{array}\right.$$
 
-#### Kannala-Brandt Camera Model [^Kannala06]
+### Kannala-Brandt Camera Model [^Kannala06]
 
 - Projection function
 $$\begin{aligned}
@@ -155,7 +157,7 @@ r_{u} &=\sqrt{m_{x}^{2}+m_{y}^{2}} \\
 \theta^{*} &=d^{-1}\left(r_{u}\right)
 \end{aligned}$$
 
-#### Field-of-View Camera Model [^Devernay01]
+### Field-of-View Camera Model [^Devernay01]
 
 - Projection function
 $$\begin{aligned}
@@ -182,7 +184,7 @@ m_{y} &=\frac{v-c_{y}}{f_{y}} \\
 r_{d} &=\sqrt{m_{x}^{2}+m_{y}^{2}}
 \end{aligned}$$
 
-#### Double Sphere Camera Model
+### Double Sphere Camera Model
 
 - Projection function
 $$\begin{aligned}
@@ -228,7 +230,7 @@ $$\Theta=\left\{\begin{array}{ll}
 \left\{\mathbf{u} \in \mathbb{R}^{2} | r^{2} \leq \frac{1}{2 \alpha-1}\right\} & \text { if } \alpha>0.5
 \end{array}\right.$$
 
-### Literature
+## Literature
 
 [^Usenko18]: Usenko, Vladyslav, Nikolaus Demmel, and Daniel Cremers. "The double sphere camera model." 2018 International Conference on 3D Vision (3DV). IEEE, 2018.
 

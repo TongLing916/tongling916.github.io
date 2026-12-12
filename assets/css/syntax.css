@@ -1,0 +1,126 @@
+/* =============================================================
+   Rouge syntax highlighting
+   Code blocks stay dark in both themes (a deliberate "terminal" band),
+   so a single token palette is used.
+   ============================================================= */
+
+.highlight,
+.code-block {
+  color: #d9e2f2;
+}
+
+.highlight .c,
+.highlight .c1,
+.highlight .cm,
+.highlight .cs,
+.highlight .cd {
+  color: #6b7f9e;
+  font-style: italic;
+}
+.highlight .cp {
+  color: #7c8ca6;
+}
+.highlight .k,
+.highlight .kc,
+.highlight .kd,
+.highlight .kn,
+.highlight .kp,
+.highlight .kr,
+.highlight .kt {
+  color: #c792ea;
+}
+.highlight .o,
+.highlight .ow {
+  color: #89ddff;
+}
+.highlight .p,
+.highlight .punctuation {
+  color: #a6b3c9;
+}
+.highlight .s,
+.highlight .s1,
+.highlight .s2,
+.highlight .sb,
+.highlight .sc,
+.highlight .sd,
+.highlight .se,
+.highlight .sh,
+.highlight .si,
+.highlight .sx,
+.highlight .sr,
+.highlight .ss {
+  color: #a5e844;
+}
+.highlight .m,
+.highlight .mf,
+.highlight .mh,
+.highlight .mi,
+.highlight .mo,
+.highlight .il {
+  color: #f78c6c;
+}
+.highlight .n,
+.highlight .na,
+.highlight .nb,
+.highlight .nc,
+.highlight .nd,
+.highlight .ne,
+.highlight .nf,
+.highlight .ni,
+.highlight .nl,
+.highlight .nn,
+.highlight .no,
+.highlight .nt,
+.highlight .nv,
+.highlight .nx,
+.highlight .py,
+.highlight .vg,
+.highlight .vi,
+.highlight .vm {
+  color: #d9e2f2;
+}
+.highlight .na,
+.highlight .nc,
+.highlight .nf,
+.highlight .nn {
+  color: #82aaff;
+}
+.highlight .nb {
+  color: #89ddff;
+}
+.highlight .nv,
+.highlight .vi,
+.highlight .vg {
+  color: #f07178;
+}
+.highlight .nt {
+  color: #ff9d6c;
+}
+.highlight .gd {
+  color: #ff6b81;
+}
+.highlight .gi {
+  color: #7ee787;
+}
+.highlight .gh,
+.highlight .gu {
+  color: #8b5cf6;
+}
+.highlight .ge {
+  font-style: italic;
+}
+.highlight .gs {
+  font-weight: 600;
+}
+.highlight .err {
+  color: #ff7a85;
+}
+.highlight .lineno {
+  color: #4a5a72;
+}
+.highlight table td {
+  padding: 0;
+}
+.highlight table pre {
+  margin: 0;
+}

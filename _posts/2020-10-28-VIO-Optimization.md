@@ -6,11 +6,14 @@ author:     Tong
 catalog: true
 tags:
     - VIO
+description: "Nonlinear optimization for visual-inertial odometry: residuals, Jacobians and the information matrix."
+series: VIO
+series_order: 3
 ---
 
-### Convention
+## Convention
 
-#### Basic 
+### Basic 
 
 $$
 \boldsymbol{\phi}^{\wedge}=[\begin{array}{c}
@@ -28,7 +31,7 @@ $$
 \mathbf{a}^{\wedge} \mathbf{b} = -\mathbf{b}^{\wedge}\mathbf{a}
 $$
 
-#### Quaternion
+### Quaternion
 
 $$
 \mathbf{q} = 
@@ -70,7 +73,7 @@ $$
 \end{bmatrix}
 $$
 
-#### Rotation Update
+### Rotation Update
 
 With a __small__ rotation increment $$\mathbf{\theta}\in \mathbb{R}^{3}$$, we can udpate the rotation as follows,
 
@@ -117,7 +120,7 @@ $$\begin{bmatrix}
 .
 
 
-### Cost function[^Qin17]
+## Cost function[^Qin17]
 
 $$
 \begin{aligned} 
@@ -140,7 +143,7 @@ $$
 \rho(s)=\left\{\begin{array}{ll}s & s \leq 1 \\ 2 \sqrt{s}-1 & s>1\end{array}\right.
 $$
 
-### Discussion
+## Discussion
 
 We need to correct preintegrated p, q, v using first-order approximation, namely, 
 $$
@@ -154,9 +157,9 @@ $$
 \end{aligned}.
 $$
 
-### Prior Residual
+## Prior Residual
 
-### Inertial Residual
+## Inertial Residual
 
 $$
 \mathbf{r}_{\mathcal{B}}(\mathbf{x}_{i}, \mathbf{x}_{j})= 
@@ -182,7 +185,7 @@ $$\hat{\mathbf{q}}_{\text{b}_{j}\text{b}_{i}},$$
 $$\hat{\boldsymbol{\beta}}_{\text{b}_{i}\text{b}_{j}}$$ 
 are our preintegrated inertial measurements between two image frames $$i$$ and $$j$$.
 
-#### Position 1
+### Position 1
 
 $$
 \begin{aligned}
@@ -191,7 +194,7 @@ $$
 $$
 
 
-#### Rotation 1
+### Rotation 1
 
 Define 
 $$
@@ -266,7 +269,7 @@ $$
 \end{aligned}
 $$
 
-#### Velocity 1
+### Velocity 1
 
 $$
 \begin{aligned}
@@ -282,7 +285,7 @@ $$
 \end{aligned}
 $$
 
-#### Bias accelerometer 1
+### Bias accelerometer 1
 
 $$
 \begin{aligned}
@@ -302,7 +305,7 @@ $$
 \end{aligned}
 $$
 
-#### Bias gyroscope 1
+### Bias gyroscope 1
 
 $$
 \begin{aligned}
@@ -353,7 +356,7 @@ $$
 \end{aligned}
 $$
 
-#### Position 2
+### Position 2
 
 $$
 \begin{aligned}
@@ -362,7 +365,7 @@ $$
 $$
 
 
-#### Rotation 2
+### Rotation 2
 
 $$
 \begin{aligned}
@@ -389,7 +392,7 @@ $$
 \end{aligned}.
 $$
 
-#### Velocity 2
+### Velocity 2
 
 $$
 \begin{aligned}
@@ -398,7 +401,7 @@ $$
 \end{aligned}
 $$
 
-#### Bias accelerometer 2
+### Bias accelerometer 2
 
 $$
 \begin{aligned}
@@ -407,7 +410,7 @@ $$
 $$
 
 
-#### Bias gyroscope 2
+### Bias gyroscope 2
 
 $$
 \begin{aligned}
@@ -415,12 +418,12 @@ $$
 \end{aligned}
 $$
 
-### Visual Residual
+## Visual Residual
 
-### Discussion
+## Discussion
    
 1. How do we balance contributions (weights) of IMU, visual and prior residuals?
 
-### Literature
+## Literature
 
 [^Qin17]: Qin, Tong, and Shaojie Shen. "Robust initialization of monocular visual-inertial estimation on aerial robots." 2017 IROS.

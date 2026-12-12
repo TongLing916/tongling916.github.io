@@ -1,25 +1,23 @@
 ---
 layout: default
-description: "网络似乎出现了问题 😥"
-header-img: "img/404-bg.jpg"
+title: "Offline"
+description: "The network is unreachable right now."
 permalink: /offline.html
 ---
 
-
-<!-- Page Header -->
-<header class="intro-header" style="background-image: url('{{ site.baseurl }}/{% if page.header-img %}{{ page.header-img }}{% else %}{{ site.header-img }}{% endif %}')">
-	<div class="container">
-		<div class="row">
-			<div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-				<div class="site-heading" id="tag-heading">
-					<h1>Offline</h1>
-					<span class="subheading">{{ page.description }}</span>
-				</div>
-			</div>
-		</div>
-	</div>
-</header>
-
-<script>
-	document.body.classList.add('page-fullscreen');
-</script>
+<main id="main" class="lost">
+  <div class="noise" aria-hidden="true"></div>
+  <div class="wrap lost__inner">
+    <p class="eyebrow">No connection</p>
+    <p class="lost__code">Off</p>
+    <h1>You are offline.</h1>
+    <p class="hero__lede">
+      The cached copy of this page is not available. Reconnect and the notes will be back;
+      the archive page is cached for exactly this situation.
+    </p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="{{ '/archive/' | prepend: site.baseurl }}">Try the archive</a>
+      <a class="btn" href="{{ '/' | prepend: site.baseurl }}">Home</a>
+    </div>
+  </div>
+</main>

@@ -1,42 +1,141 @@
 ---
-layout: page
-description: "Carpe diem"
+layout: default
+shader: true
+series:
+  - name: DSO
+    blurb: Direct Sparse Odometry, one class at a time.
+  - name: VIO
+    blurb: Visual-inertial estimation from initialization to optimization.
+  - name: Reconstruction
+    blurb: From sparse structure to dense multi-view stereo.
+  - name: Installation
+    blurb: Build notes for the SLAM stack, errors included.
 ---
+{%- assign post_count = site.posts | size -%}
+{%- assign tag_count = site.tags | size -%}
 
-{% for post in paginator.posts %}
-<div class="post-preview">
-    <a href="{{ post.url | prepend: site.baseurl }}">
-        <h2 class="post-title">
-            {{ post.title }}
-        </h2>
-        {% if post.subtitle %}
-        <h3 class="post-subtitle">
-            {{ post.subtitle }}
-        </h3>
-        {% endif %}
-        <div class="post-content-preview">
-            {{ post.content | strip_html | truncate:200 }}
-        </div>
-    </a>
-    <p class="post-meta">
-        Posted by {% if post.author %}{{ post.author }}{% else %}{{ site.title }}{% endif %} on {{ post.date | date: "%B %-d, %Y" }}
+<header class="hero">
+  <canvas class="hero__canvas" data-shader aria-hidden="true"></canvas>
+  <div class="noise" aria-hidden="true"></div>
+  <div class="wrap hero__inner">
+    <p class="eyebrow">Latent space / {{ post_count }} notes and counting</p>
+    <h1 class="hero__title">Notes from the <span class="gradient-text">latent space</span> of robot perception.</h1>
+    <p class="hero__lede">
+      Visual SLAM, visual-inertial odometry, dense reconstruction, the linear algebra underneath,
+      and the C++ that holds it together. Written down while learning, kept honest by the code.
     </p>
-</div>
-<hr>
-{% endfor %}
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="#notes">
+        Browse the notes
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 5v14M6 13l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </a>
+      <a class="btn" href="{{ '/archive/' | prepend: site.baseurl }}">Archive</a>
+      <button class="btn" type="button" data-search-open>
+        Search
+        <kbd style="font-family: var(--font-mono); font-size: 0.72rem; opacity: 0.7">⌘K</kbd>
+      </button>
+    </div>
+    <div class="hero__meta">
+      <span><b>{{ post_count }}</b>notes</span>
+      <span><b>{{ tag_count }}</b>tags</span>
+      <span><b>2018</b>writing since</span>
+      <span><b>{{ site.posts.first.date | date: "%b %Y" }}</b>latest update</span>
+    </div>
+  </div>
+</header>
 
-<!-- Pager -->
-{% if paginator.total_pages > 1 %}
-<ul class="pager">
-    {% if paginator.previous_page %}
-    <li class="previous">
-        <a href="{{ paginator.previous_page_path | prepend: site.baseurl | replace: '//', '/' }}">&larr; Newer Posts</a>
-    </li>
-    {% endif %}
-    {% if paginator.next_page %}
-    <li class="next">
-        <a href="{{ paginator.next_page_path | prepend: site.baseurl | replace: '//', '/' }}">Older Posts &rarr;</a>
-    </li>
-    {% endif %}
-</ul>
-{% endif %}
+<div class="wrap">
+  {%- assign featured = site.posts | where: "featured", true -%}
+  {%- if featured.size > 0 %}
+  <section class="section" aria-labelledby="featured-title">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">01 / Featured</p>
+        <h2 id="featured-title">Start here</h2>
+      </div>
+      <a class="section__link" href="{{ '/archive/' | prepend: site.baseurl }}">All notes →</a>
+    </div>
+    <div class="grid grid--3">
+      {%- for post in featured limit: 3 %}
+        {% include post-card.html post=post featured=true %}
+      {%- endfor %}
+    </div>
+  </section>
+  {%- endif %}
+
+  <section class="section" aria-labelledby="series-title">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">02 / Series</p>
+        <h2 id="series-title">Long-form threads</h2>
+      </div>
+      <p>Groups of notes that only make sense read together.</p>
+    </div>
+    <div class="grid grid--2">
+      {%- for s in page.series %}
+        {%- assign series_posts = site.posts | where: "series", s.name | sort: "series_order" -%}
+        {%- assign latest = series_posts.first -%}
+        <a class="card series" href="{{ '/tags/' | prepend: site.baseurl }}#{{ s.name | slugify }}" data-reveal>
+          <div class="card__kicker">
+            <span>Series</span><span>·</span><span>{{ series_posts.size }} parts</span>
+          </div>
+          <div class="series__count">{{ series_posts.size }}</div>
+          <h3 class="card__title">{{ s.name }}</h3>
+          <p class="card__desc">{{ s.blurb }}</p>
+          {%- if latest %}
+          <div class="card__foot">
+            <span>Latest — {{ latest.title }}</span>
+          </div>
+          {%- endif %}
+        </a>
+      {%- endfor %}
+    </div>
+  </section>
+
+  <section class="section" id="notes" aria-labelledby="notes-title">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">03 / Archive</p>
+        <h2 id="notes-title">All notes</h2>
+      </div>
+      <a class="section__link" href="{{ '/archive/' | prepend: site.baseurl }}">Open the archive →</a>
+    </div>
+
+    {%- assign years = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
+    {%- for year in years limit: 3 %}
+      <p class="year">{{ year.name }}</p>
+      <ul class="rows">
+        {%- for post in year.items %}
+        <li class="row" data-reveal>
+          <span class="row__date">{{ post.date | date: "%m · %d" }}</span>
+          <a class="row__title" href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a>
+          <span class="row__meta">{{ post.tags | first }}{% if post.series %} · {{ post.series }}{% endif %}</span>
+        </li>
+        {%- endfor %}
+      </ul>
+    {%- endfor %}
+  </section>
+
+  <section class="section" aria-labelledby="tags-title">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">04 / Index</p>
+        <h2 id="tags-title">By tag</h2>
+      </div>
+      <a class="section__link" href="{{ '/tags/' | prepend: site.baseurl }}">Full tag index →</a>
+    </div>
+    <ul class="chips">
+      {%- assign sorted_tags = site.tags | sort %}
+      {%- for tag in sorted_tags %}
+      <li>
+        <a class="chip" href="{{ '/tags/' | prepend: site.baseurl }}#{{ tag[0] | slugify }}">
+          {{ tag[0] }}
+          <span class="chip__count">{{ tag[1].size }}</span>
+        </a>
+      </li>
+      {%- endfor %}
+    </ul>
+  </section>
+</div>

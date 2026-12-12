@@ -6,9 +6,10 @@ author:     Tong
 catalog: true
 tags:
     - SLAM
+description: "Answers to the ETH 'Vision Algorithms for Mobile Robotics' understanding checks, question by question."
 ---
 
-### 1. Introduction to Computer Vision and Visual Odometry
+## 1. Introduction to Computer Vision and Visual Odometry
 
 1. Provide a definition of Visual Odometry?
    - VO is the process of incrementally estimating the pose of the vehicle by examining the changes that motion induces on the images of its onboard cameras.
@@ -37,7 +38,7 @@ tags:
       - 3D-2D
    5. Local optimization
 
-### 2. Image Formation 1: perspective projection and camera models
+## 2. Image Formation 1: perspective projection and camera models
 
 1. Explain what a blur circle is?
    - For a fixed film distance from the lens, there is a specific distance between the object and the lens, at which the object appears “in focus” in the image.
@@ -58,7 +59,7 @@ tags:
      - Smaller part of the world projects onto the finite image plane.
 4. Explain the perspective projection equation, including lens distortion and world to camera projection?
 
-### 3. Image Formation 2: camera calibration algorithms
+## 3. Image Formation 2: camera calibration algorithms
 
 1. Describe the general PnP problem and derive the behavior of its solutions?
    - Given known 3D landmarks positions in the world frame and given their image correspondences in the camera frame, determine the 6DOF pose of the camera in the world frame (including the intrinsinc parameters if uncalibrated)
@@ -87,7 +88,7 @@ tags:
 5. What kind of mirrors ensure central projection?
    - Mirror must be __surface of revolution of a conic__.
 
-### 4. Filtering & Edge detection
+## 4. Filtering & Edge detection
 
 1. Explain the differences between convolution and correlation?
    - Convolution
@@ -145,7 +146,7 @@ tags:
    4. Take local maximum along gradient direction
 9.  Explain what non maxima suppression is and how it is implemented?
 
-### 5. Point Feature Detectors, Part 1
+## 5. Point Feature Detectors, Part 1
 
 1. Explain what is template matching and how it is implemented?
     - Use filter as templates, then use correlation (or other similarity measures) to detect locations.
@@ -192,7 +193,7 @@ tags:
         - It depends on the view point change.
     7. What is the repeatability of the Harris detector after rescaling by a factor of 2?
 
-### 6. Point Feature Detectors, Part 2
+## 6. Point Feature Detectors, Part 2
 
 1. How does automatic scale selection work?
     - Design a function on the image patch, which is "sclae invariant" (i.e., which has the same value for corresponding patches, even if they are at different scales)
@@ -263,7 +264,7 @@ tags:
 15. Illustrate the 1st to 2nd closest ratio of SIFT detection: what’s the intuitive reasoning behind it? Where does the 0.8 factor come from?
     - (From SIFT paper) A threshold of 0.8 eliminates 90% of the false matches while discarding less than 5% of the correct matches.
 
-### 7. Multiple-view geometry
+## 7. Multiple-view geometry
 
 1. Can you relate Structure from Motion to 3D reconstruction? In what they differ?
    - __3D reconstruction from multiple views__
@@ -319,7 +320,7 @@ linearly)?
 15.  Is stereo vision the only way of estimating depth information? If not, are you able to list alternative options?
     - Use deep learning (e.g. [Pyramid Stereo Matching Network](http://openaccess.thecvf.com/content_cvpr_2018/papers/Chang_Pyramid_Stereo_Matching_CVPR_2018_paper.pdf))
 
-### 8. Multiple-view geometry 2
+## 8. Multiple-view geometry 2
 
 1. What's the minimum number of correspondences required for calibrated SFM and why?
    - 4n knowns
@@ -384,7 +385,7 @@ linearly)?
     - Use __motion constraints__.
     - Wheeled vehicles, like cars, follow locally planar circular motion about the Instantaneous Center of Rotation (ICR).[^Scaramuzza11]
 
-### 9. Multiple-view geometry 3
+## 9. Multiple-view geometry 3
 
 1. Are you able to define Bundle Adjustment (via mathematical expression and illustration)?
    - Non-linear, simultaneous refinement of structure and motion.
@@ -416,7 +417,7 @@ linearly)?
 5. Are you able to provide a list of the most popular open source VO and VSLAM algorithms?
 6. Are you able to describe the differences between feature based methods and direct methods?
 
-### 10. Multiple-view geometry 3 continued
+## 10. Multiple-view geometry 3 continued
 
 1. How do we benchmark VO/SLAM algorithms?
    - [Devon Island](http://asrl.utias.utoronto.ca/datasets/devon-island-rover-navigation/): Stereo + D-GPS + inclinometer + sun sensor
@@ -435,7 +436,7 @@ linearly)?
 4. How can we quantify Efficiency? And Robustness?
 5. What are open research opportunities?
 
-### 11. Optical Flow and Tracking (Lucas-Kanade)
+## 11. Optical Flow and Tracking (Lucas-Kanade)
 
 1. Are you able to illustrate tracking with block matching?
    - Search for the corresponding patch in a $$D \times D$$ region around the point to track
@@ -484,7 +485,7 @@ linearly)?
       - Invariant to scale, rotation, perspective
     - Step 2: Geometric verification (RANSAC)
 
-### 12a. Dense 3D Reconstruction
+## 12a. Dense 3D Reconstruction
 
 1. Are you able to describe the multi view stereo working principle? (aggregated photometric error)
     - Step 1: Local methods
@@ -520,7 +521,7 @@ linearly)?
     - GPUs run thousands of lightweight threads in parallel
     - Well suited for data parallelism
 
-### 12b. Place recognition
+## 12b. Place recognition
 
 1. What is an inverted file index?
    - We want to find all images in which a feature occurs
@@ -542,7 +543,7 @@ linearly)?
    - Problem: Visual vocabulary discards the spatial relationships between features.
    - Solution: This can be overcome using __geometric verification__.
 
-### 12c. Deep Learning Tutorial
+## 12c. Deep Learning Tutorial
 
 1. Machine learning keywords
    - __Loss__: Quantify how good $$\theta$$ are
@@ -567,7 +568,7 @@ linearly)?
      - Supervised: Good, although sometimes the network learns to blindly copy the labels provided, leading to poor generalizability.
      - Unsupervised: Better, since unsupervised losses often encode the task in a more fundamental way.
 
-### 13. Visual inertial fusion
+## 13. Visual inertial fusion
 
 1. Why is it recommended to use an IMU for Visual Odometry?
    - Monocular vision is scale ambiguous.
@@ -659,7 +660,7 @@ linearly)?
     - Goal: estimate the rigid-body transformation $$\mathbf{T}_{BC}$$ and delay $$t_{d}$$ between a camera and an IMU rigidly attached. Assume that the camera has already been intrinsically calibrated.
     - Software: [Kalibr](https://github.com/ethz-asl/kalibr/wiki/camera-imu-calibration)
 
-### 14. Event based vision
+## 14. Event based vision
 
 1. What is a DVS and how does it work?
    - Dynamic Vision Sensor
@@ -705,7 +706,7 @@ linearly)?
    -  Each pixel is sensitive to either red, green or blue light.
    -  Transmits __brightness changes__ in each color channel
 
-### Literature
+## Literature
 
 [^Lindeberg94]: Lindeberg, Scale-space theory: A basic tool for analysing structures at different scales, Journal of Applied Statistics, 1994.
 

@@ -6,6 +6,9 @@ author:     Tong
 catalog: true
 tags:
     - Installation
+description: "Compiling the Freiburg metric evaluator and resolving the build errors met on the way."
+series: Installation
+series_order: 5
 ---
 
 进入[metricEvaluator][freiburg-metricEvaluator]文件夹，直接运行make,碰到下面的问题

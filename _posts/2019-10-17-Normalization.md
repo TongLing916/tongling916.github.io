@@ -6,21 +6,22 @@ author:     Tong
 catalog: true
 tags:
     - Technique
+description: "Normalized DLT and Hartley normalization: what it does to the centroid, and why conditioning fixes numerical stability."
 ---
 
-### 归一化 (Normalization)
+## 归一化 (Normalization)
 
-#### 原理
+### 原理
 
 一个只包括平移和缩放的相似变换$$T$$，使得新的点集的形心位于原点，并且它们到原点的平均距离是$$\sqrt{2}$$
 
-#### 原因
+### 原因
 
 在SLAM中，当使用DLT计算单应矩阵$$H$$或者基本矩阵$$F$$时，我们通常会将点先归一化，计算完后，再转换回来。
 
 数据归一化不仅提高了结果的精度，还提供了第二个好处，即对初始化数据归一化的算法将对任何尺度缩放和坐标原点的选择不变。因而使DLT算法关于相似变换不变。
 
-#### 实现
+### 实现
 
 ```c++
 // ORB-SLAM2: https://github.com/raulmur/ORB_SLAM2
