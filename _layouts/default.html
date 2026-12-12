@@ -5,6 +5,7 @@
 <html lang="{{ lang }}">
 {% include head.html lang=lang t=t %}
 <body>
+  {%- assign asset_v = site.time | date: "%s" -%}
   <a class="skip-link" href="#main">{{ t.ui.skip | default: "Skip to content" }}</a>
   <div class="progress" data-progress aria-hidden="true"></div>
 
@@ -14,17 +15,17 @@
 
   {% include footer.html lang=lang t=t %}
 
-  <script src="{{ '/assets/js/site.js' | prepend: site.baseurl }}" defer></script>
+  <script src="{{ '/assets/js/site.js' | prepend: site.baseurl }}?v={{ asset_v }}" defer></script>
   {%- assign needs_math = false -%}
   {%- if page.layout == 'post' and content contains 'kdmath' -%}
     {%- assign needs_math = true -%}
   {%- endif %}
   {%- if needs_math %}
-  <script src="{{ '/assets/vendor/katex/katex.min.js' | prepend: site.baseurl }}" defer></script>
-  <script src="{{ '/assets/js/math.js' | prepend: site.baseurl }}" defer></script>
+  <script src="{{ '/assets/vendor/katex/katex.min.js' | prepend: site.baseurl }}?v={{ asset_v }}" defer></script>
+  <script src="{{ '/assets/js/math.js' | prepend: site.baseurl }}?v={{ asset_v }}" defer></script>
   {%- endif %}
   {%- if page.shader %}
-  <script src="{{ '/assets/js/hero-shader.js' | prepend: site.baseurl }}" defer></script>
+  <script src="{{ '/assets/js/hero-shader.js' | prepend: site.baseurl }}?v={{ asset_v }}" defer></script>
   {%- endif %}
   {%- if site.service-worker %}
   <script>

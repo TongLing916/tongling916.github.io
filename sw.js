@@ -17,9 +17,9 @@ const PRECACHE = [
   '{{ "/en/archive/" | prepend: site.baseurl }}',
   '{{ "/legacy/" | prepend: site.baseurl }}',
   '{{ "/offline.html" | prepend: site.baseurl }}',
-  '{{ "/assets/css/main.css" | prepend: site.baseurl }}',
-  '{{ "/assets/css/syntax.css" | prepend: site.baseurl }}',
-  '{{ "/assets/js/site.js" | prepend: site.baseurl }}'
+  '{{ "/assets/css/main.css" | prepend: site.baseurl }}?v={{ site.time | date: "%s" }}',
+  '{{ "/assets/css/syntax.css" | prepend: site.baseurl }}?v={{ site.time | date: "%s" }}',
+  '{{ "/assets/js/site.js" | prepend: site.baseurl }}?v={{ site.time | date: "%s" }}'
 ];
 
 self.addEventListener('install', (event) => {
