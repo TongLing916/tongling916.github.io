@@ -27,7 +27,7 @@ jobs:
           ruby-version: "3.3"
           bundler-cache: true
 
-      - name: Lint content
+      - name: Content tips (advisory, never blocks)
         run: python3 scripts/check_content.py
 
       - name: Build with Jekyll

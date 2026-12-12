@@ -49,6 +49,12 @@ function check(name, ok, detail = '') {
   await page.waitForTimeout(600);
   const hits = await page.locator('[data-search-results] a').count();
   check('search returns results', hits > 0, String(hits));
+  const box = await page.locator('[data-search-dialog]').boundingBox();
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  check('search dialog is centred',
+    Math.abs(cx - 720) < 2 && Math.abs(cy - 450) < 2,
+    `centre ${Math.round(cx)},${Math.round(cy)}`);
   await page.keyboard.press('Escape');
 
   // post page
@@ -115,6 +121,13 @@ function check(name, ok, detail = '') {
   await page.goto(BASE + '/archive/', { waitUntil: 'networkidle' });
   check('archive: 55 rows', (await page.locator('.row').count()) === 55,
     String(await page.locator('.row').count()));
+
+  // series
+  await page.goto(BASE + '/series/', { waitUntil: 'networkidle' });
+  check('series: grouped lists', (await page.locator('.row').count()) > 10,
+    String(await page.locator('.row').count()));
+  check('series: no horizontal overflow', await page.evaluate(() =>
+    document.documentElement.scrollWidth <= window.innerWidth + 1));
 
   // crawl every note at phone width
   const notes = await page.evaluate(async () => (await (await fetch('/search.json')).json()).notes);

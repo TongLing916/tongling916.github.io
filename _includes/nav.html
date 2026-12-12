@@ -7,7 +7,7 @@
 
     <ul class="nav__links" id="nav-links">
       {%- assign current = page.url | default: '/' -%}
-      {%- assign items = "Home:/,Archive:/archive/,Tags:/tags/,About:/about/" | split: "," -%}
+      {%- assign items = "Home:/,Series:/series/,Archive:/archive/,Tags:/tags/,About:/about/" | split: "," -%}
       {%- for item in items -%}
         {%- assign name = item | split: ":" | first -%}
         {%- assign href = item | split: ":" | last -%}

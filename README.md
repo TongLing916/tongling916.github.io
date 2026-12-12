@@ -47,17 +47,39 @@ scripts/        content analysis, migration and lint
 _plugins/       kdmath_escape.rb (escapes < > & in TeX before the browser parses it)
 ```
 
-## Conventions
+## Writing
 
-- Front matter: `title`, `date`, `description` (required, plain text, ≤ 160 chars),
-  optional `series` + `series_order`, `featured: true`, `tags`.
-- Mathematics: `$$...$$` for both inline and display math. kramdown wraps it in
-  `.kdmath`, a build hook escapes `<`, `>` and `&`, and `assets/js/math.js` renders
-  it with KaTeX (then reveals it, so there is no flash of raw LaTeX).
-  Never use single `$`.
-- Code fences always declare a language; use `text` for output samples.
-- Images are local (`/img/...`), always with alt text.
-- Headings in the body start at `h2` (the title is the `h1`).
+Front matter is a suggestion, not a contract. Only `title` and `date` (from the
+filename) really matter; everything else has a fallback:
+
+```yaml
+---
+layout: post
+title: "An essay with no tags and no description"
+date: 2026-01-20
+tags: [Notes]        # optional
+description: "…"     # optional; the excerpt / first paragraph is used instead
+series: DSO          # optional; a series card appears automatically
+series_order: 3      # optional
+featured: true       # optional; pins it to the home page
+---
+```
+
+- Mathematics: `$$...$$`, inline or display. kramdown wraps it in `.kdmath`, a
+  build hook escapes `<`, `>` and `&`, and `assets/js/math.js` renders it with
+  KaTeX. Single `$` is not parsed by kramdown (GFM), so the lint mentions it.
+- Drafts: drop a file in `_drafts/` and run `bundle exec jekyll serve --drafts`.
+  It will not be published until you move it to `_posts/`.
+- Series: any post can start one with `series: Name`. `/series/` and the home page
+  group them automatically; blurbs live in `_data/series.yml` (optional).
+- Deleting posts is safe: navigation, series, related notes, sitemap, search and
+  the archive are all derived from what exists.
+- Images: `/img/...` keeps the build self-contained; remote URLs still work.
+- Code fences: a language is nice for highlighting; `text` for output samples.
+- Headings: start at `h2` and the table of contents builds itself (3+ headings).
+
+`scripts/check_content.py` is advisory: it prints tips and exits 0. Use
+`--strict` if you want it to fail a release build.
 
 ## Deploy
 

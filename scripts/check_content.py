@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """Content lint for the Jekyll posts.
 
-Checks (all must pass before a deploy):
-  * every post has a description and a title
-  * no remote images, no missing local images, no empty alt text
-  * no single-dollar math left over
-  * body headings start at h2 and never skip a level
-  * fences are balanced and every fence declares a language
-  * the image referenced in front matter exists
+Advisory by default: it prints suggestions and exits 0, because a draft or an
+essay should never be blocked by a style rule. Pass --strict when you want the
+old behaviour (exit 1 on any suggestion) — useful in CI for release builds.
 
-Usage: python3 scripts/check_content.py
-Exit code 1 when something fails.
+What it looks at:
+  * missing description / title
+  * remote images, missing local images, empty alt text
+  * single-dollar math left over (it would not render)
+  * body headings that start above h2 or skip a level
+  * fences that are unbalanced or do not declare a language
+  * a header-img that does not exist
+
+Usage: python3 scripts/check_content.py [--strict]
 """
 
 from __future__ import annotations
@@ -121,16 +124,15 @@ def main() -> int:
             if not local.exists():
                 errors.append(f"{name}: header-img missing: {meta['header-img']}")
 
-    if warnings:
-        print("WARNINGS")
-        for warning in warnings:
-            print("  !", warning)
-    if errors:
-        print("ERRORS")
-        for error in errors:
-            print("  x", error)
-        print(f"\n{len(errors)} error(s)")
-        return 1
+    strict = "--strict" in sys.argv
+    for warning in warnings:
+        print("  note:", warning)
+    for error in errors:
+        print("  tip: ", error)
+    total = len(warnings) + len(errors)
+    if total:
+        print(f"\n{total} suggestion(s). Nothing is blocking you; use --strict to fail on these.")
+        return 1 if strict else 0
     print("All content checks passed.")
     return 0
 

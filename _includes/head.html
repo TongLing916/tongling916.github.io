@@ -3,7 +3,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-site-verification" content="xBT4GhYoi5qRD5tr338pgPM5OWHHIDR6mNg1a3euekI">
 
-  {%- assign page_desc = page.description | default: page.subtitle | default: site.description -%}
+  {%- assign page_desc = page.description | default: page.subtitle -%}
+  {%- if page_desc == nil or page_desc == "" -%}
+    {%- assign page_desc = page.excerpt | strip_html | normalize_whitespace | truncate: 160 -%}
+  {%- endif -%}
+  {%- if page_desc == nil or page_desc == "" -%}
+    {%- assign page_desc = site.description -%}
+  {%- endif -%}
   {%- assign page_title = page.title | default: site.SEOTitle -%}
   {%- if page.title -%}
     {%- assign full_title = page.title | append: " · " | append: site.title -%}

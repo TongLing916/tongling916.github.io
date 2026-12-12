@@ -1,15 +1,6 @@
 ---
 layout: default
 shader: true
-series:
-  - name: DSO
-    blurb: Direct Sparse Odometry, one class at a time.
-  - name: VIO
-    blurb: Visual-inertial estimation from initialization to optimization.
-  - name: Reconstruction
-    blurb: From sparse structure to dense multi-view stereo.
-  - name: Installation
-    blurb: Build notes for the SLAM stack, errors included.
 ---
 {%- assign post_count = site.posts | size -%}
 {%- assign tag_count = site.tags | size -%}
@@ -71,22 +62,28 @@ series:
         <p class="eyebrow">02 / Series</p>
         <h2 id="series-title">Long-form threads</h2>
       </div>
-      <p>Groups of notes that only make sense read together.</p>
+      <a class="section__link" href="{{ '/series/' | prepend: site.baseurl }}">All series →</a>
     </div>
+    {%- assign series_groups = site.posts | group_by: "series" -%}
+    {%- assign series_shown = 0 -%}
     <div class="grid grid--2">
-      {%- for s in page.series %}
-        {%- assign series_posts = site.posts | where: "series", s.name | sort: "series_order" -%}
-        {%- assign latest = series_posts.first -%}
-        <a class="card series" href="{{ '/tags/' | prepend: site.baseurl }}#{{ s.name | slugify }}" data-reveal>
+      {%- for group in series_groups %}
+        {%- if group.name == "" %}{% continue %}{% endif %}
+        {%- assign parts = group.items | sort: "series_order" -%}
+        {%- assign meta = site.data.series[group.name] -%}
+        {%- assign shown = series_shown | plus: 1 -%}
+        {%- if shown > 6 %}{% continue %}{% endif %}
+        {%- assign series_shown = shown %}
+        <a class="card series" href="{{ '/series/' | prepend: site.baseurl }}#{{ group.name | slugify }}" data-reveal>
           <div class="card__kicker">
-            <span>Series</span><span>·</span><span>{{ series_posts.size }} parts</span>
+            <span>Series</span><span>·</span><span>{{ parts.size }} part{% if parts.size != 1 %}s{% endif %}</span>
           </div>
-          <div class="series__count">{{ series_posts.size }}</div>
-          <h3 class="card__title">{{ s.name }}</h3>
-          <p class="card__desc">{{ s.blurb }}</p>
-          {%- if latest %}
+          <div class="series__count">{{ parts.size }}</div>
+          <h3 class="card__title">{{ group.name }}</h3>
+          <p class="card__desc">{{ meta.blurb | default: "A thread of notes that read better together." }}</p>
+          {%- if parts.first %}
           <div class="card__foot">
-            <span>Latest — {{ latest.title }}</span>
+            <span>Latest — {{ parts.first.title }}</span>
           </div>
           {%- endif %}
         </a>

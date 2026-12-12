@@ -1209,6 +1209,11 @@ noscript .kdmath {
 
 /* ---------- Search ---------- */
 .search-dialog {
+  /* The global margin reset overrides the UA dialog centring; restore it. */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: max-content;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--surface) 94%, transparent);
@@ -1370,6 +1375,9 @@ noscript .kdmath {
 
 /* ---------- Lightbox ---------- */
 .lightbox {
+  position: fixed;
+  inset: 0;
+  margin: auto;
   border: 0;
   padding: 0;
   background: transparent;
