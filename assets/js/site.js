@@ -5,6 +5,8 @@
 
   var doc = document;
   var root = doc.documentElement;
+  var ZH = root.lang === "zh";
+  var S = function (en, zh) { return ZH ? zh : en; };
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   /* ---------- Theme ---------- */
@@ -25,7 +27,7 @@
     }
     doc.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
       btn.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
-      btn.setAttribute("aria-label", theme === "light" ? "Switch to dark theme" : "Switch to light theme");
+      btn.setAttribute("aria-label", theme === "light" ? S("Switch to dark theme", "切换到夜间模式") : S("Switch to light theme", "切换到日间模式"));
     });
     doc.dispatchEvent(new CustomEvent("themechange", { detail: { theme: theme } }));
   }
@@ -44,7 +46,7 @@
     navToggle.addEventListener("click", function () {
       var open = nav.classList.toggle("is-open");
       navToggle.setAttribute("aria-expanded", open ? "true" : "false");
-      navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      navToggle.setAttribute("aria-label", open ? S("Close menu", "关闭菜单") : S("Open menu", "打开菜单"));
     });
     nav.addEventListener("click", function (e) {
       if (e.target.closest("a") && nav.classList.contains("is-open")) {
@@ -97,13 +99,13 @@
     var copy = doc.createElement("button");
     copy.type = "button";
     copy.className = "copy-btn";
-    copy.textContent = "copy";
+    copy.textContent = S("copy", "复制");
     copy.addEventListener("click", function () {
       var text = pre.innerText;
       var done = function () {
         copy.textContent = "copied";
         setTimeout(function () {
-          copy.textContent = "copy";
+          copy.textContent = S("copy", "复制");
         }, 1600);
       };
       if (navigator.clipboard && window.isSecureContext) {
@@ -231,7 +233,7 @@
     var close = doc.createElement("button");
     close.className = "lightbox__close";
     close.type = "button";
-    close.setAttribute("aria-label", "Close image");
+    close.setAttribute("aria-label", S("Close image", "关闭图片"));
     close.innerHTML = "&times;";
     var big = doc.createElement("img");
     big.alt = "";
@@ -276,7 +278,7 @@
         if (show) visible++;
       });
       if (empty) empty.hidden = visible > 0;
-      if (status) status.textContent = q ? visible + " of " + groups.length + " tags match" : "";
+      if (status) status.textContent = q ? (ZH ? visible + " / " + groups.length + " 个标签匹配" : visible + " of " + groups.length + " tags match") : "";
     };
     tagFilter.addEventListener("input", apply);
   }
@@ -289,6 +291,8 @@
     var index = null;
     var loading = false;
     var active = -1;
+    var hintText = results.getAttribute("data-hint") || S("Type to search notes by title, tag or summary.", "输入标题、标签或摘要开始搜索。");
+    var emptyLabel = searchDialog.getAttribute("data-empty-label") || S("No notes match “%s”.", "没有匹配“%s”的笔记。");
 
     var openSearch = function () {
       if (!searchDialog.open) searchDialog.showModal();
@@ -349,7 +353,7 @@
       if (!q) {
         var hint = doc.createElement("li");
         hint.className = "search-empty";
-        hint.textContent = "Type to search notes by title, tag or summary.";
+        hint.textContent = hintText;
         results.appendChild(hint);
         return;
       }
@@ -368,7 +372,7 @@
       if (!hits.length) {
         var empty = doc.createElement("li");
         empty.className = "search-empty";
-        empty.textContent = "No notes match \u201c" + query + "\u201d.";
+        empty.textContent = emptyLabel.replace("%s", query);
         results.appendChild(empty);
         return;
       }

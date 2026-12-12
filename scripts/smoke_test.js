@@ -151,6 +151,37 @@ function check(name, ok, detail = '') {
   check('all notes: no mobile overflow', bad.length === 0, bad.slice(0, 4).join(' | '));
   check('all notes: no KaTeX errors', mathErrors.length === 0, mathErrors.slice(0, 4).join(' | '));
 
+  // Chinese edition
+  const zh = await ctx.newPage();
+  zh.on('console', (m) => { if (m.type() === 'error') errors.push('zh: ' + m.text()); });
+  await zh.goto(BASE + '/zh/', { waitUntil: 'networkidle' });
+  check('zh: html lang', (await zh.getAttribute('html', 'lang')) === 'zh');
+  check('zh: nav labels translated', (await zh.locator('.nav__links').innerText()).includes('归档'));
+  check('zh: archive rows', (await zh.locator('.row').count()) > 20,
+    String(await zh.locator('.row').count()));
+  check('zh: no horizontal overflow', await zh.evaluate(() =>
+    document.documentElement.scrollWidth <= window.innerWidth + 1));
+  await zh.goto(BASE + '/zh/archive/', { waitUntil: 'networkidle' });
+  check('zh archive: 55 rows', (await zh.locator('.row').count()) === 55,
+    String(await zh.locator('.row').count()));
+  await zh.goto(BASE + '/zh/tags/', { waitUntil: 'networkidle' });
+  await zh.fill('[data-tag-filter]', 'dso');
+  await zh.waitForTimeout(200);
+  check('zh tags: filter works', await zh.evaluate(() =>
+    [...document.querySelectorAll('[data-tag-group]')].filter((g) => !g.hidden).length === 1));
+  await zh.goto(BASE + '/zh/about/', { waitUntil: 'networkidle' });
+  check('zh about: renders', (await zh.locator('h1').innerText()) === '关于');
+
+  // language switch round-trip
+  await zh.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.click('.lang-switch');
+  await page.waitForLoadState('networkidle');
+  check('lang switch: goes to /zh/', new URL(page.url()).pathname === '/zh/');
+  await page.click('.lang-switch');
+  await page.waitForLoadState('networkidle');
+  check('lang switch: returns to /', new URL(page.url()).pathname === '/');
+
   check('no console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 
   await browser.close();

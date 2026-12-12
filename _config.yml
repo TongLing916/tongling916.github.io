@@ -65,6 +65,7 @@ defaults:
     values:
       layout: post
       catalog: true
+      lang: en
 
 # Progressive web app
 service-worker: true

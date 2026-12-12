@@ -1,40 +1,49 @@
+{%- assign t = include.t -%}
+{%- assign lang = include.lang | default: 'en' -%}
+{%- assign base = '/' -%}
+{%- if lang == 'zh' %}{% assign base = '/zh/' %}{% endif %}
 <footer class="footer" role="contentinfo">
   <div class="wrap">
     <div class="footer__grid">
       <div class="footer__brand">
-        <a class="brand" href="{{ '/' | prepend: site.baseurl }}">
+        <a class="brand" href="{{ base | prepend: site.baseurl }}">
           <span class="brand__mark" aria-hidden="true">TL</span>
           <span>Tong&rsquo;s Blog</span>
         </a>
-        <p style="margin-top: 0.9rem">{{ site.tagline }}</p>
+        <p style="margin-top: 0.9rem">{{ t.hero.lede | truncate: 110 }}</p>
       </div>
 
       <div>
-        <h2>Explore</h2>
+        <h2>{{ t.footer.explore }}</h2>
         <ul>
-          <li><a href="{{ '/' | prepend: site.baseurl }}">Home</a></li>
-          <li><a href="{{ '/series/' | prepend: site.baseurl }}">Series</a></li>
-          <li><a href="{{ '/archive/' | prepend: site.baseurl }}">Archive</a></li>
-          <li><a href="{{ '/tags/' | prepend: site.baseurl }}">Tags</a></li>
-          <li><a href="{{ '/about/' | prepend: site.baseurl }}">About</a></li>
+          <li><a href="{{ base | prepend: site.baseurl }}">{{ t.nav.home }}</a></li>
+          <li><a href="{{ base | append: 'series/' | prepend: site.baseurl }}">{{ t.nav.series }}</a></li>
+          <li><a href="{{ base | append: 'archive/' | prepend: site.baseurl }}">{{ t.nav.archive }}</a></li>
+          <li><a href="{{ base | append: 'tags/' | prepend: site.baseurl }}">{{ t.nav.tags }}</a></li>
+          <li><a href="{{ base | append: 'about/' | prepend: site.baseurl }}">{{ t.nav.about }}</a></li>
         </ul>
       </div>
 
       <div>
-        <h2>Elsewhere</h2>
+        <h2>{{ t.footer.elsewhere }}</h2>
         <ul>
           {%- if site.github_username %}
           <li><a href="https://github.com/{{ site.github_username }}" rel="me">GitHub</a></li>
           {%- endif %}
           <li><a href="{{ '/feed.xml' | prepend: site.baseurl }}">RSS</a></li>
           <li><a href="{{ '/llms.txt' | prepend: site.baseurl }}">llms.txt</a></li>
+          {%- if lang == 'zh' %}
+          <li><a href="{{ '/' | prepend: site.baseurl }}" hreflang="en">English</a></li>
+          {%- else %}
+          <li><a href="{{ '/zh/' | prepend: site.baseurl }}" hreflang="zh">中文</a></li>
+          {%- endif %}
         </ul>
       </div>
     </div>
 
     <div class="footer__bottom">
-      <span>&copy; {{ site.time | date: '%Y' }} {{ site.author }} · Content CC BY 4.0</span>
-      <span>Built with Jekyll · Deployed on GitHub Pages</span>
+      <span>&copy; {{ site.time | date: '%Y' }} {{ site.author }} · {{ t.footer.rights }}</span>
+      <span>{{ t.footer.built }}</span>
     </div>
   </div>
 </footer>

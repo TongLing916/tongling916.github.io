@@ -46,6 +46,8 @@ assets/vendor/  vendored KaTeX
 img/            post images; unused originals live in img/_archive (not published)
 scripts/        content analysis, migration and lint
 _plugins/       kdmath_escape.rb (escapes < > & in TeX before the browser parses it)
+_data/i18n.yml  interface strings for every language
+zh/             the Chinese edition of the pages (posts stay wherever they are)
 ```
 
 ## Writing
@@ -81,6 +83,30 @@ featured: true       # optional; pins it to the home page
 
 `scripts/check_content.py` is advisory: it prints tips and exits 0. Use
 `--strict` if you want it to fail a release build.
+
+## Two languages
+
+The interface is bilingual (English at `/`, Chinese at `/zh/`). Post bodies are
+never machine-translated: a note is written once, in whatever language you like.
+
+- A page or post renders Chinese chrome by declaring `lang: zh` in its front matter.
+  Everything else falls back to English.
+- Interface copy lives in `_data/i18n.yml` — copy a block to add a third language.
+- When a post exists in two languages, pair them so readers (and search engines)
+  can switch:
+
+  ```yaml
+  # _posts/2026-01-20-一个想法.md
+  lang: zh
+  translation: /2026/01/20/An-Idea/    # the other version
+  translation_lang: en
+  ```
+
+  The `中文 / EN` button in the navigation uses `translation` when present,
+  otherwise it goes to the other edition's home page.
+- `/zh/` has its own home, archive, tags, series and about pages; they are thin
+  wrappers around `_includes/*.html`, so editing one include updates both editions.
+- The feed, search index and sitemap are shared; `sitemap.xml` lists every page.
 
 ## Deploy
 

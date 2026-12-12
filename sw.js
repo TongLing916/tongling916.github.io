@@ -13,6 +13,7 @@ const RUNTIME = 'runtime-' + VERSION;
 const PRECACHE = [
   '{{ "/" | prepend: site.baseurl }}',
   '{{ "/archive/" | prepend: site.baseurl }}',
+  '{{ "/zh/" | prepend: site.baseurl }}',
   '{{ "/offline.html" | prepend: site.baseurl }}',
   '{{ "/assets/css/main.css" | prepend: site.baseurl }}',
   '{{ "/assets/css/syntax.css" | prepend: site.baseurl }}',

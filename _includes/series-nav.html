@@ -1,3 +1,5 @@
+{%- assign t = include.t | default: site.data.i18n.en -%}
+{%- assign lang = include.lang | default: 'en' -%}
 {%- if page.series -%}
 {%- assign series_posts = site.posts | where: "series", page.series | sort: "series_order" -%}
 {%- assign total = series_posts | size -%}
@@ -7,25 +9,23 @@
 {%- endfor -%}
 {%- assign prev_index = index | minus: 1 -%}
 {%- assign next_index = index | plus: 1 -%}
-{%- assign prev_in_series = false -%}
-{%- assign next_in_series = false -%}
 
-<section class="series-nav" aria-label="{{ page.series }} series">
+<section class="series-nav" aria-label="{{ page.series }}">
   <div class="series-nav__head">
-    <span class="eyebrow">{{ page.series }} series</span>
+    <span class="eyebrow">{{ page.series }}</span>
     <span class="series-nav__count">{{ index }} / {{ total }}</span>
   </div>
   <div class="pager">
     {%- for p in series_posts %}
       {%- if forloop.index == prev_index %}
     <a class="pager__link" href="{{ p.url | prepend: site.baseurl }}">
-      <span>Previous in series</span>
+      <span>{{ t.post.prev_series }}</span>
       <strong>{{ p.title }}</strong>
     </a>
       {%- endif %}
       {%- if forloop.index == next_index %}
     <a class="pager__link pager__link--next" href="{{ p.url | prepend: site.baseurl }}">
-      <span>Next in series</span>
+      <span>{{ t.post.next_series }}</span>
       <strong>{{ p.title }}</strong>
     </a>
       {%- endif %}

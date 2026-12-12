@@ -1,0 +1,174 @@
+# All user-facing chrome strings. Post bodies are never translated by this file:
+# a page or post declares its own `lang:` and gets the matching interface.
+#
+# Add a language by copying a block, translating it, and putting the code in
+# `site.lang` / front matter. Missing keys fall back to English at render time
+# via `site.data.i18n.en` lookups in the templates.
+
+en:
+  code: en
+  switch_label: "中文"
+  nav:
+    home: Home
+    series: Series
+    archive: Archive
+    tags: Tags
+    about: About
+    rss: RSS
+  ui:
+    skip: Skip to content
+    search: Search notes
+    search_placeholder: Search notes…
+    search_hint: Type to search notes by title, tag or summary.
+    search_empty: No notes match “%s”.
+    theme_dark: Switch to dark theme
+    theme_light: Switch to light theme
+    menu_open: Open menu
+    menu_close: Close menu
+    toc: On this page
+    copy: copy
+    copied: copied
+    reading_time: min
+    words: words
+  hero:
+    kicker: Notebook
+    title: Notes from the latent space.
+    accent: latent space
+    lede: >-
+      Whatever I am chewing on: a derivation, a stubborn bug, a book, an idea that
+      has not settled yet. Written down while learning, kept honest by the code.
+    browse: Browse the notes
+    archive: Archive
+    search: Search
+    stat_notes: notes
+    stat_tags: tags
+    stat_since: writing since
+    stat_latest: latest update
+  sections:
+    featured: Featured
+    start: Start here
+    series: Series
+    threads: Long-form threads
+    threads_desc: Groups of notes that read better together.
+    archive: Archive
+    all_notes: All notes
+    open_archive: Open the archive
+    index: Index
+    by_tag: By tag
+    all_series: All series
+  post:
+    published: published
+    author: author
+    series: series
+    newer: Newer
+    older: Older
+    keep_reading: Keep reading
+    related: Notes that share tags with this one.
+    prev_series: Previous in series
+    next_series: Next in series
+    part: part
+  footer:
+    explore: Explore
+    elsewhere: Elsewhere
+    rights: Content CC BY 4.0
+    built: Built with Jekyll · Deployed on GitHub Pages
+  tags_page:
+    title: Tags
+    kicker: Index
+    description: Every note in the archive, grouped by the tag it carries.
+    filter: Filter tags or titles…
+    filter_label: Filter tags
+    empty: No tags match that filter.
+  archive_page:
+    title: Archive
+    kicker: Everything
+    description: All notes, newest first, grouped by year.
+  series_page:
+    title: Series
+    kicker: Threads
+    description: Notes that belong together, in reading order. Any post can start a series; nothing needs registering.
+    empty: No series yet. Add a series name to any post and it shows up here.
+
+zh:
+  code: zh
+  switch_label: EN
+  nav:
+    home: 首页
+    series: 系列
+    archive: 归档
+    tags: 标签
+    about: 关于
+    rss: 订阅
+  ui:
+    skip: 跳到正文
+    search: 搜索笔记
+    search_placeholder: 搜索笔记…
+    search_hint: 输入标题、标签或摘要开始搜索。
+    search_empty: 没有匹配“%s”的笔记。
+    theme_dark: 切换到夜间模式
+    theme_light: 切换到日间模式
+    menu_open: 打开菜单
+    menu_close: 关闭菜单
+    toc: 本页目录
+    copy: 复制
+    copied: 已复制
+    reading_time: 分钟
+    words: 字
+  hero:
+    kicker: 笔记本
+    title: 想到哪，写到哪。
+    accent: 想到哪，写到哪
+    lede: >-
+      一次推导、一个卡住的 bug、一本书、一个还没定型的念头。
+      边学边记，用代码兜底。
+    browse: 翻翻笔记
+    archive: 归档
+    search: 搜索
+    stat_notes: 篇笔记
+    stat_tags: 个标签
+    stat_since: 开始写作
+    stat_latest: 最近更新
+  sections:
+    featured: 精选
+    start: 从这里开始
+    series: 系列
+    threads: 系列长文
+    threads_desc: 放在一起读才成立的笔记。
+    archive: 归档
+    all_notes: 全部笔记
+    open_archive: 打开归档
+    index: 索引
+    by_tag: 按标签
+    all_series: 全部系列
+  post:
+    published: 发布于
+    author: 作者
+    series: 系列
+    newer: 更新
+    older: 更早
+    keep_reading: 继续读
+    related: 与本文共享标签的笔记。
+    prev_series: 系列上一篇
+    next_series: 系列下一篇
+    part: 第
+  footer:
+    explore: 浏览
+    elsewhere: 别处
+    rights: 内容 CC BY 4.0
+    built: 由 Jekyll 构建 · 部署于 GitHub Pages
+  tags_page:
+    title: 标签
+    kicker: 索引
+    description: 全部笔记，按标签分组。
+    filter: 过滤标签或标题…
+    filter_label: 过滤标签
+    empty: 没有匹配的标签。
+  archive_page:
+    title: 归档
+    kicker: 全部
+    description: 所有笔记，最新在前，按年份分组。
+  series_page:
+    title: 系列
+    kicker: 长文
+    description: 适合按顺序阅读的一组笔记。任何一篇都能自己开一个系列，不用登记。
+    empty: 还没有系列。给任意一篇笔记加上 series 字段，它就会出现在这里。

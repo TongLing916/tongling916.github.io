@@ -1,0 +1,34 @@
+{%- assign lang = page.lang | default: site.lang | default: 'en' -%}
+{%- assign t = site.data.i18n[lang] | default: site.data.i18n.en -%}
+
+<header class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">{{ page.section | default: t.archive_page.kicker }}</p>
+    <h1>{{ page.title | default: t.archive_page.title }}</h1>
+    <p>{{ page.description | default: t.archive_page.description }}</p>
+  </div>
+</header>
+
+<div class="article">
+  <div class="wrap">
+    <main id="main">
+      {%- assign years = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
+      {%- for year in years %}
+      <section aria-labelledby="y{{ year.name }}">
+        <p class="year" id="y{{ year.name }}">{{ year.name }} <span class="chip__count">· {{ year.items.size }}</span></p>
+        <ul class="rows">
+          {%- for post in year.items %}
+          <li class="row">
+            <span class="row__date">{{ post.date | date: "%m · %d" }}</span>
+            <a class="row__title" href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a>
+            <span class="row__meta">
+              {%- if post.series %}{{ post.series }}{% else %}{{ post.tags | first }}{% endif %}
+            </span>
+          </li>
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- endfor %}
+    </main>
+  </div>
+</div>

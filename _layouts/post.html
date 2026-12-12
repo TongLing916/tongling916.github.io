@@ -1,24 +1,33 @@
 ---
 layout: default
 ---
-
+{%- assign lang = page.lang | default: site.lang | default: 'en' -%}
+{%- assign t = site.data.i18n[lang] -%}
+{%- if t == nil -%}{%- assign t = site.data.i18n.en -%}{%- endif -%}
 {%- assign words = page.content | strip_html | number_of_words -%}
 {%- assign minutes = words | divided_by: 220 | plus: 1 -%}
+{%- if lang == 'zh' -%}
+  {%- assign date_format = "%Y-%m-%d" -%}
+  {%- assign tag_base = "/zh/tags/" -%}
+{%- else -%}
+  {%- assign date_format = "%b %-d, %Y" -%}
+  {%- assign tag_base = "/tags/" -%}
+{%- endif -%}
 
 <header class="page-head post-head">
   <div class="wrap">
     <nav class="post-tags" aria-label="Tags">
       {%- for tag in page.tags %}
-      <a class="chip" href="{{ '/tags/' | prepend: site.baseurl }}#{{ tag | slugify }}">{{ tag }}</a>
+      <a class="chip" href="{{ tag_base | prepend: site.baseurl }}#{{ tag | slugify }}">{{ tag }}</a>
       {%- endfor %}
     </nav>
     <h1>{{ page.title }}</h1>
     {%- if page.subtitle %}<p>{{ page.subtitle }}</p>{% endif %}
     <div class="hero__meta">
-      <span><b>{{ page.date | date: "%b %-d, %Y" }}</b>published</span>
-      <span><b>{{ minutes }} min</b>{{ words }} words</span>
-      {%- if page.series %}<span><b>{{ page.series }}</b>series</span>{% endif %}
-      <span><b>{{ page.author | default: site.author }}</b>author</span>
+      <span><b>{{ page.date | date: date_format }}</b>{{ t.post.published }}</span>
+      <span><b>{{ minutes }} {{ t.ui.reading_time }}</b>{{ words }} {{ t.ui.words }}</span>
+      {%- if page.series %}<span><b>{{ page.series }}</b>{{ t.post.series }}</span>{% endif %}
+      <span><b>{{ page.author | default: site.author }}</b>{{ t.post.author }}</span>
     </div>
   </div>
 </header>
@@ -30,28 +39,28 @@ layout: default
         {{ content }}
       </article>
 
-      {% include series-nav.html %}
+      {% include series-nav.html t=t lang=lang %}
 
       <nav class="pager" aria-label="Post navigation">
         {%- if page.previous.url %}
         <a class="pager__link" href="{{ page.previous.url | prepend: site.baseurl }}">
-          <span>Newer</span>
+          <span>{{ t.post.newer }}</span>
           <strong>{{ page.previous.title }}</strong>
         </a>
         {%- endif %}
         {%- if page.next.url %}
         <a class="pager__link pager__link--next" href="{{ page.next.url | prepend: site.baseurl }}">
-          <span>Older</span>
+          <span>{{ t.post.older }}</span>
           <strong>{{ page.next.title }}</strong>
         </a>
         {%- endif %}
       </nav>
 
       {%- if page.tags.size > 0 %}
-      <section class="related" aria-label="Related notes">
+      <section class="related" aria-label="{{ t.post.keep_reading }}">
         <div class="section__head">
-          <h2 style="font-size: var(--step-2)">Keep reading</h2>
-          <p>Notes that share tags with this one.</p>
+          <h2 style="font-size: var(--step-2)">{{ t.post.keep_reading }}</h2>
+          <p>{{ t.post.related }}</p>
         </div>
         <div class="grid grid--3">
           {%- assign shown = 0 -%}
@@ -63,7 +72,7 @@ layout: default
               {%- if page_tag_str contains tag -%}{%- assign shared = shared | plus: 1 -%}{%- endif -%}
             {%- endfor -%}
             {%- if shared > 0 and shown < 3 -%}
-              {% include post-card.html post=post %}
+              {% include post-card.html post=post lang=lang t=t %}
               {%- assign shown = shown | plus: 1 -%}
             {%- endif -%}
           {%- endfor %}
@@ -73,9 +82,9 @@ layout: default
     </main>
 
     {%- if page.catalog %}
-    <aside aria-label="Table of contents">
-      <nav class="toc" data-toc>
-        <p class="toc__title">On this page</p>
+    <aside aria-label="{{ t.ui.toc }}">
+      <nav class="toc" data-toc data-label="{{ t.ui.toc }}">
+        <p class="toc__title">{{ t.ui.toc }}</p>
       </nav>
     </aside>
     {%- endif %}
