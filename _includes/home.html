@@ -49,6 +49,7 @@
 
 <div class="wrap">
   {%- assign featured = active_posts | where: "featured", true -%}
+  {%- if lang == 'zh' -%}{%- assign featured = featured | where: "lang", "zh" -%}{%- else -%}{%- assign featured = featured | where: "lang", "en" -%}{%- endif -%}
   {%- if featured.size > 0 %}
   <section class="section" aria-labelledby="featured-title">
     <div class="section__head">
