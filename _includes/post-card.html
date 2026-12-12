@@ -6,7 +6,8 @@
 {%- else -%}
   {%- assign card_date = p.date | date: "%Y.%m.%d" -%}
 {%- endif -%}
-{%- if lang == 'zh' -%}
+{%- assign card_lang = p.lang | default: site.lang | default: 'en' -%}
+{%- if card_lang == 'zh' -%}
   {%- assign words = p.content | strip_html | size -%}
   {%- assign minutes = words | divided_by: 400 | plus: 1 -%}
 {%- else -%}
