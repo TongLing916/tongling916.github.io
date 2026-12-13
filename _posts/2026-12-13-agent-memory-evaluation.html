@@ -1,0 +1,685 @@
+---
+layout: html-post
+title: "Agent 记忆该不该做、怎么测？——从 LoCoMo 到 FrontierMemory 的评测地图"
+date: 2026-12-13 16:35:00 +0800
+author: Tong
+description: "一份 Agent 记忆评测的全景笔记：LoCoMo、LongMemEval、MemoryAgentBench、HaluMem、MEME、BEAM、MemoryArena、FrontierMemory 各自测什么；厂商自报与统一 harness 的差距；八家大厂的记忆产品；以及「记忆有没有必要做」的四层决策框架。"
+lang: zh
+tags: [AI, Agents, 记忆, 评测]
+series: Agent 评测笔记
+series_order: 2
+featured: true
+catalog: true
+charts: true
+ai_generated: true
+ai_note: "本文由 AI（Claude）根据 arXiv 论文、官方文档、开源仓库、公开报道与 X 上的公开发言整理，经作者编辑；数据截至 2026-12-13。记忆厂商的数字口径差异极大，文中尽量区分「厂商自报」「统一 harness」「store-level 审计」；仅供个人学习，关键数字请回到原始论文与代码。"
+---
+
+<div class="rich-callout rich-callout--info">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-info"></use></svg>
+  <div>
+    <span class="rich-callout__title">读前 30 秒</span>
+    <p><strong>这篇是什么：</strong>一份 Agent 记忆评测的全景地图 + 决策框架。它回答三个问题：记忆该怎么测、有哪些数据集/框架、以及“到底有没有必要做”。</p>
+    <p><strong>你会学到：</strong>为什么“答案对”不等于“记忆库对”；LoCoMo、LongMemEval、MemoryAgentBench、HaluMem、MEME、BEAM、MemoryArena、FrontierMemory 各自测什么；厂商自报和统一 harness 为什么能差 30 分；OpenAI、Anthropic、Google、AWS、Microsoft、阿里、字节、腾讯各自怎么做；以及一套从 50 条 trace 起步的最小评测方案。</p>
+    <p><strong>需要什么前置知识：</strong>没有。遇到 RAG、context engineering、on-policy 这些词会解释，文末有名词小抄。</p>
+    <p><strong>可以跳过：</strong>具体 benchmark 的规模数字。先看第三节、第十一节和第十二节，能拿到判断框架。</p>
+  </div>
+</div>
+
+<div class="rich-hero">
+  <p class="rich-hero__eyebrow">Agent 记忆评测 · 数据截至 2026-12-13</p>
+  <div class="rich-hero__stats">
+    <div class="rich-stat">
+      <span class="rich-stat__value">1,986</span>
+      <span class="rich-stat__label">LoCoMo 公开版的 QA 数（论文版是 7,512）</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">500</span>
+      <span class="rich-stat__label">LongMemEval 题数；覆盖 5 种长期记忆能力</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">~3% / ~2%</span>
+      <span class="rich-stat__label">MEME 上 6 个系统的 cascade / absence 平均准确率</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">1.5%</span>
+      <span class="rich-stat__label">Bemula 删除任务中，6 个系统的最高端到端通过率（上限）</span>
+    </div>
+  </div>
+</div>
+
+<h2 id="memory-necessary">一、先问一个不舒服的问题：Agent 真的需要“记忆”吗？</h2>
+
+<p>“给 Agent 加记忆”已经成了 2026 年的默认动作。但在写代码之前，先分清两件事：</p>
+
+<ul>
+  <li><strong>当前会话的 carry-over：</strong>历史消息、待审批的动作、工具参数、上次跑到哪。这些是“会话状态”，不是“记忆”。</li>
+  <li><strong>跨会话的 reuse：</strong>下个月还记得你的格式偏好、上次纠正过的口径、三个月前那个客户的合同条款。这些才是“长期记忆”。</li>
+</ul>
+
+<p>很多团队把这两件事混在一起，结果买了一个记忆层，实际只解决了“会话太长放不下”的问题；而这个问题用上下文压缩、摘要、文件笔记就能解决。</p>
+
+<h3 id="memory-vs-rag">1.1 记忆、RAG、context engineering、长上下文，不是一回事</h3>
+
+<table>
+  <thead>
+    <tr><th>概念</th><th>解决什么</th><th>典型实现</th><th>不解决什么</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>长上下文</td><td>把更多历史塞进一次 prompt</td><td>1M/10M token 窗口</td><td>成本、延迟、context rot、跨会话</td></tr>
+    <tr><td>RAG</td><td>从外部文档检索相关片段</td><td>向量/关键词检索</td><td>用户偏好、跨会话演化、写入/更新</td></tr>
+    <tr><td>Context engineering</td><td>在有限窗口里放“最高信号的 token”</td><td>压缩、摘要、工具清理、子 agent</td><td>长期存储、权限、审计</td></tr>
+    <tr><td>Agent memory</td><td>跨会话写入、检索、更新、遗忘</td><td>文件、向量库、知识图谱、托管记忆层</td><td>模型能力本身；不能替代业务系统</td></tr>
+  </tbody>
+</table>
+
+<h3 id="memory-skeptic">1.2 反方：很多“记忆”其实是重复建设</h3>
+
+<p>一个稳定的报销 agent，业务数据库里已经有金额、审批状态；用户设置里有显示偏好；文档检索里有政策。把这些数据再复制进 memory，只会增加同步工作，还会制造“memory 说已批准、数据库说还在审批”的冲突。</p>
+
+<p>更尴尬的是，<strong>full context 在很多对话记忆 benchmark 上并不差</strong>。Mem0 自己的论文里，LoCoMo 上 full-context 的分数是 72.9，高于它的记忆层；原因是 LoCoMo 公开版平均约 16.6K token（Mem0 论文的 full-context 读取预算约 26K），而且没有 knowledge-update 测试。换句话说，当历史放得下、且事实不变化时，“记忆层”没有明显优势。</p>
+
+<h3 id="memory-pro">1.3 正方：跨会话复用是产品刚需</h3>
+
+<p>但下面这些场景，full context 解决不了：</p>
+
+<ul>
+  <li><strong>个人助理：</strong>跨设备、跨月记得你的偏好、联系人、 ongoing 项目。</li>
+  <li><strong>长horizon任务：</strong>一个项目跑几周，需要记住上次的决策、未完成的步骤、踩过的坑。</li>
+  <li><strong>重复工作流：</strong>同一类工单/合同/报表反复出现，应该越做越快。</li>
+  <li><strong>语音 agent：</strong>用户没法手动重新提供上下文。</li>
+  <li><strong>Coding agent：</strong>仓库约定、踩坑、review 偏好，跨 session 复用。</li>
+  <li><strong>企业 copilot：</strong>组织知识、客户历史、权限边界。</li>
+</ul>
+
+<p>所以结论不是“记忆没用”，而是：<strong>记忆是产品决策，不是默认组件</strong>。先证明“跨会话复用”是刚需，再谈架构；先跑 no-memory / full-context / RAG / filesystem 四个基线，再决定要不要买一个独立记忆层。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>“会话太长”不是记忆问题，是上下文工程问题；“下个月还记得你”才是记忆问题。先把这两个问题分开，能省很多钱。</p>
+</div>
+
+<h2 id="what-is-memory">二、记忆到底是什么：五种分类、四个动作</h2>
+
+<p>记忆不是一个东西，而是一组机制。常见分类：</p>
+
+<table>
+  <thead>
+    <tr><th>类型</th><th>存什么</th><th>例子</th><th>评测重点</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Working memory</td><td>当前任务的工作集</td><td>这次对话的目标、待办、工具结果</td><td>不丢、不串、能恢复</td></tr>
+    <tr><td>Episodic memory</td><td>具体事件/经历</td><td>“上次你说要在周五前发版”</td><td>时间、地点、顺序、因果</td></tr>
+    <tr><td>Semantic memory</td><td>事实/知识</td><td>“客户的注册地是新加坡”</td><td>正确、可更新、可溯源</td></tr>
+    <tr><td>Procedural memory</td><td>怎么做事</td><td>“这个仓库的发布流程是先跑 e2e”</td><td>可复用、不误导、能迁移</td></tr>
+    <tr><td>Hierarchical memory</td><td>分层摘要/画像</td><td>原始对话 → 关键信息 → 用户画像</td><td>每层可回溯、压缩不丢关键</td></tr>
+  </tbody>
+</table>
+
+<p>还有三个 scope：user、agent、team。个人偏好是 user scope；agent 自己的经验是 agent scope；团队共享的客户/项目知识是 team scope。scope 混了，最容易出“把 A 客户的信息带给 B 客户”的事故。</p>
+
+<p>四个动作：<strong>write、read、update、forget</strong>，外加一个常被忽略的 <strong>consolidate</strong>（合并、去重、消解冲突）。很多记忆系统只做了 write/read，没做 update/forget，结果记忆越存越多、越存越旧。</p>
+
+<p>一个有用的心智模型：<strong>Memory = system prompt editing</strong>。写记忆本质上是写一段未来会被塞进 prompt 的文字；这解释了为什么“文件 + agentic search”经常够用——它就是在编辑一个可读、可改、可删的 prompt 附件。</p>
+
+<h2 id="why-hard">三、为什么记忆评测特别难</h2>
+
+<p>记忆是隐变量。最终答案对，不代表记忆库对；答案错，也不代表没存。一个记忆系统可能在“存”这一步就错了，也可能存对了但没检索到，还可能检索到了但模型忽略了。只看最终 QA，三种失败长得一模一样。</p>
+
+<h3 id="why-hard-reasons">3.1 五个结构性难点</h3>
+
+<ol>
+  <li><strong>时间与因果：</strong>“先去 A 再去 B”和“先 B 后 A”是两条不同的记忆；很多 benchmark 只问“有没有”，不问“什么时候”。</li>
+  <li><strong>知识更新：</strong>用户搬家、换工作、改偏好；旧事实必须被覆盖，但“覆盖”不等于“删除”，历史解释可能仍然需要。</li>
+  <li><strong>多实体与依赖：</strong>一个团队 lead 换了，代码 reviewer 也跟着变；这是 cascade，不是单点 recall。</li>
+  <li><strong>删除与缺席：</strong>用户要求删除后，系统不仅要不返回，还要在后续推理里不“间接泄露”；这比“检索不到”难得多。</li>
+  <li><strong>On-policy vs off-policy：</strong>静态 benchmark 回放固定对话，但真实 agent 会自己提问、自己改变历史；AMemGym 指出，这种 off-policy 设定会带来 reuse bias，排名可能移动最多 3 位。</li>
+</ol>
+
+<h3 id="why-hard-evidence">3.2 六个刺眼的数据</h3>
+
+<ul>
+  <li><strong>Mem0 自己的论文里，full-context 72.9 高于记忆层。</strong>LoCoMo 公开版平均约 16.6K token（full-context 读取预算约 26K），且没有 knowledge-update 测试；这说明“记忆层”在短对话上未必比“全塞进去”更好。</li>
+  <li><strong>厂商自报 vs 统一 harness，差距可以到 30 分。</strong>Mem0 在 LongMemEval 上自报 94.4，统一 harness 只有 56.0；Zep 在 LoCoMo 上自报 94.7，统一 harness 63.8；Hindsight 在 LoCoMo 上自报 92.0，统一 harness 82.0。</li>
+  <li><strong>删除任务几乎全军覆没。</strong>Bemula 用 135 个 forget 请求测 6 个记忆系统，没有一个端到端通过率超过 1.5%；Mem0 在所有 backbone 上都是 0。</li>
+  <li><strong>依赖推理崩溃。</strong>MEME 的 6 个系统在 cascade 上平均约 3%，absence 约 2%；只有 file-based agent + Claude Opus 4.7 部分成功，成本约 23 倍（$1.520/ep vs $0.065/ep）。</li>
+  <li><strong>合并/去重没有“收据”。</strong>Merge Without Measure 检查 6 个系统的 16 个 merge accountability cell，15 个 negative、1 个 partial；阈值多是硬编码（Mem0 cosine 0.95、Cognee uuid5 名称相等、GraphRAG 大写字符串相等）。</li>
+  <li><strong>store quality 和 answer quality 可能背离。</strong>“Beyond Downstream QA”发现 store quality 与 QA 分数有 +0.118 的 signed divergence；另一篇 “Epistemics of Agent Memory” 则发现 memory quality score 不能预测 transfer accuracy（ρ=-0.24）。两篇方向相反，说明这块仍在早期。</li>
+</ul>
+
+<figure class="rich-figure rich-figure--wide">
+  <div class="rich-chart" data-chart data-chart-src="/assets/data/agent-memory/reported-vs-reproduced.json" aria-label="Mem0、Zep、Hindsight 在 LoCoMo 上厂商自报与统一 harness 分数的对比柱状图">
+    <div class="rich-chart__bar">
+      <span class="rich-chart__title">LoCoMo：厂商自报 vs 统一 harness</span>
+      <span class="rich-chart__actions"><button type="button" class="rich-chart__btn" data-chart-reset>重置缩放</button></span>
+    </div>
+    <div class="rich-chart__canvas" role="img" aria-label="Mem0、Zep / Graphiti、Hindsight 三个系统在 LoCoMo 上的厂商自报与统一 harness 分数；可点按柱形查看数值"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">点按柱形查看数值 · 图例可隐藏系列</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；关键数字见正文表格。</p></noscript>
+  </div>
+  <figcaption>LoCoMo 分数（%）。厂商自报和统一 harness 用不同的 answer model、judge、top-k 和 prompt；这张图不是“谁造假”，而是说明“没有统一协议的数字不可比”。</figcaption>
+</figure>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>记忆评测最危险的错觉是“答案对了，所以记忆没问题”。答案可能只是模型从上下文里猜对了；记忆库本身可能一开始就存错了。</p>
+</div>
+
+<h2 id="classic-benchmarks">四、评测地图（1）：对话记忆的四个经典</h2>
+
+<h3 id="locomo">4.1 LoCoMo：最常用的“长对话记忆”基准</h3>
+
+<p>LoCoMo（ACL 2024）是最常被引用的长对话记忆 benchmark。论文描述的是 50 段对话、7,512 个 QA；但公开 repo 只放出了 10 段对话、1,986 个 QA。公开版每段平均约 588 turns、16.6K token，最多 32 个 session；论文原版 50 段平均约 305 turns、9.2K token，最多 35 个 session。任务包括 QA、事件摘要和多模态对话生成；指标早期用 F1/BLEU/ROUGE，后来很多工作改用 LLM judge。</p>
+
+<p>它的局限也很明显：没有 knowledge update、删除、cascade、absence；对话长度在今天看不算长；公开版只有 10 段，统计功效有限。很多“LoCoMo 90+”的分数，实际是在 10 段对话上跑出来的。</p>
+
+<h3 id="longmemeval">4.2 LongMemEval：五种能力，500 道人工题</h3>
+
+<p>LongMemEval（ICLR 2025）把长期记忆拆成五种能力：information extraction、multi-session reasoning、knowledge updates、temporal reasoning、abstention。500 道人工题；LongMemEval_S 每题约 40 个 history sessions（含 gold evidence sessions），论文没有单独量化“40 个 distractor”；30 道是 abstention（应该回答“不知道”）。平均历史长度约 115K token。</p>
+
+<p>构造方法是“属性控制 + 时间戳”：先有一个用户属性 ontology（人口统计、生活方式、情境、生活事件、物品），再生成一个长而详细的用户传记，把问题嵌进多 session 的对话里。这个设计的价值是“可控”：可以系统地改变历史长度、干扰项数量、事实更新时间。</p>
+
+<h3 id="dmr">4.3 DMR：MemGPT 的老基准，仍有参考价值</h3>
+
+<p>DMR（Deep Memory Retrieval）来自 MemGPT 论文，基于 Multi-Session Chat（MSC）：每段对话 5 个 session，第 6 个 session 问一个回指前面内容的问题。MemGPT + GPT-4 Turbo 在 DMR 上做到 93.4%；Zep 的复测是 94.8%（gpt-4-turbo）/ 98.2%（gpt-4o-mini）。注意：常被引用的“500 题、约 103K token、约 50 sessions”是 <strong>LongMemEval_S</strong> 的配置，不是 Zep 对 DMR 的扩展版。</p>
+
+<h3 id="membench">4.4 MemBench：把“事实记忆”和“反思记忆”分开</h3>
+
+<p>MemBench（ACL 2025 Findings）有两个维度：factual memory（原始信息）vs reflective memory（抽象、跨 session、时间、摘要）；participation（第一人称交互）vs observation（第三人称消息列表）。规模约 53K sessions，分 10K 和 100K 两档上下文；指标包括 effectiveness（accuracy、Recall@10）、capacity、efficiency（检索速度/token）。它的价值是提醒我们：记忆不只是“查事实”，还包括“总结、推断、反思”。</p>
+
+<h3 id="pref-persona">4.5 偏好与个性化：PrefEval、PersonaMem</h3>
+
+<p>PrefEval（3,000 题）测“偏好跟随”：用户在长对话里表达偏好，模型后续是否遵守。PersonaMem（COLM 2025）用 20 个 persona、180+ 段 interaction history，每段 10/20/60 sessions，约 32K/128K/1M token；7 类 query，测“能不能跟上用户画像的演化”。PersonaMem-v2 转向 implicit persona + agentic memory，v3 扩到约 100 personas、221,817 个 events、15,791 个 queries。</p>
+
+<table>
+  <thead>
+    <tr><th>Benchmark</th><th>规模</th><th>能力</th><th>指标</th><th>主要局限</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>LoCoMo</td><td>公开版 10 段 / 1,986 QA；论文 50 段 / 7,512 QA</td><td>单跳、多跳、时间、开放域、对抗</td><td>F1 / LLM judge</td><td>无更新/删除/级联；公开版小</td></tr>
+    <tr><td>LongMemEval</td><td>500 题；~115K token；~40 history sessions（含 evidence）</td><td>抽取、多 session、更新、时间、abstention</td><td>GPT-4o judged accuracy</td><td>偏对话；无删除/级联</td></tr>
+    <tr><td>DMR</td><td>原始 5 sessions；Zep 复测 94.8% / 98.2%</td><td>回指、长历史检索</td><td>Accuracy / ROUGE-L</td><td>题目旧；与 LongMemEval_S 口径不同</td></tr>
+    <tr><td>MemBench</td><td>~53K sessions；10K/100K 两档</td><td>事实/反思；参与/观察</td><td>Accuracy、Recall@10、速度/token</td><td>不是 agentic 任务</td></tr>
+    <tr><td>PrefEval</td><td>3,000 题</td><td>偏好跟随</td><td>偏好准确率</td><td>单类能力</td></tr>
+    <tr><td>PersonaMem</td><td>20 personas / 180+ histories；32K–1M token</td><td>画像、偏好演化、个性化</td><td>多类 query 准确率</td><td>合成画像；真实分布待验证</td></tr>
+  </tbody>
+</table>
+
+<h2 id="capability-benchmarks">五、评测地图（2）：能力维度的新一代 benchmark</h2>
+
+<h3 id="memoryagentbench">5.1 MemoryAgentBench：四个能力，inject once query multiple</h3>
+
+<p>MemoryAgentBench（ICLR 2026）把记忆能力拆成四个：Accurate Retrieval（AR）、Test-Time Learning（TTL）、Long-Range Understanding（LRU）、Conflict Resolution（CR）。注意口径：论文摘要写的是 “selective forgetting”，repo 写的是 “conflict resolution”，两者在文中交替出现。</p>
+
+<p>数据来自 event_qa、ruler_qa1/2、fact_mh/sh、detectiveQA、ICL_banking/clinic/nlu/trec、recsys、longmemeval、InfBench 等；做法是“inject once, query multiple times”——把长上下文分块注入，然后问多个问题，降低评测成本。指标：AR/CR 用 substring exact match，LRU/TTL 用 exact match，Recsys 用 Recall@5，LongMemEval 用 LLM judge，InfBench 用 LLM-judged F1。</p>
+
+<h3 id="halumem">5.2 HaluMem：把“记忆幻觉”拆到操作级</h3>
+
+<p>HaluMem（EMNLP 2026）是第一个 operation-level 的记忆幻觉 benchmark：它不只看最终答案，而是把记忆系统拆成 memory extraction、memory updating、memory question answering 三个操作，分别测“有没有抽出不存在的事实”“更新有没有覆盖旧事实”“回答有没有引用错误记忆”。规模：HaluMem-Medium / Long，约 15K memory points、3.5K questions，对话平均 1.5K–2.6K turns、超过 1M token。</p>
+
+<h3 id="meme">5.3 MEME：删除、级联、缺席，6 个系统集体崩溃</h3>
+
+<p>MEME（NeurIPS 2026）用 100 个 episodes（50 个个人生活 + 50 个软件项目），测 6 类任务：exact recall、aggregation、tracking、deletion、cascade、absence。前四类还算“传统”，cascade 和 absence 是它的核心：</p>
+
+<ul>
+  <li><strong>Cascade：</strong>一个事实变了，依赖它的下游结论也要变。比如 team lead 换了，code reviewer 也跟着换。</li>
+  <li><strong>Absence：</strong>一个原本有效的事实被删除/失效后，系统要意识到“现在不能再用它回答”，而不是继续自信地编。</li>
+</ul>
+
+<p>结果很刺眼：6 个系统在 cascade 上平均约 3%，absence 约 2%；静态检索分数还不错，但一碰依赖推理就崩。只有 file-based agent + Claude Opus 4.7 部分成功，成本约 23 倍（$1.520/ep vs $0.065/ep）。</p>
+
+<h3 id="beam">5.4 BEAM：从 100K 到 10M token</h3>
+
+<p>BEAM（ICLR 2026）用 100 段模拟对话、2,000 道验证题，测 100K / 500K / 1M / 10M 四档历史长度；覆盖约 10 类能力（矛盾消解、事件排序、偏好跟随等）。评分是 nugget-based：把参考答案拆成原子 nugget，judge 给 0 / 0.5 / 1。它的价值是“把规模拉满”，让人看到 1M→10M 时性能怎么掉；局限是模拟对话、不是真实生产轨迹。</p>
+
+<figure class="rich-figure rich-figure--wide">
+  <div class="rich-chart" data-chart data-chart-src="/assets/data/agent-memory/same-harness-scores.json" aria-label="七个记忆系统在 LoCoMo、LongMemEval、BEAM 100K、BEAM 10M 上的同 harness 分数分组柱状图">
+    <div class="rich-chart__bar">
+      <span class="rich-chart__title">同一 harness 下，7 个记忆系统的四项分数</span>
+      <span class="rich-chart__actions"><button type="button" class="rich-chart__btn" data-chart-reset>重置缩放</button></span>
+    </div>
+    <div class="rich-chart__canvas" role="img" aria-label="MemOS、Cognee、Hindsight、Mem0、Letta、Supermemory、Zep 在 LoCoMo、LongMemEval、BEAM 100K、BEAM 10M 上的分数；可点按柱形查看数值"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">点按柱形查看数值 · 图例可隐藏系列</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；关键数字见正文表格。</p></noscript>
+  </div>
+  <figcaption>OmniMemEval 的同 harness 结果（GPT-4.1-mini 回答、GPT-4o-mini 评分）。同一系统在不同 benchmark 上的排名会变；没有一个系统在所有维度都第一。OmniMemEval 由 MemTensor（MemOS 团队）维护，读的时候要记住这一点。</figcaption>
+</figure>
+
+<h3 id="coverage">5.5 覆盖矩阵：没有单一 benchmark 是全能的</h3>
+
+<table>
+  <thead>
+    <tr><th>能力</th><th>LoCoMo</th><th>LongMemEval</th><th>MemoryAgentBench</th><th>MEME</th><th>HaluMem</th><th>BEAM</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>事实召回</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+    <tr><td>聚合</td><td>✓</td><td>✓</td><td>—</td><td>✓</td><td>—</td><td>✓</td></tr>
+    <tr><td>跟踪变化</td><td>—</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+    <tr><td>删除</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td><td>—</td></tr>
+    <tr><td>级联</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td><td>—</td></tr>
+    <tr><td>变更后缺席</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td><td>—</td></tr>
+    <tr><td>从例子学习</td><td>—</td><td>—</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>摘要</td><td>✓</td><td>—</td><td>✓</td><td>—</td><td>—</td><td>✓</td></tr>
+  </tbody>
+</table>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>LoCoMo 测“记不记得”，MEME 测“改了之后还对不对”，HaluMem 测“有没有编”，BEAM 测“历史很长时还撑不撑得住”。它们不是替代关系，是不同科室。</p>
+</div>
+
+<h2 id="agentic-benchmarks">六、评测地图（3）：从“答题”到“做事”</h2>
+
+<p>2026 年的一个新趋势是：不再问“记不记得”，而是问“记住的东西能不能帮你把事做完”。</p>
+
+<h3 id="memoryarena">6.1 MemoryArena：跨 session 的 interdependent 任务</h3>
+
+<p>MemoryArena（ICML 2026）把 Memory–Agent–Environment 放进一个 loop：前面的子任务产生经验，后面的子任务依赖这些经验。4 个 domain：Bundled Web Shopping、Group Travel Planning、Progressive Web Search、Sequential Formal Reasoning；701 个 task groups / 4,850 个子任务（平均 6.9 个子任务/组）。指标：SR（Task Success Rate，全子任务都对）、PS（Task Progress Score，完成子任务比例）、sPS（soft Progress Score，按约束满足比例给部分分）、token consumption。</p>
+
+<h3 id="amabench">6.2 AMA-Bench：记忆源是 agent trajectory，不是聊天</h3>
+
+<p>AMA-Bench（ICML 2026）认为真实 agent 的记忆不是“聊天记录”，而是 state/action/observation/tool output 组成的轨迹。它用 208 个真实 agent trajectory 样本、2,496 个问题（另有 1,200 个合成 QA），测 memory construction → retrieval → QA 两阶段；指标是 answer accuracy（开放题用 judge/F1），另有 evidence-retrieval 诊断。报告的 AMA-Agent 平均 57.22%，比最强 baseline 高 11.16%。</p>
+
+<h3 id="amemgym">6.3 AMemGym：on-policy，避免“回放偏差”</h3>
+
+<p>AMemGym（ICLR 2026）指出，静态 benchmark 回放固定对话会带来 reuse bias：agent 自己会问不同的问题，改变它后面需要记住的东西。它用 LLM-simulated user 按 structured profile 演化，让 assistant 自己产生历史；20 段 conversation、200 个问题；指标带 Write / Read / Utilization 诊断，上下文可扩到 128K–512K。结论是：off-policy 和 on-policy 的排名可能差最多 3 位。</p>
+
+<h3 id="frontiermemory">6.4 FrontierMemory：测“能不能从经验里学习”</h3>
+
+<p>Letta 的 FrontierMemory（2026-10）把记忆评测从“recall”推到“continual learning”：15 个 memory-dependent tasks；一个 memory agent 读过去的 trajectory，写一个 memory folder；一个 task agent 用这个 memory 去解新任务。它测的是“过去做过的任务，能不能让下一次做得更好”，而不是“记不记得某个事实”。Letta 自报：Inkling 2 Small 在美国开放权重模型中最高 60.0%，约 $19/次 “dream”；官方 v1 页面 leaderboard 由 Opus 5.5 73.3% 领先，任务成本表不含 dreaming。</p>
+
+<h3 id="dolphinbench">6.5 DolphinBench：记忆有没有改善 action outcome</h3>
+
+<p>Mem0 团队的 DolphinBench（2026-09）用 600 个 tool-based tasks，看记忆是否改善任务完成、成本、延迟。结果：Mem0 70.67% vs built-in 65.67%（+5pp），总成本 $96.21 vs $61.48（Mem0 更贵），median latency 37.69s vs 44.35s（Mem0 更快）。原博客没有报告“修正次数”，也没有做显著性检验。它没有问“记不记得”，而是问“记忆有没有让 agent 更会做事”。这也是对“memory quiz”式 benchmark 的一个侧面批评。</p>
+
+<h3 id="memorybench-v2">6.6 MemoryBench 与 LongMemEval-V2</h3>
+
+<p>MemoryBench（2025）用约 20K samples、4 类任务，测 continual learning：从用户反馈和 past trajectories 里学 procedural knowledge。LongMemEval-V2（2026-05）则把记忆源换成多模态 web-agent trajectory，memory system 返回 compact evidence，评分同时看 answer accuracy 和 query latency。两者都指向同一个方向：<strong>记忆的终极指标是“下一次任务有没有变好”，不是“这次问题有没有答对”。</strong></p>
+
+<h2 id="metrics">七、指标怎么设计：别只看最终答案</h2>
+
+<p>记忆评测至少要分五层指标：</p>
+
+<table>
+  <thead>
+    <tr><th>层</th><th>指标</th><th>怎么测</th><th>常见坑</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>任务结果</td><td>accuracy、task success、pass^k、Task Progress Score</td><td>最终答案/环境状态</td><td>只看平均，不看方差</td></tr>
+    <tr><td>检索</td><td>Recall@k、nDCG、MRR、gold evidence 是否进 context</td><td>检索 trace</td><td>检索到了但没被使用</td></tr>
+    <tr><td>存储</td><td>store-level correctness、重复/冲突记录、merge accountability、provenance、可逆性</td><td>直接检查 memory store</td><td>只测 QA，不看 store</td></tr>
+    <tr><td>维护</td><td>knowledge update、deletion、cascade、absence、staleness、abstention</td><td>变更前后对照</td><td>删除只测“搜不到”，不测“推理里不出现”</td></tr>
+    <tr><td>成本</td><td>tokens/query、p50/p95 latency、存储量、写入/更新延迟、每 accepted deliverable 成本</td><td>计时/计 token</td><td>只报准确率，不报成本</td></tr>
+  </tbody>
+</table>
+
+<h3 id="metrics-judge">7.1 LLM judge 怎么用才不虚</h3>
+
+<ul>
+  <li><strong>分开 judge：</strong>一个 judge 看“有没有反映当前值”，另一个看“有没有断言旧值”；不要用一个模糊的“记忆质量”总分。</li>
+  <li><strong>两列数据：</strong><code>must_reflect</code>（必须出现的事实）和 <code>must_not_assert</code>（不能出现的旧事实/错误事实）。后者把“遗忘”变成可判定的 pass/fail。</li>
+  <li><strong>binary 优先：</strong>pass/fail 比 1–5 分更稳；如果要用分数，给锚定例子。</li>
+  <li><strong>人类校准：</strong>至少 50 个 pass + 50 个 fail 的人类标签；先看 disagreement，再调 prompt。</li>
+  <li><strong>per-category：</strong>单 session、多 session、时间、更新、abstention 分开报；只报平均会掩盖“偏好/时间”这类短板。</li>
+</ul>
+
+<h3 id="metrics-baselines">7.2 四个基线必须跑</h3>
+
+<ol>
+  <li><strong>No memory：</strong>只给当前 session；看“没有记忆”到底差多少。</li>
+  <li><strong>Full context：</strong>把全部历史塞进去；在很多短对话上，它是最强 baseline。</li>
+  <li><strong>RAG：</strong>只做检索，不做写入/更新；看“记忆层”比 RAG 多做了什么。</li>
+  <li><strong>Filesystem / agentic search：</strong>把历史写成文件，让 agent 自己 grep/读；Letta 的路线，常常能打败专门记忆系统。</li>
+</ol>
+
+<h3 id="metrics-diagnostics">7.3 三个诊断必须做</h3>
+
+<ul>
+  <li><strong>写失败 / 检索失败 / 使用失败：</strong>看 retrieval span；如果相关项没进检索集，是写或索引的问题；如果进了但答案错，是 prompt/模型的问题。</li>
+  <li><strong>容量曲线：</strong>同一数据集，历史从 10K 拉到 100K、1M、10M，画准确率/成本曲线；看拐点在哪。</li>
+  <li><strong>On-policy 测试：</strong>让 agent 自己产生历史，而不是回放固定对话；至少做一个小规模版本。</li>
+</ul>
+
+<p>环境控制也很重要：每次 trial 清空 memory store；固定时间戳/会话顺序；用模拟用户推进多轮；测并发会话；删除后同时验证 store 层和 answer 层；保留 retrieval trace。否则你测的可能是“上一个 trial 的记忆”。</p>
+
+<figure class="rich-figure rich-figure--wide">
+  <div class="rich-chart" data-chart data-chart-src="/assets/data/agent-memory/context-tokens.json" aria-label="七个记忆系统每回答一个问题消耗的上下文 token 柱状图">
+    <div class="rich-chart__bar">
+      <span class="rich-chart__title">每回答一个问题，记忆系统塞进多少上下文 token？</span>
+      <span class="rich-chart__actions"><button type="button" class="rich-chart__btn" data-chart-reset>重置缩放</button></span>
+    </div>
+    <div class="rich-chart__canvas" role="img" aria-label="Zep、MemOS、EverOS、Letta、Supermemory、Mem0、Cognee 每个问题的平均上下文 token；可点按柱形查看数值"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">点按柱形查看数值</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；关键数字见正文表格。</p></noscript>
+  </div>
+  <figcaption>LoCoMo 平均每题 answer-stage context token（OmniMemEval）。Zep 约 1,862，Cognee 约 32,532；token 少不代表更准，但 token 多一定会更贵、更慢。选型时把“准确率 + 每题 token + p95 延迟”放在一起看。</figcaption>
+</figure>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>记忆评测要报四件事：答对没有、检索到没有、存对没有、花了多少。只报第一件，等于只看了冰山一角。</p>
+</div>
+
+<h2 id="frameworks">八、开源框架与评测工具：一张选型表</h2>
+
+<p>记忆层大致分四类：文件/笔记、向量检索、知识图谱、托管记忆服务。评测工具则分“厂商 harness”和“统一 harness”，两者的数字不能直接混。</p>
+
+<table>
+  <thead>
+    <tr><th>项目</th><th>架构</th><th>开源/许可证</th><th>强项</th><th>评测现状</th><th>注意点</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Mem0</td><td>提取→合并→检索；混合语义/关键词/实体</td><td>Apache-2.0（OSS）+ 云</td><td>接入快、生态广、多 scope</td><td>自报 LoCoMo 92.5 / LongMemEval 94.4；统一 harness 明显更低</td><td>云版和 OSS 版能力不同；数字要看 harness</td></tr>
+    <tr><td>Letta / MemGPT</td><td>文件系统 + self-editing memory</td><td>Apache-2.0</td><td>可控、可读、agentic search</td><td>LoCoMo 74.0（Letta 2025-08 自报）；OmniMemEval 同 harness 77.12；FrontierMemory 主推</td><td>简单文件常被低估；“memory rot”风险</td></tr>
+    <tr><td>Zep / Graphiti</td><td>时序知识图谱</td><td>Graphiti Apache-2.0</td><td>时间/关系推理强</td><td>2026 GPT-5.4 reader/judge 自报 LoCoMo 94.7；2025 修正值 75.14；OmniMemEval LoCoMo 63.83</td><td>与 Mem0 有公开 benchmark 争议</td></tr>
+    <tr><td>Cognee</td><td>graph + vector</td><td>开源</td><td>结构化知识、可组合</td><td>统一 harness 中 LoCoMo 83.5、LongMemEval 51.8</td><td>不同任务差异大</td></tr>
+    <tr><td>MemOS</td><td>MemCube / 统一记忆抽象</td><td>开源</td><td>研究友好、可插拔</td><td>OmniMemEval 由 MemTensor 维护；MemOS 多项领先</td><td>自家 harness，注意归属</td></tr>
+    <tr><td>LangMem</td><td>LangChain 生态记忆</td><td>开源</td><td>和 LangGraph 集成</td><td>第三方 harness 分数中等</td><td>绑定 LangChain 生态</td></tr>
+    <tr><td>Memobase</td><td>用户画像/记忆 API</td><td>开源 + 云</td><td>轻量、面向个人化</td><td>公开数字较少</td><td>需要自己补 eval</td></tr>
+    <tr><td>Supermemory</td><td>托管记忆 API</td><td>商业</td><td>接入快、多模态</td><td>自报高；统一 harness 中等</td><td>自报口径需核对</td></tr>
+    <tr><td>Hindsight</td><td>Vectorize 托管记忆</td><td>商业</td><td>检索/成本有特色</td><td>自报高；AMB 自家 harness</td><td>与独立复现差距较大</td></tr>
+    <tr><td>TencentDB Agent Memory</td><td>L0–L3 四层金字塔 + 团队记忆</td><td>开源/云</td><td>可回溯、中文企业场景</td><td>PersonaMem 20 personas / 6,462 entries / 589 questions（腾讯自报，未独立复现）</td><td>公开第三方复现少</td></tr>
+    <tr><td>Memori</td><td>SQL 记忆层</td><td>开源</td><td>简单、可审计</td><td>统一 harness 分数偏低</td><td>适合轻量场景</td></tr>
+  </tbody>
+</table>
+
+<p>评测 harness 方面：ProsusAI/MemEval 用 LoCoMo + LongMemEval 跑 9 个系统；MemTensor/OmniMemEval 跑 19 个系统 × 6 个 benchmark；MLflow 的 agent memory eval 给了一套“公开 benchmark + 自有 trace”的两层方法；LangSmith/Langfuse/Braintrust 适合把 trace、judge、回归接进 CI；Harbor 适合大规模容器化 trial；datapace-ai 和 hamza-dev-tech 的 repo 是更轻的 vendor-neutral 尝试。</p>
+
+<div class="rich-callout rich-callout--warn">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">没有“官方排行榜”</span>
+    <p>LongMemEval、LoCoMo、BEAM 都发布数据集，不发布官方排名。你看到的表，基本是厂商自测或第三方汇总。OmniMemEval 由 MemTensor（MemOS）维护，AMB 由 Vectorize（Hindsight）维护；同一份结果，换一个 answer model、judge、top-k，排名就会变。选型时先看“谁跑的、用什么模型、什么 prompt”，再看分数。</p>
+  </div>
+</div>
+
+<h2 id="vendors">九、大厂怎么做：八种产品路线</h2>
+
+<p>把八家放在一起看，会发现“记忆”没有标准答案，只有不同的产品取舍。</p>
+
+<table>
+  <thead>
+    <tr><th>产品</th><th>部署形态</th><th>抽取/写入</th><th>更新/遗忘</th><th>检索</th><th>公开评测</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>OpenAI Dreaming</td><td>ChatGPT 内置</td><td>后台自动整理 chat history</td><td>随时间更新；memory summary 可纠正</td><td>注入当前对话</td><td>无公开数值；三个目标：carry forward、follow preferences、stay current</td></tr>
+    <tr><td>Anthropic memory tool</td><td>客户端工具</td><td>Claude 自己 view/create/str_replace/insert/delete/rename</td><td>agent 自己改文件；context editing 清工具结果</td><td>agent 按需读文件</td><td>cookbook 里有 3-session 研究 agent 示例；无统一 benchmark</td></tr>
+    <tr><td>Google Memory Bank</td><td>托管（Agent Runtime）</td><td><code>memories.generate</code>；预抽取事实用 <code>memories.create</code> 或 direct_memories_source；topics 决定抽取边界</td><td>托管更新；支持 delete</td><td>语义检索 + preload/load tool</td><td>无公开 benchmark；文档强调 topics 质量</td></tr>
+    <tr><td>AWS AgentCore Memory</td><td>托管</td><td>short-term events + 异步 LTM 抽取</td><td>策略更新；TTL</td><td>按 actor/session namespace 检索</td><td>无统一公开分数；强调 strategies</td></tr>
+    <tr><td>Microsoft Foundry</td><td>托管（preview）</td><td>extract → consolidate</td><td>LLM 合并/冲突消解；可定制</td><td>hybrid search；对话开始注入 profile</td><td>无公开 benchmark；有 poisoning 防御指南</td></tr>
+    <tr><td>阿里百炼记忆库</td><td>托管 API</td><td>事实、用户画像、技能记忆</td><td>记忆审计/规则；可观测</td><td>语义检索</td><td>无公开 benchmark；2026-08 起计费</td></tr>
+    <tr><td>字节 Coze 记忆库</td><td>低代码平台</td><td>变量、数据库、长期记忆、记忆库</td><td>写入/检索节点；升级会重置旧数据</td><td>长期记忆检索节点</td><td>无公开 benchmark；文件盒子是独立文件能力，不属记忆库</td></tr>
+    <tr><td>腾讯 TencentDB Agent Memory</td><td>开源 + 云</td><td>L0–L3 四层蒸馏</td><td>每层可回溯；团队记忆授权</td><td>VectorDB + embedding/keyword 双路</td><td>PersonaMem：20 personas / 6,462 entries / 589 questions</td></tr>
+  </tbody>
+</table>
+
+<h3 id="vendor-patterns">9.1 五种常见路线</h3>
+
+<ul>
+  <li><strong>后台 consolidation（OpenAI Dreaming）：</strong>不要求用户“记住这个”，而是从历史里自动整理；三个目标——带回有用上下文、遵守偏好/约束、保持不过时。</li>
+  <li><strong>客户端文件（Anthropic memory tool / Claude Code）：</strong>API 只提供协议，存储后端你自己选；Claude Code 用 <code>MEMORY.md</code> + 每 repo 的 memory 目录，200 行/~25KB 读限制，<code>/memory</code> 可看可改。</li>
+  <li><strong>topic-gated extraction（Google Memory Bank）：</strong>先定义 topics（用户个人信息、偏好、明确指令），抽取模型只按 topic 抽；没命中 topic 的内容不存。</li>
+  <li><strong>多策略 LTM（AWS AgentCore）：</strong>UserPreference、Semantic、Session Summaries、Episodic 四种策略；异步抽取；TTL。</li>
+  <li><strong>分层蒸馏（腾讯 TencentDB）：</strong>原始对话 → 关键信息 → 场景摘要 → 用户画像；每层保留下行链接，结论能钻到原始记录。</li>
+</ul>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>大厂的记忆产品，拼的不是“存得多”，而是“抽得准、更新得对、删得掉、查得到、说得清”。</p>
+</div>
+
+<h2 id="x-voices">十、研究员们在 X 上怎么说</h2>
+
+<p>记忆是 2025–2026 年 X 上吵得最凶的 agent 话题之一。下面挑几个有代表性的声音，重点看“他们反对什么”。</p>
+
+<div class="rich-quote">
+  <p>“现代 memory benchmark 已经饱和，因为它们测的是 fact recall；在 coding harness / bash loop 时代，recall 已经被解决了。真正没解决的是 continual learning in token space。”</p>
+  <p><strong>— Charles Packer（Letta CEO，MemGPT 作者）</strong>，据 X 发言转述</p>
+</div>
+
+<p>Packer 还提了一个很实用的观点：<strong>memory 应该被看成 system prompt editing</strong>。写记忆就是写一段未来会进 prompt 的文字；所以“文件 + 可编辑”往往比“黑箱记忆库”更可控。他还警告：朴素的 note-taking（“[x fact] mentioned by [y] on [z date]”）可能比没有记忆更糟，因为 agent 会把 stale markdown 当真。</p>
+
+<div class="rich-quote">
+  <p>“Recall 早就基本解决了；直接把 history 放进文件，就能打败专门记忆系统。真正的 frontier 是 learning from experience，也就是 dreaming。”</p>
+  <p><strong>— Letta 团队（Charles Packer 等）的公开立场</strong>，据 Letta 博客与 X 发言</p>
+</div>
+
+<p>Letta 的 “Benchmarking AI Agent Memory: Is a Filesystem All You Need?” 用 filesystem 在 LoCoMo 上拿到 74.0%（Letta 2025-08 自报），高于不少专门记忆库。Letta 团队还提出 <strong>memory rot</strong>：坏的 memory edit 会级联成下降螺旋，越改越糟。这和 MEME 的 cascade 失败是同一个问题的两面。</p>
+
+<div class="rich-quote">
+  <p>“Agent 的可改进面是 model / harness / context 三层；memory 是 context 层的一部分；如果你在搭 agent，应该搭一个 knowledge factory。”</p>
+  <p><strong>— Harrison Chase（LangChain CEO）</strong>，据 Interrupt London 演讲与 X 发言</p>
+</div>
+
+<p>Harrison 把 memory 放回“上下文工程”的大框架里：它不是独立的“大脑”，而是“在正确的时间把正确的上下文交给模型”的一部分。这个视角能解释为什么很多团队用文件 + 检索就够了：他们需要的不是“记忆库”，而是“更好的上下文供给”。（“Context Factory / Context Hub”是 @GitMaxd 对 Chase 的回复，不是 Chase 原话。）</p>
+
+<div class="rich-quote">
+  <p>“DolphinBench 测的是 memory 有没有改善 action outcome / cost / latency，而不是 memory quiz。”</p>
+  <p><strong>— Deshraj Yadav（Mem0 CTO）</strong>，据 X 发言与 DolphinBench 发布</p>
+</div>
+
+<p>Mem0 一边在 LoCoMo/LongMemEval 上刷分，一边推出 DolphinBench，说明连厂商自己也意识到“记忆测验”不够。DolphinBench 的结果前面写过：任务完成率从 65.67% 提到 70.67%（+5pp），延迟从 44.35s 降到 37.69s，但总成本从 $61.48 升到 $96.21；原博客没有报告修正次数，也没有做显著性检验。这是一个很重要的区分。</p>
+
+<div class="rich-quote">
+  <p>“Mem0 的 LoCoMo 配置有问题：两个 speaker 当成同一个用户、时间戳粘进 message、latency 串行测。”</p>
+  <p><strong>— Zep（Daniel Chalef / Preston Rasmussen）</strong>，据 Zep 博客与公开争论</p>
+</div>
+
+<p>这场争论最后以 Zep 修正分数收场：Zep 最初报 84%，Mem0 的 CTO 在 GitHub 指出分子/分母不一致后，Zep 改成 75.14% ±0.17。后来 Zep 在 2026 年用 GPT-5.4 reader/judge 又报了 94.7，和 2025 年的 75.14 不是同一口径。它说明两件事：第一，benchmark 配置能显著改变结论；第二，厂商之间的“互相审计”有时比第三方更快。</p>
+
+<div class="rich-quote">
+  <p>“LongMemEval-V2 转向 agentic context：记忆系统消费多模态 web-agent trajectory，返回 compact evidence；评分同时看 answer accuracy 和 query latency。”</p>
+  <p><strong>— Di Wu（LongMemEval 作者）</strong>，据 LongMemEval-V2 项目页</p>
+</div>
+
+<p>这是 2026 年记忆评测的一个明确方向：从“聊天记忆”转向“agent 经验记忆”，从“答对”转向“答对 + 快”。它和 FrontierMemory、AMA-Bench 是同一股潮流。</p>
+
+<h2 id="decision">十一、所以，Agent 记忆有没有必要做？</h2>
+
+<p>答案不是 yes/no，而是四层决策：</p>
+
+<table>
+  <thead>
+    <tr><th>层级</th><th>做什么</th><th>适合</th><th>不适合</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>L0 不做</td><td>只保留当前 session；用上下文压缩/摘要</td><td>单会话任务；业务系统已是 source of truth；full context 足够且更便宜</td><td>跨会话 personalization；长horizon 项目</td></tr>
+    <tr><td>L1 会话状态</td><td>history + pending approvals + tool args + resume point 存数据库</td><td>同一线程跨天恢复；人工审批流</td><td>跨会话复用偏好/知识</td></tr>
+    <tr><td>L2 文件/笔记 + agentic search</td><td>CLAUDE.md / MEMORY.md / workspace files；agent 自己读</td><td>coding agent；个人助理；结构松散的长期笔记</td><td>多用户/多租户；强审计；大规模并发</td></tr>
+    <tr><td>L3 托管记忆层</td><td>抽取、去重、冲突消解、TTL、审计、团队共享</td><td>跨用户/跨设备/跨应用；企业 copilot；需要治理</td><td>单机小工具；数据不能出边界且没有私有部署</td></tr>
+  </tbody>
+</table>
+
+<h3 id="decision-questions">11.1 四个判断问题</h3>
+
+<ol>
+  <li><strong>信息是否真的跨会话复用？</strong>如果只是“这次对话太长”，用上下文工程，不要上记忆层。</li>
+  <li><strong>是否存在权威系统？</strong>如果金额、审批、政策已经有数据库/文档，memory 应该是索引/缓存，不是复制。</li>
+  <li><strong>记忆错误能否被用户发现、纠正、删除？</strong>如果答案是“不能”，先别做 L3。</li>
+  <li><strong>成本是否低于收益？</strong>把 token、延迟、存储、维护、审计都算进去；很多“记忆提升”只是把成本从推理转移到了维护。</li>
+</ol>
+
+<h3 id="decision-scenarios">11.2 场景表</h3>
+
+<table>
+  <thead>
+    <tr><th>场景</th><th>推荐层级</th><th>理由</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>单次任务 / 工具型 agent</td><td>L0</td><td>没有跨会话复用；上记忆是负担</td></tr>
+    <tr><td>个人助理 / 语音助手</td><td>L2–L3</td><td>跨设备、跨月、无法手动补上下文</td></tr>
+    <tr><td>Coding agent</td><td>L1–L2</td><td>仓库约定、踩坑、review 偏好；文件足够</td></tr>
+    <tr><td>客服 / 工单</td><td>L1–L3</td><td>客户历史、政策、升级规则；需要审计</td></tr>
+    <tr><td>企业 copilot</td><td>L3</td><td>多租户、权限、团队共享、合规</td></tr>
+    <tr><td>强合规行业（医疗/金融/法律）</td><td>L1–L3，且私有化</td><td>数据不能出边界；需要审计和删除</td></tr>
+  </tbody>
+</table>
+
+<h3 id="decision-risks">11.3 记忆的五个风险</h3>
+
+<ul>
+  <li><strong>Staleness：</strong>记忆里的旧事实变成“自信地错”；decay 只能处理低相关，不处理“高相关但已过期”。</li>
+  <li><strong>Memory rot：</strong>一次坏的 memory edit 会级联到后续所有回答；越用越糟。</li>
+  <li><strong>Poisoning：</strong>MINJA 在理想条件下报告 &gt;95% 注入成功率、约 70% 攻击成功率；MemSecBench 报告 59.6% 的投毒样本能走完 execute chain，56.1% 能选择性修复。记忆越强，攻击面越大。</li>
+  <li><strong>Privacy / deletion：</strong>删除不仅要“搜不到”，还要“推理里不出现”；Bemula 的最高端到端通过率只有 1.5%，说明这块基本没解决。</li>
+  <li><strong>Over-personalization：</strong>记住太多不相关的东西，反而让回答变窄、变谄媚；记忆需要“选择性遗忘”。</li>
+</ul>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>记忆值得做，但大多数团队不需要一上来就买一个独立记忆层。先把“文件 + 检索 + 会话状态”做好，再按跨会话复用的强度升级。</p>
+</div>
+
+<h2 id="playbook">十二、如果你要做：一套最小可用的记忆评测</h2>
+
+<ol>
+  <li><strong>抓 trace。</strong>记录 input、retrieved memories、tool calls、output；没有 retrieval 记录，就无法区分“没写”“没检索到”“检索到但没用”。</li>
+  <li><strong>从 trace 里挖“依赖记忆才能答对”的 turn。</strong>早先偏好、纠正、tool result、跨 session 的决策；不要用通用常识题充数。</li>
+  <li><strong>写两列：</strong><code>must_reflect</code>（必须反映的事实）和 <code>must_not_assert</code>（不能断言的旧事实）。把“遗忘”变成可判定的 pass/fail。</li>
+  <li><strong>先做 50 条自己的数据。</strong>覆盖 retrieval、learn-once-use-later、multi-fact synthesis、changed-mind 四类；每类 ≥10–20 条；稳定后扩到 100–300；公开 benchmark 500+。</li>
+  <li><strong>跑四个基线：</strong>no memory、full context、RAG、filesystem；不要只跟自己比。</li>
+  <li><strong>分维度报告：</strong>accuracy、retrieval recall、store quality、cost/latency；per-category，不要只报平均。</li>
+  <li><strong>做 on-policy + 红队：</strong>让 agent 自己产生历史；测 memory poisoning、deletion、stale fact、跨租户泄露。</li>
+  <li><strong>版本化：</strong>每次生产 memory failure 都加一行；固定 train/test；防止静默回归。</li>
+</ol>
+
+<table>
+  <thead>
+    <tr><th>阶段</th><th>数据量</th><th>目的</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>最小可用</td><td>50 条 trace-derived</td><td>覆盖 4 类能力；能看出方向</td></tr>
+    <tr><td>稳定回归</td><td>100–300 条；每类 ≥10–20</td><td>模型/记忆层变更时防回归</td></tr>
+    <tr><td>公开对照</td><td>500+（LongMemEval 500、LoCoMo 1,986、BEAM 2,000）</td><td>和外部工作对比；注意口径</td></tr>
+    <tr><td>压力/容量</td><td>同一集，历史 10K→10M</td><td>画容量曲线；看拐点</td></tr>
+  </tbody>
+</table>
+
+<p>环境上，记忆评测不一定需要 Docker，但需要<strong>干净的 memory store</strong>：每次 trial 清空；固定时间戳和会话顺序；用模拟用户推进多轮；测并发会话；删除后同时验证 store 层和 answer 层；保留 retrieval trace。否则你测的可能是“上一次 trial 的记忆”。</p>
+
+<h2 id="takeaways">十三、如果只记三件事</h2>
+
+<ul>
+  <li><strong>记忆是产品决策，不是默认组件。</strong>先证明跨会话复用是刚需，再决定做 L1/L2/L3；大多数团队从“文件 + 检索 + 会话状态”起步就够。</li>
+  <li><strong>答案 ≠ 记忆库。</strong>厂商自报、统一 harness、store-level 审计经常给出不同结论；评测至少要报“答对、检索到、存对、成本”四件事。</li>
+  <li><strong>Recall 已经不是前沿。</strong>Continual learning、依赖推理（cascade）、删除/缺席（absence）、on-policy 评估，才是 2026 年真正没解决的部分。</li>
+</ul>
+
+<p>如果只做一件事：从你的生产 trace 里挑 50 条“依赖记忆才能答对”的样本，写 <code>must_reflect</code> / <code>must_not_assert</code>，跑 no-memory / full-context / RAG / filesystem 四个基线。你会比看 10 个记忆排行榜更知道自己需不需要记忆层。</p>
+
+<div class="rich-glossary">
+  <div class="rich-glossary__group">
+    <h3>记忆类型</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Working memory</span>
+      <p class="rich-glossary__def">当前任务的工作集：目标、待办、工具结果；会话结束就丢。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Episodic memory</span>
+      <p class="rich-glossary__def">具体事件/经历，带时间、地点、顺序、因果。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Semantic memory</span>
+      <p class="rich-glossary__def">事实/知识；需要正确、可更新、可溯源。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Procedural memory</span>
+      <p class="rich-glossary__def">怎么做事：流程、技能、工具用法；可复用、可迁移。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Consolidation</span>
+      <p class="rich-glossary__def">合并、去重、消解冲突；把短期记忆整理成长期记忆。</p>
+    </div>
+  </div>
+  <div class="rich-glossary__group">
+    <h3>评测术语</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">LoCoMo / LongMemEval</span>
+      <p class="rich-glossary__def">最常用的两个对话记忆 benchmark；前者偏长对话 QA，后者偏五种能力。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">DMR</span>
+      <p class="rich-glossary__def">MemGPT 的 Deep Memory Retrieval：5 个 session + 第 6 个回指问题。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">MEME</span>
+      <p class="rich-glossary__def">测 deletion / cascade / absence 的 benchmark；依赖推理是它的核心。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">HaluMem</span>
+      <p class="rich-glossary__def">operation-level 记忆幻觉 benchmark：抽取、更新、QA 分开测。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">BEAM</span>
+      <p class="rich-glossary__def">100K–10M token 的长历史 benchmark；nugget-based 评分。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">On-policy / off-policy</span>
+      <p class="rich-glossary__def">On-policy：agent 自己产生历史；off-policy：回放固定对话。后者有 reuse bias。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Cascade</span>
+      <p class="rich-glossary__def">一个事实变了，依赖它的下游结论也要跟着变。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Absence</span>
+      <p class="rich-glossary__def">事实被删除/失效后，系统要知道“现在不能用它回答”。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Memory rot</span>
+      <p class="rich-glossary__def">坏的 memory edit 级联成下降螺旋，越改越糟。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Poisoning</span>
+      <p class="rich-glossary__def">通过对话/文档把恶意内容写进记忆，后续回答被带偏。</p>
+    </div>
+  </div>
+</div>
+
+<hr class="rich-divider">
+
+<h2 id="sources">核心来源</h2>
+
+<ul>
+  <li>Maharana et al., <em>Evaluating Very Long-Term Conversational Memory of LLM Agents</em>, ACL 2024, arXiv:2402.17753. <a href="https://arxiv.org/abs/2402.17753">arxiv.org/abs/2402.17753</a></li>
+  <li>Wu et al., <em>LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory</em>, ICLR 2025, arXiv:2410.10813. <a href="https://arxiv.org/abs/2410.10813">arxiv.org/abs/2410.10813</a></li>
+  <li>Hu, Wang, McAuley, <em>Evaluating Memory in LLM Agents via Incremental Multi-Turn Interactions</em>, ICLR 2026, arXiv:2507.05257. <a href="https://arxiv.org/abs/2507.05257">arxiv.org/abs/2507.05257</a></li>
+  <li>Tan et al., <em>MemBench: Towards More Comprehensive Evaluation on the Memory of LLM-based Agents</em>, ACL 2025 Findings, arXiv:2506.21605. <a href="https://arxiv.org/abs/2506.21605">arxiv.org/abs/2506.21605</a></li>
+  <li><em>HaluMem: Evaluating Hallucinations in Memory Systems of Agents</em>, EMNLP 2026, arXiv:2511.03506. <a href="https://arxiv.org/abs/2511.03506">arxiv.org/abs/2511.03506</a></li>
+  <li><em>MEME: Multi-Entity &amp; Evolving Memory Evaluation</em>, NeurIPS 2026, arXiv:2605.12477. <a href="https://arxiv.org/abs/2605.12477">arxiv.org/abs/2605.12477</a></li>
+  <li><em>BEAM: Beyond a Million Tokens</em>, ICLR 2026. <a href="https://agentmemorybenchmark.ai/dataset/beam">agentmemorybenchmark.ai/dataset/beam</a></li>
+  <li>Jiang et al., <em>Know Me, Respond to Me: Benchmarking LLMs for Dynamic User Profiling and Personalized Responses at Scale</em>, COLM 2025, arXiv:2504.14225. <a href="https://arxiv.org/abs/2504.14225">arxiv.org/abs/2504.14225</a></li>
+  <li><em>PrefEval</em>, arXiv:2502.09597. <a href="https://arxiv.org/abs/2502.09597">arxiv.org/abs/2502.09597</a></li>
+  <li>He et al., <em>MemoryArena: Benchmarking Agent Memory in Interdependent Multi-Session Agentic Tasks</em>, ICML 2026, arXiv:2602.16313. <a href="https://arxiv.org/abs/2602.16313">arxiv.org/abs/2602.16313</a></li>
+  <li><em>AMA-Bench: Evaluating Long-Horizon Memory for Agentic Applications</em>, ICML 2026, arXiv:2602.22769. <a href="https://arxiv.org/abs/2602.22769">arxiv.org/abs/2602.22769</a></li>
+  <li><em>AMemGym: Interactive Memory Benchmarking for Assistants in Long-Horizon Conversations</em>, ICLR 2026, arXiv:2603.01966. <a href="https://arxiv.org/abs/2603.01966">arxiv.org/abs/2603.01966</a></li>
+  <li>Letta, <em>FrontierMemory 1.0</em>, 2026-10. <a href="https://www.frontiermemory.com/blog/v1/">frontiermemory.com/blog/v1/</a>；Inkling 2 Small 的 60.0%（美国开放权重最高）与约 $19/dream 来自 Letta 的 X 自报，不是 v1 页面 leaderboard 的总体第一。</li>
+  <li>Mem0, <em>DolphinBench</em>, 2026-09. <a href="https://mem0.ai/blog/state-of-ai-agent-memory-2026">mem0.ai/blog/state-of-ai-agent-memory-2026</a></li>
+  <li><em>Bemula: Evaluating Memory Unlearning</em>, arXiv:2610.18052. <a href="https://arxiv.org/abs/2610.18052">arxiv.org/abs/2610.18052</a></li>
+  <li><em>AfterDeleteBench: Auditing Post-Deletion Information Persistence in LLM Agents</em>, arXiv:2610.31366. <a href="https://arxiv.org/abs/2610.31366">arxiv.org/abs/2610.31366</a>（另一篇删除审计论文，不与 Bemula 混用数字）</li>
+  <li>Izgorodin &amp; Timoshina, <em>Merge Without Measure: Entity Resolution and Deduplication in Six Agent-Memory Systems</em>, arXiv:2612.15556. <a href="https://arxiv.org/abs/2612.15556">arxiv.org/abs/2612.15556</a></li>
+  <li><em>Beyond Downstream QA: Rethinking How We Evaluate Agent Memory</em>, arXiv:2610.22209. <a href="https://arxiv.org/abs/2610.22209">arxiv.org/abs/2610.22209</a></li>
+  <li><em>The Epistemics of Agent Memory</em>, arXiv:2609.33013. <a href="https://arxiv.org/abs/2609.33013">arxiv.org/abs/2609.33013</a></li>
+  <li>OmniMemEval: <a href="https://github.com/MemTensor/OmniMemEval">github.com/MemTensor/OmniMemEval</a>；MemEval: <a href="https://github.com/ProsusAI/MemEval">github.com/ProsusAI/MemEval</a></li>
+  <li>MLflow, <em>Agent Memory Evaluation: Datasets, Metrics, and a Practical Setup</em>, 2026-10. <a href="https://mlflow.org/articles/agent-memory-evaluation/">mlflow.org/articles/agent-memory-evaluation/</a></li>
+  <li>OpenAI, <em>Dreaming: Better memory for a more helpful ChatGPT</em>. <a href="https://openai.com/index/chatgpt-memory-dreaming/">openai.com/index/chatgpt-memory-dreaming/</a></li>
+  <li>Anthropic, Memory tool docs; Claude Code memory docs; <em>Context engineering: memory, compaction, and tool clearing</em>. <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool">platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool</a></li>
+  <li>Google Cloud, Memory Bank docs. <a href="https://docs.cloud.google.com/gemini/platform/scale/memory-bank/setup">docs.cloud.google.com/gemini/platform/scale/memory-bank/setup</a></li>
+  <li>AWS, Bedrock AgentCore Memory docs. <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html">docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html</a></li>
+  <li>Microsoft Learn, <em>What is Memory?</em> <a href="https://learn.microsoft.com/azure/ai-foundry/agents/concepts/agent-memory">learn.microsoft.com/azure/ai-foundry/agents/concepts/agent-memory</a></li>
+  <li>阿里云百炼记忆库文档. <a href="https://help.aliyun.com/zh/model-studio/memory/overview">help.aliyun.com/zh/model-studio/memory/overview</a></li>
+  <li>字节 Coze 记忆库文档. <a href="https://docs.coze.cn/guides_long_term_memory">docs.coze.cn/guides_long_term_memory</a></li>
+  <li>腾讯云 TencentDB Agent Memory 文档. <a href="https://cloud.tencent.com/document/product/1813/132100">cloud.tencent.com/document/product/1813/132100</a></li>
+  <li>X 公开发言：<a href="https://x.com/charlespacker">@charlespacker</a>、<a href="https://x.com/sarahwooders">@sarahwooders</a>、<a href="https://x.com/hwchase17">@hwchase17</a>、<a href="https://x.com/deshrajdry">@deshrajdry</a></li>
+</ul>
+
+<div class="rich-callout rich-callout--warn">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">说明</span>
+    <p>本文是个人学习笔记，不是任何记忆产品或模型的采购建议。记忆 benchmark 的数据规模、评分口径和厂商实现都在快速变化；文中尽量区分“厂商自报”“统一 harness”“store-level 审计”，但仍有大量数字来自非同行评审的预印本或博客。引用前请回到原始论文、官方文档和代码。X 上的观点只代表发言人个人，且部分为转述。</p>
+  </div>
+</div>

@@ -1,0 +1,1 @@
+{"title":"每回答一个问题，记忆系统塞进多少上下文 token？","subtitle":"LoCoMo 平均每题 answer-stage context tokens；越低越省，但不代表越准","type":"bar","source":"OmniMemEval（MemTensor）与 aiagentmemory.org 汇总；单位 token；数据截至 2026-12-13","categories":["Zep","MemOS","EverOS","Letta","Supermemory","Mem0","Cognee"],"series":[{"name":"每题上下文 token","data":[1862,5400,8559,14188,15238,17395,32532]}],"generatedAt":"2026-12-13"}
