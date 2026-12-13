@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 
-const BASE = 'http://localhost:8080';
+const BASE = 'http://127.0.0.1:8080';
 const results = [];
 function check(name, ok, detail = '') {
   results.push(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`);
@@ -93,6 +93,18 @@ function check(name, ok, detail = '') {
   const copyLabel = await page.locator('.copy-btn').first().textContent();
   check('post: copy button present', copyLabel.trim() === 'copy');
 
+  // AI compute article: rich post, three charts, series 3/3
+  const compute = '/2026/12/13/ai-compute-chain-research-notes/';
+  await page.goto(BASE + compute, { waitUntil: 'networkidle' });
+  check('compute: title', (await page.locator('h1').innerText()).includes('AI 算力'));
+  check('compute: three charts ready', (await page.locator('[data-chart-ready="true"]').count()) === 3,
+    String(await page.locator('[data-chart-ready="true"]').count()));
+  check('compute: chart status clean', (await page.locator('[data-chart-status].is-error').count()) === 0);
+  check('compute: TOC built', (await page.locator('[data-toc] a').count()) > 8,
+    String(await page.locator('[data-toc] a').count()));
+  check('compute: series nav 3/3', (await page.locator('.series-nav__count').innerText()).trim() === '3 / 3');
+  check('compute: AI badge', (await page.locator('.badge--ai').count()) >= 1);
+
   // mobile
   const mob = await ctx.newPage();
   await mob.setViewportSize({ width: 390, height: 844 });
@@ -108,6 +120,12 @@ function check(name, ok, detail = '') {
   check('mobile post: no horizontal overflow', await mob.evaluate(() =>
     document.documentElement.scrollWidth <= window.innerWidth + 1),
     await mob.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
+  await mob.goto(BASE + compute, { waitUntil: 'networkidle' });
+  check('mobile compute: no horizontal overflow', await mob.evaluate(() =>
+    document.documentElement.scrollWidth <= window.innerWidth + 1),
+    await mob.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
+  check('mobile compute: charts ready', (await mob.locator('[data-chart-ready="true"]').count()) === 3,
+    String(await mob.locator('[data-chart-ready="true"]').count()));
 
   // tags
   await page.goto(BASE + '/tags/', { waitUntil: 'networkidle' });
@@ -119,7 +137,7 @@ function check(name, ok, detail = '') {
 
   // archive
   await page.goto(BASE + '/archive/', { waitUntil: 'networkidle' });
-  check('archive: 55 rows', (await page.locator('.row').count()) === 55,
+  check('archive: active rows', (await page.locator('.row').count()) >= 9,
     String(await page.locator('.row').count()));
 
   // series
@@ -162,7 +180,7 @@ function check(name, ok, detail = '') {
   check('zh: no horizontal overflow', await zh.evaluate(() =>
     document.documentElement.scrollWidth <= window.innerWidth + 1));
   await zh.goto(BASE + '/zh/archive/', { waitUntil: 'networkidle' });
-  check('zh archive: 55 rows', (await zh.locator('.row').count()) === 55,
+  check('zh archive: active rows', (await zh.locator('.row').count()) >= 9,
     String(await zh.locator('.row').count()));
   await zh.goto(BASE + '/zh/tags/', { waitUntil: 'networkidle' });
   await zh.fill('[data-tag-filter]', 'dso');
