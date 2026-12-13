@@ -47,6 +47,8 @@ exclude:
   - package.json
   - package-lock.json
   - README.md
+  - CLAUDE.md
+  - AGENTS.md
   - Gemfile
   - Gemfile.lock
   - scripts
