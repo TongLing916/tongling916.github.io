@@ -192,7 +192,7 @@ ai_note: "本文由 AI（Claude）根据 arXiv 论文、官方文档、开源仓
 
 <p>PrefEval（3,000 题）测“偏好跟随”：用户在长对话里表达偏好，模型后续是否遵守。PersonaMem（COLM 2025）用 20 个 persona、180+ 段 interaction history，每段 10/20/60 sessions，约 32K/128K/1M token；7 类 query，测“能不能跟上用户画像的演化”。PersonaMem-v2 转向 implicit persona + agentic memory，v3 扩到约 100 personas、221,817 个 events、15,791 个 queries。</p>
 
-<table>
+<table class="table-wide">
   <thead>
     <tr><th>Benchmark</th><th>规模</th><th>能力</th><th>指标</th><th>主要局限</th></tr>
   </thead>
@@ -249,7 +249,7 @@ ai_note: "本文由 AI（Claude）根据 arXiv 论文、官方文档、开源仓
 
 <h3 id="coverage">5.5 覆盖矩阵：没有单一 benchmark 是全能的</h3>
 
-<table>
+<table class="table-wide">
   <thead>
     <tr><th>能力</th><th>LoCoMo</th><th>LongMemEval</th><th>MemoryAgentBench</th><th>MEME</th><th>HaluMem</th><th>BEAM</th></tr>
   </thead>
@@ -367,7 +367,7 @@ ai_note: "本文由 AI（Claude）根据 arXiv 论文、官方文档、开源仓
 
 <p>记忆层大致分四类：文件/笔记、向量检索、知识图谱、托管记忆服务。评测工具则分“厂商 harness”和“统一 harness”，两者的数字不能直接混。</p>
 
-<table>
+<table class="table-wide">
   <thead>
     <tr><th>项目</th><th>架构</th><th>开源/许可证</th><th>强项</th><th>评测现状</th><th>注意点</th></tr>
   </thead>
@@ -400,7 +400,7 @@ ai_note: "本文由 AI（Claude）根据 arXiv 论文、官方文档、开源仓
 
 <p>把八家放在一起看，会发现“记忆”没有标准答案，只有不同的产品取舍。</p>
 
-<table>
+<table class="table-wide">
   <thead>
     <tr><th>产品</th><th>部署形态</th><th>抽取/写入</th><th>更新/遗忘</th><th>检索</th><th>公开评测</th></tr>
   </thead>
