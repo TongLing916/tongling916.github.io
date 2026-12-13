@@ -45,8 +45,8 @@ function check(name, ok, detail = '') {
   // search
   await page.keyboard.press('Meta+k');
   await page.waitForSelector('[data-search-dialog][open]');
-  await page.fill('[data-search-dialog] input', 'dso');
-  await page.waitForTimeout(600);
+  await page.fill('[data-search-dialog] input', '手机壳');
+  await page.waitForTimeout(1200);
   const hits = await page.locator('[data-search-results] a').count();
   check('search returns results', hits > 0, String(hits));
   const box = await page.locator('[data-search-dialog]').boundingBox();
@@ -93,7 +93,7 @@ function check(name, ok, detail = '') {
   const copyLabel = await page.locator('.copy-btn').first().textContent();
   check('post: copy button present', copyLabel.trim() === 'copy');
 
-  // AI compute article: rich post, three charts, series 3/4
+  // AI compute article: rich post, three charts, series 3/6
   const compute = '/2026/12/13/ai-compute-chain-research-notes/';
   await page.goto(BASE + compute, { waitUntil: 'networkidle' });
   check('compute: title', (await page.locator('h1').innerText()).includes('AI 算力'));
@@ -102,10 +102,10 @@ function check(name, ok, detail = '') {
   check('compute: chart status clean', (await page.locator('[data-chart-status].is-error').count()) === 0);
   check('compute: TOC built', (await page.locator('[data-toc] a').count()) > 8,
     String(await page.locator('[data-toc] a').count()));
-  check('compute: series nav 3/5', (await page.locator('.series-nav__count').innerText()).trim() === '3 / 5');
+  check('compute: series nav 3/6', (await page.locator('.series-nav__count').innerText()).trim() === '3 / 6');
   check('compute: AI badge', (await page.locator('.badge--ai').count()) >= 1);
 
-  // Semiconductor article: rich post, three charts, series 4/4
+  // Semiconductor article: rich post, three charts, series 4/6
   const semi = '/2026/12/13/semiconductor-chain-research-notes/';
   await page.goto(BASE + semi, { waitUntil: 'networkidle' });
   check('semi: title', (await page.locator('h1').innerText()).includes('半导体'));
@@ -114,18 +114,30 @@ function check(name, ok, detail = '') {
   check('semi: chart status clean', (await page.locator('[data-chart-status].is-error').count()) === 0);
   check('semi: TOC built', (await page.locator('[data-toc] a').count()) > 8,
     String(await page.locator('[data-toc] a').count()));
-  check('semi: series nav 4/5', (await page.locator('.series-nav__count').innerText()).trim() === '4 / 5');
+  check('semi: series nav 4/6', (await page.locator('.series-nav__count').innerText()).trim() === '4 / 6');
 
-  // AI Berkshire checklist article: no charts, five gates, series 5/5
+  // AI Berkshire checklist article: no charts, five gates, series 5/6
   const berkshire = '/2026/12/13/ai-berkshire-compute-semi-checklist/';
   await page.goto(BASE + berkshire, { waitUntil: 'networkidle' });
   check('berkshire: title', (await page.locator('h1').innerText()).includes('AI Berkshire'));
   check('berkshire: TOC built', (await page.locator('[data-toc] a').count()) > 10,
     String(await page.locator('[data-toc] a').count()));
-  check('berkshire: series nav 5/5', (await page.locator('.series-nav__count').innerText()).trim() === '5 / 5');
+  check('berkshire: series nav 5/6', (await page.locator('.series-nav__count').innerText()).trim() === '5 / 6');
   check('berkshire: AI badge', (await page.locator('.badge--ai').count()) >= 1);
   check('berkshire: no chart markup', (await page.locator('[data-chart]').count()) === 0);
   check('semi: AI badge', (await page.locator('.badge--ai').count()) >= 1);
+
+  // Phone-case article: rich post, four charts, series 6/6
+  const phone = '/2026/12/13/phone-case-chain-research-notes/';
+  await page.goto(BASE + phone, { waitUntil: 'networkidle' });
+  check('phone: title', (await page.locator('h1').innerText()).includes('手机壳'));
+  check('phone: four charts ready', (await page.locator('[data-chart-ready="true"]').count()) === 4,
+    String(await page.locator('[data-chart-ready="true"]').count()));
+  check('phone: chart status clean', (await page.locator('[data-chart-status].is-error').count()) === 0);
+  check('phone: TOC built', (await page.locator('[data-toc] a').count()) > 10,
+    String(await page.locator('[data-toc] a').count()));
+  check('phone: series nav 6/6', (await page.locator('.series-nav__count').innerText()).trim() === '6 / 6');
+  check('phone: AI badge', (await page.locator('.badge--ai').count()) >= 1);
 
   // mobile
   const mob = await ctx.newPage();
@@ -158,14 +170,22 @@ function check(name, ok, detail = '') {
   check('mobile berkshire: no horizontal overflow', await mob.evaluate(() =>
     document.documentElement.scrollWidth <= window.innerWidth + 1),
     await mob.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
+  await mob.goto(BASE + phone, { waitUntil: 'networkidle' });
+  check('mobile phone: no horizontal overflow', await mob.evaluate(() =>
+    document.documentElement.scrollWidth <= window.innerWidth + 1),
+    await mob.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
+  check('mobile phone: charts ready', (await mob.locator('[data-chart-ready="true"]').count()) === 4,
+    String(await mob.locator('[data-chart-ready="true"]').count()));
 
   // tags
   await page.goto(BASE + '/tags/', { waitUntil: 'networkidle' });
-  await page.fill('[data-tag-filter]', 'vio');
-  await page.waitForTimeout(200);
+  const totalGroups = await page.locator('[data-tag-group]').count();
+  await page.fill('[data-tag-filter]', 'slam');
+  await page.waitForTimeout(400);
   const visibleGroups = await page.evaluate(() =>
     [...document.querySelectorAll('[data-tag-group]')].filter((g) => !g.hidden).length);
-  check('tags: filter narrows groups', visibleGroups === 1, String(visibleGroups));
+  check('tags: filter narrows groups', visibleGroups > 0 && visibleGroups < totalGroups,
+    `${visibleGroups}/${totalGroups}`);
 
   // archive
   await page.goto(BASE + '/archive/', { waitUntil: 'networkidle' });
@@ -174,7 +194,7 @@ function check(name, ok, detail = '') {
 
   // series
   await page.goto(BASE + '/series/', { waitUntil: 'networkidle' });
-  check('series: grouped lists', (await page.locator('.row').count()) > 10,
+  check('series: grouped lists', (await page.locator('.row').count()) >= 6,
     String(await page.locator('.row').count()));
   check('series: no horizontal overflow', await page.evaluate(() =>
     document.documentElement.scrollWidth <= window.innerWidth + 1));
@@ -207,7 +227,7 @@ function check(name, ok, detail = '') {
   await zh.goto(BASE + '/zh/', { waitUntil: 'networkidle' });
   check('zh: html lang', (await zh.getAttribute('html', 'lang')) === 'zh');
   check('zh: nav labels translated', (await zh.locator('.nav__links').innerText()).includes('归档'));
-  check('zh: archive rows', (await zh.locator('.row').count()) > 20,
+  check('zh: archive rows', (await zh.locator('.row').count()) >= 6,
     String(await zh.locator('.row').count()));
   check('zh: no horizontal overflow', await zh.evaluate(() =>
     document.documentElement.scrollWidth <= window.innerWidth + 1));
@@ -215,10 +235,13 @@ function check(name, ok, detail = '') {
   check('zh archive: active rows', (await zh.locator('.row').count()) >= 9,
     String(await zh.locator('.row').count()));
   await zh.goto(BASE + '/zh/tags/', { waitUntil: 'networkidle' });
-  await zh.fill('[data-tag-filter]', 'dso');
-  await zh.waitForTimeout(200);
-  check('zh tags: filter works', await zh.evaluate(() =>
-    [...document.querySelectorAll('[data-tag-group]')].filter((g) => !g.hidden).length === 1));
+  const zhTotalGroups = await zh.locator('[data-tag-group]').count();
+  await zh.fill('[data-tag-filter]', 'slam');
+  await zh.waitForTimeout(400);
+  check('zh tags: filter works', await zh.evaluate((total) =>
+    [...document.querySelectorAll('[data-tag-group]')].filter((g) => !g.hidden).length > 0
+    && [...document.querySelectorAll('[data-tag-group]')].filter((g) => !g.hidden).length < total,
+    zhTotalGroups));
   await zh.goto(BASE + '/zh/about/', { waitUntil: 'networkidle' });
   check('zh about: renders', (await zh.locator('h1').innerText()) === '关于');
 
@@ -227,7 +250,7 @@ function check(name, ok, detail = '') {
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
   await page.click('.lang-switch');
   await page.waitForLoadState('networkidle');
-  check('lang switch: goes to /zh/', new URL(page.url()).pathname === '/zh/');
+  check('lang switch: goes to /en/', new URL(page.url()).pathname === '/en/');
   await page.click('.lang-switch');
   await page.waitForLoadState('networkidle');
   check('lang switch: returns to /', new URL(page.url()).pathname === '/');

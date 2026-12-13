@@ -186,6 +186,10 @@ One JSON object per chart:
   `python3 scripts/build_semiconductor_chart_data.py --source ~/Documents/GitHub/llm_wiki/workbench/data/semiconductor`.
   It writes `assets/data/semiconductor/`; edit `UNIVERSE`/`STAGE_ORDER` and
   `START`/`END` at the top of the script.
+- Phone-case data is a one-off public-source ledger (annual reports, IDC,
+  Eastmoney). Rebuild it with `python3 scripts/build_phone_case_chart_data.py`;
+  edit the constants at the top of the script rather than hand-editing the JSON.
+  It writes `assets/data/phone-case/`.
 - Prefer a chart over a static PNG when there are more than a few numbers; keep
   the key takeaways in a short table or caption so the article still reads
   without JavaScript.
