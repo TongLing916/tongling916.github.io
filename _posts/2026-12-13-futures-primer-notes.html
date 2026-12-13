@@ -1,0 +1,1585 @@
+---
+layout: html-post
+title: "期货到底是什么？——从农民卖小麦到第一单的机制与开户笔记"
+date: 2026-12-13
+author: Tong
+description: "用农民和面包厂的故事讲清期货机制，再落到 A 股/港股散户的开户、保证金、黄金与工业硅一手成本、第一单流程和 8 个新手坑。数据与规则截至 2026-12-11，不构成投资建议。"
+lang: zh
+tags: [投资, 期货, 量化]
+series: 投研笔记
+series_order: 2
+featured: true
+catalog: true
+ai_generated: true
+ai_note: "本文由 AI（Claude）根据 LLM Wiki 的期货学习笔记整理，经作者编辑；规则与保证金数据截至 2026-12-11，仅供个人学习，不构成任何投资建议。"
+---
+
+<div class="rich-callout rich-callout--info">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-info"></use></svg>
+  <div>
+    <span class="rich-callout__title">读前 30 秒</span>
+    <p><strong>这篇是什么：</strong>一份「期货机制 + 开户实操」的学习笔记：前半篇用农民和面包厂的故事讲期货为什么存在、交易所怎么把合同变成标准件；后半篇讲散户怎么开户、一手多少钱、第一单怎么下。</p>
+    <p><strong>你会学到：</strong>保证金和杠杆的数学、黄金与工业硅的一手成本、七组品种的保证金估算、从开户到读结算单的流程，以及一份仿真练习计划。</p>
+    <p><strong>不需要前置知识：</strong>默认你没接触过期货；缩写第一次出现都会解释，文末有「名词小抄」。</p>
+    <p><strong>可以跳过：</strong>只想懂概念，读第 1–4 节；不关心港股，跳过第 10 节；不打算开户，第 11–15 节可以当故事看。数据截至 2026-12-11，会变化。</p>
+  </div>
+</div>
+
+<div class="rich-hero">
+  <p class="rich-hero__eyebrow">期货入门 · 机制与第一单</p>
+  <div class="rich-hero__stats">
+    <div class="rich-stat">
+      <span class="rich-stat__value">6.25×</span>
+      <span class="rich-stat__label">黄金期货的杠杆（16% 保证金）</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">79 万</span>
+      <span class="rich-stat__label">一手黄金期货的名义价值</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">14–16 万</span>
+      <span class="rich-stat__label">期货公司加收后，一手黄金保证金</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">8</span>
+      <span class="rich-stat__label">新手最容易踩的坑</span>
+    </div>
+  </div>
+</div>
+
+<p>先别被「杠杆」「保证金」「交割」这些词吓到。它们听起来像另一个世界，其实只解决三个很朴素的问题：怎么把价格提前定下来、怎么防止有人赖账、怎么保证到期真的有人交货。下面从一块小麦田讲起。</p>
+
+<h2 id="one-line-story">一句话，和一个农民的故事</h2>
+
+<p><strong>一句话版：</strong>期货 = 现在把价格定好、未来再交货的标准化合同；交易所做担保，你只交一笔押金（保证金）。</p>
+
+<p>假设你是一个种小麦的农民，3 个月后收 10 吨小麦。你怕到时候跌到 2,200 元/吨——那可能是你一年的化肥钱。</p>
+
+<p>镇上的面包厂怕相反的事：3 个月后小麦涨到 2,800 元/吨，面粉成本压不住。</p>
+
+<p>于是你们现在签一份合同：<strong>3 个月后，农民按 2,500 元/吨卖给面包厂 10 吨小麦。</strong></p>
+
+<ul>
+  <li>3 个月后小麦涨到 2,800 元/吨：农民仍按 2,500 元卖，少赚 <strong>3,000 元</strong>；面包厂仍按 2,500 元买，省了 <strong>3,000 元</strong>。</li>
+  <li>3 个月后小麦跌到 2,200 元/吨：农民仍按 2,500 元卖，多赚 <strong>3,000 元</strong>；面包厂仍按 2,500 元买，多付 <strong>3,000 元</strong>。</li>
+</ul>
+
+<p>无论价格怎么走，两边的合计都是固定的：一方少赚的，正是另一方省下的。这就是「风险转移」——不是消灭风险，而是把价格涨跌的风险，从「怕跌的人」手里交到「愿意承担的人」手里。</p>
+
+<p>但现实里，农民和面包厂往往互不认识：一个怕赖账，一个怕不交货。怎么办？</p>
+
+<p>答案是<strong>交易所</strong>和<strong>保证金</strong>。交易所把合同写成统一格式，要求双方都交一笔押金；谁违约，就从押金里扣。每天收盘再按官方价格结一次账，亏了要补钱。这样，你不需要认识对手，也不需要查他的信用。交易所不关心谁看涨谁看跌，它只做三件事：把合同写成统一格式、让双方交押金、每天把账结清。</p>
+
+<p>市场里不只有农民和面包厂：<strong>套期保值者</strong>（想锁价的人）转移风险，<strong>投机者</strong>（想赚价差的人）承担风险并提供流动性，<strong>套利者</strong>赚合约间的价差。三者缺一不可。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">15 岁版</span>
+  <p>期货像一张「锁价提货单」：现在把价格写死，三个月后按单交货；交易所是公证处兼担保人，押金是防止有人赖账。它本来是用来管理风险的，不是用来赌大小的。</p>
+</div>
+
+<h2 id="standard-contract">交易所把合同变成「标准件」</h2>
+
+<p>期货不是两个人随便写的合同，而是交易所统一规定好的「标准件」。就像 USB-C 接口：只要形状对了，谁的线都能插。期货也一样，只要合约条款一致，大家只对「价格」这一个数字讨价还价。</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>零件</th>
+      <th>大白话</th>
+      <th>黄金期货的例子</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>合约标的</td>
+      <td>买卖什么东西</td>
+      <td>黄金，纯度 99.95% 以上</td>
+    </tr>
+    <tr>
+      <td>交易单位</td>
+      <td>一手是多少</td>
+      <td>1000 克/手</td>
+    </tr>
+    <tr>
+      <td>报价单位</td>
+      <td>价格怎么报</td>
+      <td>元/克</td>
+    </tr>
+    <tr>
+      <td>最小变动价位</td>
+      <td>价格最小跳一下</td>
+      <td>0.01 元/克（一手 10 元）</td>
+    </tr>
+    <tr>
+      <td>交割月份</td>
+      <td>哪个月交货</td>
+      <td>1–12 月，按合约挂牌</td>
+    </tr>
+    <tr>
+      <td>交割地点/品级</td>
+      <td>在哪交、什么标准</td>
+      <td>交易所指定仓库/金锭标准</td>
+    </tr>
+    <tr>
+      <td>最后交易日</td>
+      <td>合同最后一天</td>
+      <td>交割月 15 日（遇节假日顺延）</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>这张表在说什么：一张期货合约里，除了价格，其他全都提前写死了。标的是什么、一手多少、报价单位、最小跳一下、哪个月交割、在哪交割、最后哪天交易——全部标准化。你真正要决定的只有三件事：买还是卖、哪个月、什么价格。</p>
+
+<p>标准化带来三个好处：合约可比（买家不用挑成色、挑仓库）、容易成交（买卖集中，流动性好）、可以担保（交易所才敢站在中间）。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">15 岁版</span>
+  <p>合约像乐高积木，形状统一才能拼在一起；你只需要关心「多少钱」，不用关心「这批黄金成色怎么样、放在哪个仓库」。</p>
+</div>
+
+<h2 id="five-parts">五个零件：保证金、结算、清算、交割、做空</h2>
+
+<p>把期货拆开，核心就五个零件。记住这五个，后面的开户和下单都只是操作细节。</p>
+
+<ol class="rich-steps" role="list">
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>保证金：押金，不是首付</h3>
+      <p>买价值 79 万元的黄金合约，不用真拿 79 万，只交 16% 左右，约 12.6 万元（交易所口径）。它不是手续费，也不是房市那种「首付」，而是履约押金，平仓后退还。期货公司通常还会加收几个点，实际占用约 14–16 万元。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>每日无负债结算：每天按结算价结一次账</h3>
+      <p>期货不是「买入后放着不管」。每天收盘，交易所按<strong>结算价</strong>（不是收盘价）算盈亏：赚了加钱，亏了扣钱。钱不够维持保证金，期货公司会通知你补钱，这叫<strong>追保</strong>；不补就<strong>强制平仓</strong>。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>清算所：所有卖方的买方、所有买方的卖方</h3>
+      <p>你不用担心对手跑路。交易所背后的清算机构站在每笔交易中间：对买方它是卖方，对卖方它是买方，用保证金制度保证履约。成交对手是谁并不重要，最后担保你的是清算体系。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>交割：真到那一天，要交货/接货</h3>
+      <p>合约到期可以实物交割，但个人客户一般不能参与，须在最后交易日前平仓；具体以交易所规则为准。交割涉及仓库、质检、资金、发票，不适合散户。所以期货和股票不一样：<strong>它有到期日，不能无限拿着。</strong></p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>做多/做空：涨跌都能交易</h3>
+      <p>买入开仓叫<strong>做多</strong>，希望价格涨；卖出开仓叫<strong>做空</strong>，希望价格跌。做空不是「卖别人的货」，而是先卖出合约，等跌了再买回来平仓。</p>
+    </div>
+  </li>
+</ol>
+
+<table>
+  <thead>
+    <tr>
+      <th>你的操作</th>
+      <th>你希望价格</th>
+      <th>价格涨了</th>
+      <th>价格跌了</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>买入开仓（做多）</td>
+      <td>涨</td>
+      <td>赚</td>
+      <td>亏</td>
+    </tr>
+    <tr>
+      <td>卖出开仓（做空）</td>
+      <td>跌</td>
+      <td>亏</td>
+      <td>赚</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>这张表在说什么：<strong>开仓</strong>是第一次建立持仓，<strong>平仓</strong>是把持仓卖掉或买回来。做空能赚钱，是因为先高价卖出、再低价买回同一张合约，差价就是利润（反过来就是亏损）。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">15 岁版</span>
+  <p>保证金是桌上的押金；交易所每晚结一次账；清算所是中间的担保人；交割是「到期真交货」；做空是「先卖一张合同，便宜了再买回来」。</p>
+</div>
+
+<h2 id="leverage-math">杠杆的数学：为什么 1% 的波动很吓人</h2>
+
+<p>现在算一笔真账。2026-12-11 附近，黄金期货大约 790 元/克，一手 1000 克。</p>
+
+<ul>
+  <li>合约价值：790 × 1000 = <strong>790,000 元</strong>（79 万）。</li>
+  <li>交易所保证金：79 万 × 16% = <strong>126,400 元</strong>（12.64 万）。</li>
+  <li>期货公司加收后：约 <strong>14–16 万元/手</strong>。</li>
+  <li>金价涨 1%：赚 <strong>7,900 元</strong>；相对 14 万保证金约 <strong>5.6%</strong>。</li>
+  <li>金价跌 1%：亏 <strong>7,900 元</strong>；金价跌 10%：亏 <strong>7.9 万元</strong>，约保证金的一半。</li>
+  <li>杠杆倍数：1 ÷ 16% = <strong>6.25 倍</strong>。</li>
+</ul>
+
+<p>注意：这里说的「1%」是金价变动 1%，不是保证金变动 1%。你亏的是整张合约（79 万）的 1%，不是押金（14 万）的 1%。</p>
+
+<pre><code>合约价值 = 价格 × 合约单位 × 手数
+保证金   = 合约价值 × 保证金比例
+1% 波动  = 合约价值 × 1%
+杠杆     = 1 ÷ 保证金比例</code></pre>
+
+<p>关键直觉：<strong>保证金不是最大亏损，只是参与游戏的押金。</strong>极端行情或跳空时，账户的钱可能亏光还不够，这叫<strong>穿仓</strong>，期货公司会追偿。保证金比例也会随波动调整。</p>
+
+<div class="rich-callout rich-callout--danger">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">杠杆是双向放大器</span>
+    <p>盈利时，6.25 倍杠杆会把 1% 的涨幅放大成约 6.25% 的保证金收益；亏损时同样放大。如果交易所把黄金保证金提到 20%，一手交易所保证金约 15.8 万元，期货公司加收后约 17–19 万元；占用本金更多、杠杆更低，但亏损仍然按 79 万的合约全额计算。</p>
+    <p>所以「保证金够不够」和「能亏多少」是两回事：保证金只决定你今晚会不会被追保。</p>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">15 岁版</span>
+  <p>你拿 14 万押金，推着 79 万的购物车。金价跌 1%，购物车轻了 7,900 元——相当于你押金的 5.6%。押金不是刹车，别把它当止损线。</p>
+</div>
+
+<h2 id="futures-vs-stock-etf">期货 vs 股票 vs ETF</h2>
+
+<p>很多人第一次听到期货，会问：它和股票、<abbr class="rich-term" title="ETF = 交易型开放式指数基金，像股票一样在交易所买卖的一篮子资产">ETF</abbr> 到底差在哪？</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>维度</th>
+      <th>股票</th>
+      <th>期货</th>
+      <th>ETF</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>你买的是什么</td>
+      <td>公司股权</td>
+      <td>未来交割的合同</td>
+      <td>一篮子资产或基金</td>
+    </tr>
+    <tr>
+      <td>杠杆</td>
+      <td>一般无（融资另算）</td>
+      <td>有，随保证金比例约 6–20 倍（黄金 16% ≈ 6.25×；工业硅 5% ≈ 20×）</td>
+      <td>无</td>
+    </tr>
+    <tr>
+      <td>到期日</td>
+      <td>无</td>
+      <td>有，必须平仓或换月</td>
+      <td>无</td>
+    </tr>
+    <tr>
+      <td>每日结算/追保</td>
+      <td>无</td>
+      <td>有</td>
+      <td>无</td>
+    </tr>
+    <tr>
+      <td>做空</td>
+      <td>融券、期权等</td>
+      <td>直接卖出开仓</td>
+      <td>部分 ETF 可融券</td>
+    </tr>
+    <tr>
+      <td>分红/利息</td>
+      <td>有股息</td>
+      <td>商品期货没有（金融期货另说）</td>
+      <td>基金分红</td>
+    </tr>
+    <tr>
+      <td>适合谁</td>
+      <td>长期投资</td>
+      <td>有经验、能盯盘</td>
+      <td>新手、长期配置</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>这张表在说什么：股票是「买公司的一小块」，可以放很久；期货是「有到期日的合同」，每天结算、带杠杆；ETF 是「打包好的一篮子资产」，没有杠杆。</p>
+
+<p>ETF 全称交易型开放式指数基金（Exchange-Traded Fund），像股票一样买卖。黄金 ETF 跟踪金价，商品期货 ETF 在基金内部持有期货，你本人不承担追保。这是「间接参与」和「直接上场」的区别。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">15 岁版</span>
+  <p>股票是买公司的一小块；期货是押注一份合同的价格；ETF 是把一篮子东西打包成股票。前两个要判断方向，最后一个更多是配置。</p>
+</div>
+
+<h2 id="three-paths">A 股散户的三条路</h2>
+
+<p>A 股散户最常问的三个问题，先直接回答。</p>
+
+<div class="rich-grid rich-grid--3">
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg></span>
+    <h3 class="rich-card__title">股票账户能直接买期货吗？</h3>
+    <p>不能。股票账户和期货账户是两套账户，期货要在期货公司（或券商的 IB 通道）另开。</p>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-check"></use></svg></span>
+    <h3 class="rich-card__title">个人能开商品期货账户吗？</h3>
+    <p>能。18 岁以上、有身份证和银行卡，通过持牌期货公司 App 就能开；普通商品期货没有统一验资门槛。</p>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-shield"></use></svg></span>
+    <h3 class="rich-card__title">不想碰杠杆怎么办？</h3>
+    <p>用现有股票账户买黄金 ETF 或商品期货 ETF；不用开期货账户，也不会被追保。</p>
+  </div>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>路径</th>
+      <th>在哪开</th>
+      <th>能买什么</th>
+      <th>杠杆</th>
+      <th>适合谁</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>① 期货账户（直接）</td>
+      <td>期货公司 App / 券商 <abbr class="rich-term" title="IB = 介绍经纪商（Introducing Broker），券商把客户介绍给期货公司的通道">IB</abbr> 通道</td>
+      <td>黄金、白银、铜、锡、股指、国债、工业硅、多晶硅等</td>
+      <td>有</td>
+      <td>能承受高波动、有时间盯盘的人</td>
+    </tr>
+    <tr>
+      <td>② A 股账户买 ETF（间接）</td>
+      <td>现有股票账户</td>
+      <td>黄金 ETF、黄金股 ETF、商品期货 ETF</td>
+      <td>无（你本人不加杠杆）</td>
+      <td>只想跟价格、不想被追保的人</td>
+    </tr>
+    <tr>
+      <td>③ 港股/境外（补充）</td>
+      <td>香港持牌经纪商</td>
+      <td><abbr class="rich-term" title="HKEX = 香港交易所（Hong Kong Exchanges and Clearing）">HKEX</abbr> 黄金、恒指、小型恒指等</td>
+      <td>有</td>
+      <td>有香港身份证/银行账户、能合规汇款的人</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>这张表在说什么：想自己加杠杆、做空、交易商品，走①；只想跟价格、不想每天看保证金，走②；有香港身份和银行账户，才考虑③。银行渠道的贵金属 T+D（黄金延期交收业务）是另一套业务，部分银行已暂停或调整，需向银行确认。</p>
+
+<p>如果走路径②，A 股账户里能买到的主要是这些：</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>代码</th>
+      <th>名称</th>
+      <th>跟踪什么</th>
+      <th>有没有杠杆</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>518880</td>
+      <td>华安黄金 ETF</td>
+      <td>上海金 Au99.99</td>
+      <td>无</td>
+    </tr>
+    <tr>
+      <td>159934</td>
+      <td>易方达黄金 ETF</td>
+      <td>上海金 Au99.99</td>
+      <td>无</td>
+    </tr>
+    <tr>
+      <td>517400</td>
+      <td>黄金股 ETF 国泰</td>
+      <td>一篮子黄金产业股票（不是金价本身）</td>
+      <td>无（但股票本身波动大）</td>
+    </tr>
+    <tr>
+      <td>159980</td>
+      <td>有色期货 ETF</td>
+      <td>上期所有色金属期货价格指数</td>
+      <td>基金内部持期货，你本人无追保</td>
+    </tr>
+    <tr>
+      <td>159981</td>
+      <td>能源化工 ETF</td>
+      <td>郑商所能源化工期货指数</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td>159985</td>
+      <td>豆粕 ETF</td>
+      <td>大商所豆粕期货</td>
+      <td>同上</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>这张表在说什么：前两只是「跟金价」的黄金 ETF；第三只是「跟金矿公司股票」的黄金股 ETF，别把它当金价；后三只是商品期货 ETF，基金替你持有期货，你本人不用交保证金，但会有<strong>展期成本</strong>和<strong>跟踪误差</strong>。代码和名称以基金公告为准。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">15 岁版</span>
+  <p>三条路可以理解为：自己上场打球（期货账户）、买球赛门票（ETF）、去境外看球（港股）。没有哪条更高级，只有哪条更适合你。</p>
+</div>
+
+<h2 id="gold-cost">黄金期货一手多少钱（附计算器）</h2>
+
+<p>黄金是中国人最熟悉的期货品种，也最适合用来把「一手多少钱」算清楚。</p>
+
+<h3 id="au-specs">上期所黄金期货的合约规格</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>项目</th>
+      <th>数值</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>交易代码</td>
+      <td><abbr class="rich-term" title="AU = 上期所黄金期货的合约代码">AU</abbr></td>
+    </tr>
+    <tr>
+      <td>交易单位</td>
+      <td>1000 克/手</td>
+    </tr>
+    <tr>
+      <td>报价单位</td>
+      <td>元（人民币）/克</td>
+    </tr>
+    <tr>
+      <td>最小变动价位</td>
+      <td>0.01 元/克（一手 10 元）</td>
+    </tr>
+    <tr>
+      <td>涨跌停板</td>
+      <td>上一交易日结算价 ±14%（2026-12-11 数据，会调整）</td>
+    </tr>
+    <tr>
+      <td>交易所保证金</td>
+      <td>16%–20%（2026-12-11，按合约/波动调整）</td>
+    </tr>
+    <tr>
+      <td>交易时间</td>
+      <td>21:00–02:30；09:00–10:15、10:30–11:30、13:30–15:00</td>
+    </tr>
+    <tr>
+      <td>最后交易日</td>
+      <td>交割月 15 日（遇节假日顺延）</td>
+    </tr>
+    <tr>
+      <td>交割方式</td>
+      <td>实物交割（个人客户一般在最后交易日前平仓）</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>这张表在说什么：黄金期货一手 1000 克，按「元/克」报价，最小跳 0.01 元，一手跳 10 元。它有夜盘、有到期日，最后交易日是交割月 15 日。规则和保证金会变，下单前以交易所和期货公司公告为准。</p>
+
+<h3 id="metal-cost-table">六种金属期货，一手各要多少钱</h3>
+
+<p>把 2026-12-11 附近的价格代进去，六种金属期货的一手大小如下。表格按交易所保证金率估算，期货公司会加收。</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>品种</th>
+      <th>代码</th>
+      <th>合约单位</th>
+      <th>参考价格</th>
+      <th>合约价值</th>
+      <th>交易所保证金率</th>
+      <th>约一手保证金</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>黄金</td>
+      <td><abbr class="rich-term" title="AU = 上期所黄金期货">AU</abbr></td>
+      <td>1000 克</td>
+      <td>790 元/克</td>
+      <td>79.0 万</td>
+      <td>16%</td>
+      <td>12.6 万</td>
+    </tr>
+    <tr>
+      <td>白银</td>
+      <td><abbr class="rich-term" title="AG = 上期所白银期货">AG</abbr></td>
+      <td>15 千克</td>
+      <td>10,199 元/千克</td>
+      <td>15.3 万</td>
+      <td>22%</td>
+      <td>3.4 万</td>
+    </tr>
+    <tr>
+      <td>铜</td>
+      <td><abbr class="rich-term" title="CU = 上期所铜期货">CU</abbr></td>
+      <td>5 吨</td>
+      <td>92,180 元/吨</td>
+      <td>46.1 万</td>
+      <td>11%</td>
+      <td>5.1 万</td>
+    </tr>
+    <tr>
+      <td>锡</td>
+      <td><abbr class="rich-term" title="SN = 上期所锡期货">SN</abbr></td>
+      <td>1 吨</td>
+      <td>308,410 元/吨</td>
+      <td>30.8 万</td>
+      <td>14%</td>
+      <td>4.3 万</td>
+    </tr>
+    <tr>
+      <td>工业硅</td>
+      <td><abbr class="rich-term" title="SI = 广期所工业硅期货">SI</abbr></td>
+      <td>5 吨</td>
+      <td>8,315 元/吨</td>
+      <td>4.2 万</td>
+      <td>5%</td>
+      <td>0.21 万</td>
+    </tr>
+    <tr>
+      <td>多晶硅</td>
+      <td><abbr class="rich-term" title="PS = 广期所多晶硅期货">PS</abbr></td>
+      <td>3 吨</td>
+      <td>33,410 元/吨</td>
+      <td>10.0 万</td>
+      <td>5%</td>
+      <td>0.50 万</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>这张表在说什么：同样叫「一手」，黄金要 12.6 万保证金，工业硅只要约 2,100 元，差了 60 倍。门槛由价格、合约单位、保证金率共同决定。价格为 2026-12-11 附近行情，保证金率为交易所口径，期货公司会加收；工业硅/多晶硅的 5% 是最低值，交易所可上调。</p>
+
+<h3 id="calculator">保证金计算器</h3>
+
+<p>这个小工具不依赖外部脚本。选品种，或直接改价格、合约单位、保证金率和手数，四个结果即时更新。它算的是交易所口径，期货公司加收后更高。</p>
+
+<div class="rich-calc">
+  <p class="rich-calc__title">算一算：合约价值、保证金、1% 波动、杠杆</p>
+  <div class="rich-calc__grid">
+    <label for="calc-product">品种
+      <select id="calc-product">
+        <option value="AU" selected>黄金 AU</option>
+        <option value="AG">白银 AG</option>
+        <option value="CU">铜 CU</option>
+        <option value="SN">锡 SN</option>
+        <option value="SI">工业硅 SI</option>
+        <option value="PS">多晶硅 PS</option>
+        <option value="IF">沪深300 IF</option>
+      </select>
+    </label>
+    <label for="calc-price">价格（元）
+      <input id="calc-price" type="number" inputmode="decimal" min="0" step="0.01" value="790">
+    </label>
+    <label for="calc-unit">合约单位（每手）
+      <input id="calc-unit" type="number" inputmode="decimal" min="0" step="1" value="1000">
+    </label>
+    <label for="calc-margin">保证金率（%）
+      <input id="calc-margin" type="number" inputmode="decimal" min="0" step="0.5" value="16">
+    </label>
+    <label for="calc-lots">手数
+      <input id="calc-lots" type="number" inputmode="numeric" min="1" step="1" value="1">
+    </label>
+  </div>
+  <div class="rich-calc__out" aria-live="polite">
+    <div class="rich-calc__result">
+      <span class="rich-calc__value" id="calc-value">—</span>
+      <span class="rich-calc__label">合约价值（元）</span>
+    </div>
+    <div class="rich-calc__result">
+      <span class="rich-calc__value" id="calc-margin-out">—</span>
+      <span class="rich-calc__label">交易所保证金（元）</span>
+    </div>
+    <div class="rich-calc__result">
+      <span class="rich-calc__value" id="calc-move">—</span>
+      <span class="rich-calc__label">价格波动 1% 的盈亏（元）</span>
+    </div>
+    <div class="rich-calc__result">
+      <span class="rich-calc__value" id="calc-leverage">—</span>
+      <span class="rich-calc__label">杠杆倍数</span>
+    </div>
+  </div>
+  <p class="rich-calc__note">按交易所保证金率估算，期货公司会加收；价格与规则截至 2026-12-11，实际以 App 为准。</p>
+</div>
+
+<h3 id="gold-vs-etf">黄金期货 vs 黄金 ETF</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>维度</th>
+      <th>黄金期货 AU</th>
+      <th>黄金 ETF 518880</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>账户</td>
+      <td>期货账户</td>
+      <td>股票账户</td>
+    </tr>
+    <tr>
+      <td>杠杆</td>
+      <td>约 6 倍（16% 保证金）</td>
+      <td>无</td>
+    </tr>
+    <tr>
+      <td>一手/一份门槛</td>
+      <td>约 14–16 万保证金</td>
+      <td>几百元</td>
+    </tr>
+    <tr>
+      <td>会被追保/强平吗</td>
+      <td>会</td>
+      <td>不会</td>
+    </tr>
+    <tr>
+      <td>到期日</td>
+      <td>有，要换月/平仓</td>
+      <td>无</td>
+    </tr>
+    <tr>
+      <td>适合谁</td>
+      <td>有经验、能盯盘</td>
+      <td>新手、长期配置</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>这张表在说什么：同样跟金价，黄金期货用 14–16 万保证金撬动 79 万合约，黄金 ETF 用几百元买对应份额。前者放大盈亏、每天结算、有到期日；后者不放大、不追保、能长期拿。</p>
+
+<p><strong>第一条建议：</strong>想跟金价，先用黄金 ETF；想体验期货，先仿真，别一上来做黄金。一手 14–16 万，对小账户太重，一个夜盘就可能让你睡不着。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">15 岁版</span>
+  <p>黄金期货像用 16 万押金推 79 万的购物车；黄金 ETF 像直接买几克黄金的份额。前者放大盈亏，后者不放大。</p>
+</div>
+
+<h2 id="semiconductor-upstream">半导体：没有芯片期货，只有上游材料</h2>
+
+<p>很多人会问：既然有黄金期货、铜期货，那有没有「芯片期货」？答案是没有。</p>
+
+<p>期货需要<strong>标准化、可交割</strong>的标的：纯度、规格、交割地点都得写清楚。芯片型号成百上千，制程、封装、测试各不相同，同一颗芯片在不同厂家、不同批次之间都无法统一描述，更没法统一交割。所以不存在「英伟达期货」「中芯国际期货」。</p>
+
+<p>和半导体沾边的，是上游的<strong>标准化大宗商品</strong>：</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>品种</th>
+      <th>代码</th>
+      <th>和半导体的关系</th>
+      <th>合约单位</th>
+      <th>约一手保证金</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>锡</td>
+      <td>SN</td>
+      <td>焊料（电子组装）</td>
+      <td>1 吨</td>
+      <td>约 4.3 万</td>
+    </tr>
+    <tr>
+      <td>铜</td>
+      <td>CU</td>
+      <td>引线框架、布线、电源</td>
+      <td>5 吨</td>
+      <td>约 5.1 万</td>
+    </tr>
+    <tr>
+      <td>白银</td>
+      <td>AG</td>
+      <td>电子浆料、光伏</td>
+      <td>15 千克</td>
+      <td>约 3.4 万</td>
+    </tr>
+    <tr>
+      <td>工业硅</td>
+      <td>SI</td>
+      <td>硅材料（光伏/半导体上游）</td>
+      <td>5 吨</td>
+      <td>约 0.21 万</td>
+    </tr>
+    <tr>
+      <td>多晶硅</td>
+      <td>PS</td>
+      <td>光伏级多晶硅（不是电子级）</td>
+      <td>3 吨</td>
+      <td>约 0.50 万</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>这张表在说什么：锡、铜、白银是真正的电子/半导体上游，但价格受全球宏观、库存、矿供给影响，不等于「半导体股」的涨跌。工业硅和多晶硅交割的是<strong>光伏级</strong>，不是芯片用的电子级。</p>
+
+<p><strong>重要区分：</strong>工业硅/多晶硅期货的价格主要跟光伏装机、供需、能耗政策走，不是跟芯片公司利润走。想表达「半导体公司盈利」，用股票/ETF（如 512480 半导体 ETF、159995 芯片 ETF）；期货表达的是<strong>商品价格</strong>。</p>
+
+<p>小资金想体验期货，工业硅/多晶硅确实比黄金友好：工业硅一手保证金约 <strong>2,000 元</strong>，多晶硅约 <strong>5,000 元</strong>（按交易所最低 5% 估算，交易所可上调，期货公司还会加收）。但「门槛低」不等于「风险低」：波动大、流动性/涨跌停规则不同，仍可能快速亏钱。先仿真，再 1 手，仓位控制在 30% 以内。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">15 岁版</span>
+  <p>芯片没有期货，因为芯片不是「标准件」；期货只能交易能统一描述的大宗商品。工业硅/多晶硅是光伏级，别拿它们当半导体股票替代品。</p>
+</div>
+
+<h2 id="hongkong-overseas">港股/境外：能做，但先看合规</h2>
+
+<p>香港交易所有黄金和指数期货，产品本身很成熟。但「能不能做」和「合不合规地做」是两件事。</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>产品</th>
+      <th>合约大小</th>
+      <th>报价/最小变动</th>
+      <th>交易时间（香港时间）</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>HKEX 美元黄金期货</td>
+      <td>1 千克</td>
+      <td>美元/克，0.01 美元/克</td>
+      <td>08:30–16:30；17:00–03:00</td>
+    </tr>
+    <tr>
+      <td>HKEX 人民币黄金期货</td>
+      <td>1 千克</td>
+      <td>人民币/克，0.05 元/克</td>
+      <td>08:30–16:30；17:00–03:00</td>
+    </tr>
+    <tr>
+      <td>恒生指数期货（<abbr class="rich-term" title="HSI = 恒生指数期货（Hang Seng Index Futures）">HSI</abbr>）</td>
+      <td>每点 50 港元</td>
+      <td>1 点</td>
+      <td>09:15–12:00；13:00–16:30；17:00–03:00</td>
+    </tr>
+    <tr>
+      <td>小型恒生指数期货（<abbr class="rich-term" title="MHI = 小型恒生指数期货（Mini Hang Seng Index Futures）">MHI</abbr>）</td>
+      <td>每点 10 港元</td>
+      <td>1 点</td>
+      <td>09:15–12:00；13:00–16:30；17:00–03:00</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>这张表在说什么：黄金合约按「千克/克」报价，恒指按「点」报价。HSI 每点 50 港元，MHI 每点 10 港元，所以 MHI 的名义价值只有 HSI 的五分之一，更适合新手。</p>
+
+<p>按 2026-12-11 附近价格粗算（汇率假设美元/人民币 ≈ 6.70，方便和 790 元/克对上）：</p>
+
+<ul>
+  <li>HSI 22,227 点 × 50 港元 ≈ <strong>111 万港元/手</strong>；</li>
+  <li>MHI 22,227 点 × 10 港元 ≈ <strong>22 万港元/手</strong>；</li>
+  <li>美元黄金 1 千克 ≈ <strong>11.8 万美元/手</strong>（按 118 美元/克）；</li>
+  <li>人民币黄金 1 千克 ≈ <strong>79 万人民币/手</strong>。</li>
+</ul>
+
+<p>保证金由香港的结算机构/经纪商按市场波动调整，开户前查最新保证金表。上面的数字只是名义价值，不是你要准备的全部现金。</p>
+
+<ol class="rich-steps" role="list">
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>选 SFC 持牌经纪商</h3>
+      <p>香港证监会（SFC）公众登记册可查牌照。不要用来路不明的平台，也不要把钱打给个人账户。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>准备证件和账户</h3>
+      <p>香港身份证或护照、住址证明、香港银行账户（视经纪商要求）。没有香港银行账户，入金和出金都很麻烦。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>风险测评、签协议、填税务表格</h3>
+      <p>线上或线下签署客户协议、风险披露文件，按需填税务表格。不同经纪商要求不同。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>入金、交易，先 Mini 或仿真</h3>
+      <p>按产品币种入金，先做 MHI 或模拟账户，别一上来做 HSI 或黄金大合约。保证金、强平、夜盘规则先看清。</p>
+    </div>
+  </li>
+</ol>
+
+<div class="rich-callout rich-callout--danger">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">合规提醒</span>
+    <p>内地个人通过境外经纪商交易境外期货，涉及跨境证券期货经营、外汇管理、资金出境等合规问题；不少香港经纪商对内地客户还有额外限制。不要用地下钱庄、虚假贸易、他人账户跨境汇款；没有香港身份证/银行账户，不要硬走跨境开户。</p>
+    <p>本文只讲交易机制，不指导规避监管。合规成本很高的路径，收益再诱人也不值得。</p>
+  </div>
+</div>
+
+<p>没有香港身份/银行账户，就用替代路径：境内期货账户、A 股账户买黄金 ETF/商品期货 ETF、QDII（合格境内机构投资者）基金或港股通——后两者买的是股票/基金，不是期货。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">15 岁版</span>
+  <p>港股期货不是「换个 App」那么简单，它同时涉及身份、银行账户和资金出境三件事；缺一件都不要硬上。</p>
+</div>
+
+<h2 id="decision-checklist">一张决策表与开户前检查清单</h2>
+
+<p>把前面的信息压缩成一张表。先找到自己的情况，再看右边的路径。</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>你的情况</th>
+      <th>更稳妥的路径</th>
+      <th>为什么</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>只想跟金价，不想杠杆/追保</td>
+      <td>黄金 ETF 518880 / 159934</td>
+      <td>股票账户就能买，无杠杆、无到期日、不会被追保</td>
+    </tr>
+    <tr>
+      <td>小资金想体验期货</td>
+      <td>先仿真；实盘从工业硅/多晶硅 1 手开始（保证金几千）</td>
+      <td>门槛低，但别把它当「半导体」押注；波动大，先练手</td>
+    </tr>
+    <tr>
+      <td>想交易黄金期货</td>
+      <td>准备 15–20 万/手，外加 2–3 倍缓冲；先仿真，不重仓</td>
+      <td>一手名义 79 万，夜盘波动大，保证金可能上调</td>
+    </tr>
+    <tr>
+      <td>想交易股指期货</td>
+      <td>50 万验资 + 考试 + 仿真；<abbr class="rich-term" title="IF = 沪深300 股指期货的合约代码">IF</abbr> 一手名义约 120 万，保证金 10–16 万</td>
+      <td>门槛最高、波动不小；没有经验先别碰</td>
+    </tr>
+    <tr>
+      <td>没有香港身份/银行账户</td>
+      <td>不建议跨境开户；用境内期货/ETF/QDII</td>
+      <td>合规和汇款成本高，容易被卡在入金/出金</td>
+    </tr>
+    <tr>
+      <td>想押注半导体公司</td>
+      <td>用股票/ETF，不要用工业硅/多晶硅期货替代</td>
+      <td>期货表达商品价格，不表达公司盈利</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>这张表在说什么：先问自己「想获得什么暴露」——金价、商品价格、指数方向，还是某家公司盈利。答案不同，工具不同；别用错工具再怪工具。</p>
+
+<p>决定开户前，把这 10 项逐条确认一遍，建议截图保存：</p>
+
+<ul>
+  <li><strong>牌照：</strong>期货公司能在证监会/中国期货业协会名单里查到。</li>
+  <li><strong>手续费：</strong>交易所 + 期货公司加收多少，按手还是按成交额。</li>
+  <li><strong>保证金加收：</strong>交易所保证金之上加几个点，决定一手要多少钱。</li>
+  <li><strong>品种与夜盘：</strong>是否支持你要的品种、有没有夜盘、强平怎么通知。</li>
+  <li><strong>适当性：</strong>是否需要验资/考试/交易经历；已有权限能否互认或豁免。</li>
+  <li><strong>银期转账：</strong>支持哪家银行，入金/出金是否方便。</li>
+  <li><strong>强平与通知：</strong>追保线、强平线、通知方式（短信/App/电话）。</li>
+  <li><strong>仿真账户：</strong>是否提供，仿真数据是否接近实盘。</li>
+  <li><strong>风险预算：</strong>单笔最大亏损、总仓位上限、止损规则，提前写下来。</li>
+  <li><strong>红线：</strong>不碰配资、代客理财、喊单群、「保本保收益」。</li>
+</ul>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">15 岁版</span>
+  <p>选期货公司像选健身房：先看是不是正规连锁（牌照），再看年费（手续费）和押金（保证金加收），最后看器材和教练（软件、夜盘、客服）。</p>
+</div>
+
+<h2 id="eight-steps">从 0 到第一单的 8 步</h2>
+
+<p>下面这条路径写给完全没接触过期货的人。每一步都可以停下来。</p>
+
+<ol class="rich-steps" role="list">
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>选一个品种，先读合约</h3>
+      <p>别一上来选黄金：一手保证金 14–16 万，对小账户太重。先看工业硅、多晶硅的小合约，把交易单位、最小变动、最后交易日、交割方式读一遍。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>选一家持牌期货公司</h3>
+      <p>在证监会/中国期货业协会名单里能查到；比较手续费、保证金加收、软件、夜盘。也可以走券商的 IB 通道。先确认正规，再谈便宜。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>开户：身份证、银行卡、手机、签名</h3>
+      <p>在 App 里上传身份证/银行卡，做风险测评（一般 C3/C4），视频见证，签《期货经纪合同》《风险说明书》，设置密码，办理银期转账。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>确认适当性门槛</h3>
+      <p>普通商品期货没有统一验资门槛；特定品种、原油、股指/国债、商品期权各有要求。已有权限的可以申请互认/豁免，以期货公司为准。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>先仿真，不要直接实盘</h3>
+      <p>期货公司有仿真账户，中金所也有股指仿真。目标不是赚钱，是熟悉下单、平仓、止损、结算单和追保。至少 2 周，建议 2–4 周，最好经历一次夜盘。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>算清楚一手要多少钱</h3>
+      <p>用上面的公式算合约价值和保证金。别只看交易所口径——期货公司会加收，实际占用更高。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>下单：限价、1 手、先设止损</h3>
+      <p>第一单只做 1 手，用限价单，不追市价。下单前就知道止损在哪、亏多少、占账户多少。成交后立刻设止损提醒。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>收盘后读结算单</h3>
+      <p>看当日盈亏、手续费、保证金占用、可用资金、风险度和追保通知。再问：为什么开仓？止损在哪？按计划执行了吗？下次改什么？</p>
+    </div>
+  </li>
+</ol>
+
+<h3 id="app-flow">开户 App 的 7 个动作</h3>
+
+<ol>
+  <li>下载期货公司 App，选择「开立期货账户」。</li>
+  <li>上传身份证、银行卡，填写基本信息。</li>
+  <li>做风险测评（一般要达到 C3/C4）。</li>
+  <li>视频见证，工作人员核对本人。</li>
+  <li>签署《期货经纪合同》《风险说明书》等文件。</li>
+  <li>设置交易密码、资金密码。</li>
+  <li>办理银期转账，把银行卡和期货账户关联，然后入金。</li>
+</ol>
+
+<h3 id="suitability">适当性：不同品种的门槛</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>品种类型</th>
+      <th>资金门槛</th>
+      <th>知识测试</th>
+      <th>交易经历</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>普通商品期货（黄金、白银、铜、锡、工业硅、多晶硅等）</td>
+      <td>交易所无统一验资门槛</td>
+      <td>风险测评</td>
+      <td>无</td>
+    </tr>
+    <tr>
+      <td>特定品种（铁矿石、PTA、棕榈油、20 号胶、低硫燃料油、国际铜等）</td>
+      <td>通常 10 万（连续 5 个交易日）</td>
+      <td>80 分</td>
+      <td>10 笔实盘或 20 笔仿真</td>
+    </tr>
+    <tr>
+      <td>原油期货</td>
+      <td>50 万（连续 5 个交易日）</td>
+      <td>80 分</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td>股指期货/国债期货</td>
+      <td>50 万（连续 5 个交易日）</td>
+      <td>80 分</td>
+      <td>20 笔仿真（10 个交易日）或 10 笔实盘</td>
+    </tr>
+    <tr>
+      <td>商品期权</td>
+      <td>通常 10 万</td>
+      <td>80 分</td>
+      <td>同上</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>这张表在说什么：门槛最高的是原油、股指、国债；普通商品期货本身没有统一的 10 万/50 万验资。名单和门槛会变，开户前用 App 的「适当性测评」确认。</p>
+
+<div class="rich-callout rich-callout--warn">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">容易写错的一条：工业硅/多晶硅的适当性</span>
+    <p>工业硅、多晶硅的<strong>期货</strong>按普通商品期货开户，没有统一的 10 万验资门槛；需要另开权限的是它们的<strong>期权</strong>——商品期权通常要求 10 万 + 80 分 + 交易经历。不要把「期货」和「期权」的门槛混在一起，以广期所和期货公司最新名录为准。</p>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">15 岁版</span>
+  <p>开户像考驾照：报名（开账户）、体检（风险测评）、上车练习（仿真），最后才是自己上路（1 手实盘）。不同车型要不同的驾照。</p>
+</div>
+
+<h2 id="order-and-first-trade">下单界面 + 第一笔剧本（教学假设，不是推荐）</h2>
+
+<h3 id="order-fields">下单界面每个字段是什么意思</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>含义</th>
+      <th>新手注意</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>合约</td>
+      <td>哪个品种、哪个月</td>
+      <td>主力合约流动性最好；远月可能没量</td>
+    </tr>
+    <tr>
+      <td>方向</td>
+      <td>买/卖</td>
+      <td>买 = 做多，卖 = 做空</td>
+    </tr>
+    <tr>
+      <td>开平</td>
+      <td>开仓/平仓</td>
+      <td>第一次买是「买开」；平掉是「卖平」</td>
+    </tr>
+    <tr>
+      <td>价格</td>
+      <td>限价/市价</td>
+      <td>新手只用限价单，不追市价</td>
+    </tr>
+    <tr>
+      <td>手数</td>
+      <td>几手</td>
+      <td>第一单 1 手</td>
+    </tr>
+    <tr>
+      <td>有效期</td>
+      <td>当日有效/撤销前有效</td>
+      <td>默认当日有效即可</td>
+    </tr>
+    <tr>
+      <td>保证金</td>
+      <td>这笔单要占用多少钱</td>
+      <td>不是手续费，平仓后释放</td>
+    </tr>
+    <tr>
+      <td>可用资金</td>
+      <td>还能开多少</td>
+      <td>不要把可用资金用到 0</td>
+    </tr>
+    <tr>
+      <td>风险度</td>
+      <td>保证金占用 ÷ 账户权益</td>
+      <td>越接近 100% 越危险</td>
+    </tr>
+    <tr>
+      <td>结算价</td>
+      <td>当日结算用的官方价格</td>
+      <td>不是收盘价；盈亏按它算</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>这张表在说什么：容易出错的是「开平」「手数」「价格类型」和「风险度」：开平点错，可能把想平的仓位又开回去；手数点错，保证金翻几倍；风险度接近 100%，一个小波动就追保。</p>
+
+<h3 id="first-trade-script">第一笔剧本：只做 1 手（教学假设）</h3>
+
+<div class="rich-callout rich-callout--info">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-info"></use></svg>
+  <div>
+    <span class="rich-callout__title">教学假设，不是推荐</span>
+    <p>下面这笔单子只为把数字算清楚：只做 1 手，先仿真，不构成买卖建议。工业硅只是「小保证金」的例子，波动大、流动性不如黄金。</p>
+  </div>
+</div>
+
+<dl class="rich-kv">
+  <dt>账户</dt>
+  <dd>50,000 元</dd>
+  <dt>合约</dt>
+  <dd>SI2706（工业硅，5 吨/手，2027 年 6 月交割）</dd>
+  <dt>价格</dt>
+  <dd>8,315 元/吨</dd>
+  <dt>方向</dt>
+  <dd>买入开仓 1 手</dd>
+  <dt>合约价值</dt>
+  <dd>8,315 × 5 = <strong>41,575 元</strong></dd>
+  <dt>交易所保证金</dt>
+  <dd>41,575 × 5% ≈ <strong>2,079 元</strong></dd>
+  <dt>期货公司加收后</dt>
+  <dd>约 <strong>3,000–4,000 元</strong>（以 App 为准）</dd>
+  <dt>止损</dt>
+  <dd>8,000 元/吨，亏损 (8,315 − 8,000) × 5 = <strong>1,575 元</strong>，约账户的 <strong>3.2%</strong></dd>
+  <dt>盈亏比</dt>
+  <dd>按 1:2 考虑，目标约 <strong>3,000 元</strong>；不设死目标，先按纪律执行</dd>
+</dl>
+
+<p>这笔账在说什么：5 万元账户做 1 手工业硅，交易所保证金约 2,000 元，但止损触发要亏 1,575 元，约账户的 3.2%。保证金占比不高，亏损比例却不小——「保证金低不等于风险低」。</p>
+
+<ol class="rich-steps" role="list">
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>开盘前检查</h3>
+      <p>看夜盘/外盘、交易所公告（保证金、涨跌停、交割月）、可用资金和保证金占用，并写进交易日志。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>限价 8,315 买入开仓 1 手</h3>
+      <p>用限价单，不用市价追单。成交后确认持仓页的「开仓均价」「保证金占用」「可用资金」。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>立刻设止损提醒</h3>
+      <p>用 App 条件单或自己盯，把 8,000 元/吨作为离场线。止损是下单前写好的规则，不是「再看看」。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>到价卖出平仓</h3>
+      <p>价格接近 8,000 元/吨时，卖出平仓 1 手。不要扛单，不要加仓摊平，不要临时改止损。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>收盘后读结算单</h3>
+      <p>记录手续费、当日盈亏、保证金占用、风险度，以及这笔交易有没有按计划执行。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>一周后复盘</h3>
+      <p>看最大浮亏、最大浮盈、执行偏差，问下次改什么。复盘不是找借口，是找可重复的规则。</p>
+    </div>
+  </li>
+</ol>
+
+<h3 id="daily-routine">每天/每周要做什么</h3>
+
+<div class="rich-grid rich-grid--2">
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-clock"></use></svg></span>
+    <h3 class="rich-card__title">开盘前</h3>
+    <p>看可用资金、保证金占用、交易所公告和外盘（黄金看美元和实际利率，工业硅看光伏和能耗政策）。</p>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-shield"></use></svg></span>
+    <h3 class="rich-card__title">盘中</h3>
+    <p>只看止损，不看情绪；不追涨杀跌，不临时加仓；不在流动性差的合约里下大单。</p>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-book"></use></svg></span>
+    <h3 class="rich-card__title">收盘后</h3>
+    <p>读结算单、记录当天交易、检查明天是否需要移仓/换月，确认有没有追保通知。</p>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-chart"></use></svg></span>
+    <h3 class="rich-card__title">每周</h3>
+    <p>复盘交易日志，算胜率、盈亏比、最大回撤；如果连续亏损，降低仓位或停手。</p>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">15 岁版</span>
+  <p>期货不是「买了就忘」的投资，更像开小店：开门前看库存，营业时守规则，打烊后对账，每周盘点。不看账，迟早出问题。</p>
+</div>
+
+<h2 id="eight-traps">新手最容易死的 8 个坑</h2>
+
+<p>下面这 8 条，每一条都能单独让一个账户出局。把它们当成「负面清单」，比记怎么赚钱更有用。</p>
+
+<div class="rich-grid rich-grid--2">
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg></span>
+    <h3 class="rich-card__title">1. 满仓</h3>
+    <p>保证金占用 80%–100%，一个小波动就追保，连止损的余地都没有。</p>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg></span>
+    <h3 class="rich-card__title">2. 不设止损</h3>
+    <p>亏了扛，扛到强平。期货每天结算，亏损不会被时间抹平，只会被保证金放大。</p>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg></span>
+    <h3 class="rich-card__title">3. 加仓摊平</h3>
+    <p>越亏越买，平均成本低了，仓位和风险却更大。方向错了，摊平只是亏得更快。</p>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg></span>
+    <h3 class="rich-card__title">4. 做不活跃合约</h3>
+    <p>想平仓没人接，滑点巨大。主力合约流动性最好，远月可能挂半天不成交。</p>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg></span>
+    <h3 class="rich-card__title">5. 持仓到交割月</h3>
+    <p>个人客户一般不能交割，最后可能被强平，手续费和滑点更高。提前移仓或平仓。</p>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg></span>
+    <h3 class="rich-card__title">6. 只看价格，不看保证金</h3>
+    <p>以为亏的是保证金比例，其实亏的是合约全额。价格没跌多少，保证金可能已亏一半。</p>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg></span>
+    <h3 class="rich-card__title">7. 频繁交易</h3>
+    <p>手续费 + 滑点吃掉本金。交易越频繁，摩擦成本越高。</p>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg></span>
+    <h3 class="rich-card__title">8. 用生活必需的钱/借钱/配资</h3>
+    <p>杠杆 + 压力 = 最差决策。配资会在期货杠杆上再加一层，爆仓更快。</p>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">15 岁版</span>
+  <p>这 8 个坑可以总结成一句话：别把押金当本金，别把运气当能力，别把「再等等」当止损。活下来，比赚得快重要。</p>
+</div>
+
+<h2 id="one-week-plan">一周行动计划</h2>
+
+<p>如果你读到这里还没有开户，先别急着入金。用一周时间，把「知道」变成「做过」。</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>天</th>
+      <th>做什么</th>
+      <th>完成标志</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Day 1</td>
+      <td>选期货公司、开户、办银期转账</td>
+      <td>账户开好，银行卡关联成功</td>
+    </tr>
+    <tr>
+      <td>Day 2</td>
+      <td>下载 App，找到 SI2706/PS2706/AU2706，读合约</td>
+      <td>能说出交易单位、最小变动、最后交易日</td>
+    </tr>
+    <tr>
+      <td>Day 3</td>
+      <td>开仿真，买开 1 手、设止损、卖平</td>
+      <td>完整走完一次开仓到平仓</td>
+    </tr>
+    <tr>
+      <td>Day 4</td>
+      <td>读仿真结算单，算手续费/保证金/盈亏</td>
+      <td>能对上账，知道钱花在哪</td>
+    </tr>
+    <tr>
+      <td>Day 5</td>
+      <td>模拟一次追保场景（把可用资金算到接近 0）</td>
+      <td>知道追保通知长什么样、该怎么处理</td>
+    </tr>
+    <tr>
+      <td>Day 6</td>
+      <td>写交易计划：品种、方向、止损、仓位、最大亏损</td>
+      <td>一页纸，能执行，不含「看看再说」</td>
+    </tr>
+    <tr>
+      <td>Day 7</td>
+      <td>如果仿真稳定，用 1 手小合约实盘；否则继续仿真</td>
+      <td>不是「必须下单」，是「知道自己准备好了没有」</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>这张表在说什么：一周的目标不是学会赚钱，是走完一次完整流程——开户、读合约、仿真、对账、模拟追保、写计划、决定要不要实盘。第 7 天没有「必须交易」这一项，不交易也是一种正确决定。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">15 岁版</span>
+  <p>先用一周把「模拟人生」玩一遍，再决定要不要真的上场。仿真里犯错的成本是零，实盘里不是。</p>
+</div>
+
+<h2 id="glossary">名词小抄</h2>
+
+<div class="rich-glossary">
+  <div class="rich-glossary__group">
+    <h3>合约</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">期货</span>
+      <p class="rich-glossary__def">现在把价格定好、未来再交货的标准化合同。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">合约单位</span>
+      <p class="rich-glossary__def">一手代表多少东西，比如黄金 1000 克、工业硅 5 吨。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">最小变动价位</span>
+      <p class="rich-glossary__def">价格最小跳一下，比如黄金 0.01 元/克，一手跳 10 元。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">涨跌停</span>
+      <p class="rich-glossary__def">一天最多涨/跌多少，按上一交易日结算价算；黄金目前是 ±14%。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">主力合约</span>
+      <p class="rich-glossary__def">成交量最大、最好买卖的那个月份，新手优先看它。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">移仓/换月</span>
+      <p class="rich-glossary__def">把快到期的合约平掉，换到远月合约，避免进入交割月。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">基差</span>
+      <p class="rich-glossary__def">现货价 − 期货价；基差变化会影响套保和套利的结果。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">展期成本</span>
+      <p class="rich-glossary__def">换月时的价差损耗；商品期货 ETF 也会有这个成本。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">交割</span>
+      <p class="rich-glossary__def">合约到期时真的交货/接货，或者按规则结算。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">实物交割</span>
+      <p class="rich-glossary__def">到期真的交现货；个人客户一般不能参与，须提前平仓。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">现金交割</span>
+      <p class="rich-glossary__def">到期不交实物，按最终价格用现金结算差额；股指期货常用。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">清算所</span>
+      <p class="rich-glossary__def">交易所背后的担保人，是所有卖方的买方、所有买方的卖方。</p>
+    </div>
+  </div>
+
+  <div class="rich-glossary__group">
+    <h3>账户与保证金</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">保证金</span>
+      <p class="rich-glossary__def">履约押金，不是首付也不是手续费；平仓后返还。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">杠杆</span>
+      <p class="rich-glossary__def">用押金控制大合约；1 ÷ 保证金比例，黄金 16% 就是 6.25 倍。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">每日无负债结算</span>
+      <p class="rich-glossary__def">每天按结算价把盈亏结清，赚了加钱、亏了扣钱。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">结算价</span>
+      <p class="rich-glossary__def">交易所每天算账用的官方价格，不一定是收盘价。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">追保</span>
+      <p class="rich-glossary__def">保证金不够，期货公司通知你补钱；不补会被强平。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">风险度</span>
+      <p class="rich-glossary__def">保证金占用 ÷ 账户权益；越接近 100% 越危险。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">验资</span>
+      <p class="rich-glossary__def">开某些品种权限前，账户里要有规定金额并放满规定天数。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">适当性</span>
+      <p class="rich-glossary__def">开户前的风险测评、资金、考试、交易经历等门槛。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">IB</span>
+      <p class="rich-glossary__def">介绍经纪商（Introducing Broker），券商把客户介绍给期货公司的通道。</p>
+    </div>
+  </div>
+
+  <div class="rich-glossary__group">
+    <h3>交易动作</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">开仓/平仓</span>
+      <p class="rich-glossary__def">开仓是第一次建立持仓；平仓是把持仓卖掉或买回来。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">做多/做空</span>
+      <p class="rich-glossary__def">做多赌涨，做空赌跌；做空是先卖合约，跌了再买回来。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">套期保值</span>
+      <p class="rich-glossary__def">用期货锁价，降低经营中的价格风险，比如金矿锁未来售价。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">投机</span>
+      <p class="rich-glossary__def">承担价格风险、赚价差；也为市场提供流动性。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">套利</span>
+      <p class="rich-glossary__def">赚两个合约/两个市场之间的价差，方向性风险相对低。</p>
+    </div>
+  </div>
+
+  <div class="rich-glossary__group">
+    <h3>风险</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">强平</span>
+      <p class="rich-glossary__def">保证金不足且未补钱，期货公司强制把你的持仓平掉。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">穿仓</span>
+      <p class="rich-glossary__def">亏损超过账户本金，可能倒欠期货公司；极端行情/跳空时发生。</p>
+    </div>
+  </div>
+
+  <div class="rich-glossary__group">
+    <h3>产品</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">ETF</span>
+      <p class="rich-glossary__def">交易型开放式指数基金，像股票一样买卖的一篮子资产。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">跟踪误差</span>
+      <p class="rich-glossary__def">ETF 的涨跌和它应该跟踪的指数之间偏离多少。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">QDII</span>
+      <p class="rich-glossary__def">合格境内机构投资者基金，用人民币间接投资境外资产。</p>
+    </div>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">15 岁版</span>
+  <p>这份小抄不用背。第一次看到某个词，回来查一行；查过三次，自然就记住了。</p>
+</div>
+
+<h2 id="takeaways">如果只记三件事</h2>
+
+<div class="rich-callout rich-callout--ok">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-check"></use></svg>
+  <div>
+    <span class="rich-callout__title">带走这三句</span>
+    <ul>
+      <li><strong>期货是锁价合同，不是股票。</strong>它有到期日、每天结算、带杠杆；保证金是押金，不是最大亏损。</li>
+      <li><strong>先算亏多少，再想赚多少。</strong>一手黄金 79 万名义价值、14–16 万保证金；1% 波动就是 7,900 元。数字算不清，就不要下单。</li>
+      <li><strong>先仿真、再 1 手、永远止损。</strong>一周走完开户到结算单的流程，比急着实盘更有价值。</li>
+    </ul>
+  </div>
+</div>
+
+<p><strong>下一步：</strong>如果只是想跟金价，打开股票账户看看 518880/159934；如果真想体验期货，先找一家持牌期货公司开仿真账户，把 SI2706 或 PS2706 的合约读一遍，然后按「一周行动计划」走一遍。不急着入金。</p>
+
+<div class="rich-callout rich-callout--warn">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">免责声明</span>
+    <p>本文是交易机制与流程的科普笔记，不构成任何投资建议。期货杠杆高，亏损可能超过本金；极端行情可能穿仓并产生追偿。规则、保证金、涨跌停、手续费都会随市场调整，下单前请以交易所和期货公司最新公告为准。文中所有价格、保证金和算例均为 2026-12-11 附近的教学口径，不是报价，也不是操作指令。</p>
+  </div>
+</div>
+
+<details class="rich-details">
+  <summary>规则与数据来源（点击展开）</summary>
+  <ul>
+    <li>上期所黄金期货合约：<a href="https://www.shfe.com.cn/products/futures/metal/ferrousandpreciousmetal/au_f/" rel="noopener">shfe.com.cn</a></li>
+    <li>中金所《交易者适当性制度管理办法》：<a href="http://www.cffex.com.cn/cn/ssxz/20191214/43081.html" rel="noopener">cffex.com.cn</a></li>
+    <li>广期所工业硅合约：<a href="http://www.gfex.com.cn/gfex/gyeg/sspz.shtml" rel="noopener">gfex.com.cn</a></li>
+    <li>广期所多晶硅合约：<a href="http://www.gfex.com.cn/gfex/djg/sspz.shtml" rel="noopener">gfex.com.cn</a></li>
+    <li>HKEX 美元黄金期货：<a href="https://www.hkex.com.hk/Products/Listed-Derivatives/Commodities/USD-Gold?sc_lang=en" rel="noopener">hkex.com.hk</a></li>
+    <li>HKEX 人民币黄金期货：<a href="https://www.hkex.com.hk/Products/Listed-Derivatives/Commodities/CNH-Gold?sc_lang=en" rel="noopener">hkex.com.hk</a></li>
+    <li>HKEX 恒指期货：<a href="https://www.hkex.com.hk/Products/Listed-Derivatives/Equity-Index/Hang-Seng-Index-(HSI)/Hang-Seng-Index-Futures?sc_lang=en" rel="noopener">hkex.com.hk</a></li>
+    <li>HKEX 小型恒指期货：<a href="https://www.hkex.com.hk/Products/Listed-Derivatives/Equity-Index/Hang-Seng-Index-(HSI)/Mini-Hang-Seng-Index-Futures?sc_lang=en" rel="noopener">hkex.com.hk</a></li>
+  </ul>
+  <p>原始学习笔记与教学页在 LLM Wiki，未搬运到博客；本文只保留机制说明、算例和文章内的小型计算器。</p>
+</details>
+
+<script>
+(function () {
+  var PRESETS = {
+    AU: { price: 790, unit: 1000, margin: 16 },
+    AG: { price: 10199, unit: 15, margin: 22 },
+    CU: { price: 92180, unit: 5, margin: 11 },
+    SN: { price: 308410, unit: 1, margin: 14 },
+    SI: { price: 8315, unit: 5, margin: 5 },
+    PS: { price: 33410, unit: 3, margin: 5 },
+    IF: { price: 4017, unit: 300, margin: 8 }
+  };
+
+  var productEl = document.getElementById('calc-product');
+  var priceEl = document.getElementById('calc-price');
+  var unitEl = document.getElementById('calc-unit');
+  var marginEl = document.getElementById('calc-margin');
+  var lotsEl = document.getElementById('calc-lots');
+  var valueEl = document.getElementById('calc-value');
+  var marginOutEl = document.getElementById('calc-margin-out');
+  var moveEl = document.getElementById('calc-move');
+  var leverageEl = document.getElementById('calc-leverage');
+
+  if (!productEl || !priceEl || !unitEl || !marginEl || !lotsEl ||
+      !valueEl || !marginOutEl || !moveEl || !leverageEl) {
+    return;
+  }
+
+  var nf = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 });
+
+  function readNumber(el) {
+    var value = parseFloat(el.value);
+    return isFinite(value) && value >= 0 ? value : NaN;
+  }
+
+  function money(value) {
+    if (!isFinite(value) || value < 0) return '—';
+    if (value >= 100000000) return '¥ ' + nf.format(value / 100000000) + ' 亿';
+    if (value >= 10000) return '¥ ' + nf.format(value / 10000) + ' 万';
+    return '¥ ' + nf.format(Math.round(value));
+  }
+
+  function calc() {
+    var price = readNumber(priceEl);
+    var unit = readNumber(unitEl);
+    var marginPct = readNumber(marginEl);
+    var lots = parseInt(lotsEl.value, 10);
+
+    if (!isFinite(lots) || lots < 1) lots = NaN;
+
+    var valid = isFinite(price) && isFinite(unit) && isFinite(marginPct) &&
+      isFinite(lots) && marginPct > 0;
+
+    if (!valid) {
+      valueEl.textContent = '—';
+      marginOutEl.textContent = '—';
+      moveEl.textContent = '—';
+      leverageEl.textContent = '—';
+      return;
+    }
+
+    var contractValue = price * unit * lots;
+    var marginAmount = contractValue * marginPct / 100;
+    var onePercent = contractValue * 0.01;
+    var leverage = 100 / marginPct;
+
+    valueEl.textContent = money(contractValue);
+    marginOutEl.textContent = money(marginAmount);
+    moveEl.textContent = money(onePercent);
+    leverageEl.textContent = Number(leverage.toFixed(2)) + '×';
+  }
+
+  productEl.addEventListener('change', function () {
+    var preset = PRESETS[productEl.value];
+    if (!preset) return;
+    priceEl.value = preset.price;
+    unitEl.value = preset.unit;
+    marginEl.value = preset.margin;
+    calc();
+  });
+
+  [priceEl, unitEl, marginEl, lotsEl].forEach(function (el) {
+    el.addEventListener('input', calc);
+    el.addEventListener('change', calc);
+  });
+
+  calc();
+})();
+</script>

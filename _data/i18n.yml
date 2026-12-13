@@ -28,6 +28,7 @@ en:
     menu_open: Open menu
     menu_close: Close menu
     toc: On this page
+    toc_close: Close table of contents
     copy: copy
     copied: copied
     reading_time: min
@@ -74,6 +75,9 @@ en:
     archived_note: "This is a historical note from 2018-2020, kept for reference."
     archived_merged: "This note has been merged into"
     merged_target: "the consolidated note"
+    ai_badge: "AI-generated"
+    ai_disclosure_title: "AI-generated content"
+    ai_disclosure: "Generated with AI and edited by hand. Verify facts and citations against the original sources."
   legacy:
     badge: Archive
     merged: Merged
@@ -127,6 +131,7 @@ zh:
     menu_open: 打开菜单
     menu_close: 关闭菜单
     toc: 本页目录
+    toc_close: 关闭目录
     copy: 复制
     copied: 已复制
     reading_time: 分钟
@@ -173,6 +178,9 @@ zh:
     archived_note: "这是一篇 2018–2020 年的历史笔记，保留作参考。"
     archived_merged: "这篇笔记已合并到"
     merged_target: "合并后的文章"
+    ai_badge: "AI 生成"
+    ai_disclosure_title: "AI 生成内容"
+    ai_disclosure: "本文由 AI 生成并经人工整理，事实与引用请以原始来源为准。"
   legacy:
     badge: 历史
     merged: 已合并

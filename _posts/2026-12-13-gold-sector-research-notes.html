@@ -1,0 +1,705 @@
+---
+layout: html-post
+title: "金价跌了 14.7%，黄金股为什么能差 69 个百分点？——黄金板块研究笔记"
+date: 2026-12-13
+author: Tong
+description: "从 16 个标的、2015 年以来的数据出发，拆开黄金产业链：上游矿企、下游珠宝、ETF 是三种生意；7 条质量指标、正常化 PE、三情景估值，附 2026 年 69 个百分点分化的案例。数据截至 2026-12-10，AI 整理，仅供学习，不构成投资建议。"
+lang: zh
+tags: [投资, 黄金, 量化]
+series: 投研笔记
+series_order: 1
+featured: true
+catalog: true
+ai_generated: true
+ai_note: "本文由 AI（Claude）根据 LLM Wiki 的黄金板块研究笔记整理，经作者编辑；数据截至 2026-12-10，仅供个人学习，不构成任何投资建议。关键来源见文末。"
+---
+
+<div class="rich-callout rich-callout--info">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-info"></use></svg>
+  <div>
+    <span class="rich-callout__title">读前 30 秒</span>
+    <p><strong>这篇是什么：</strong>一份黄金板块研究笔记的整理版。它把 16 个标的、2015 年以来的数据拆开，看看「黄金板块」下面到底有几种生意。</p>
+    <p><strong>你会学到：</strong>为什么同是黄金股，2026 年首尾能差 69 个百分点；7 条质量指标怎么用；<abbr class="rich-term" title="滚动十二个月，用最近四个季度代替年度数据">TTM</abbr> <abbr class="rich-term" title="市盈率 = 股价 ÷ 每股收益">PE</abbr> 和正常化 PE 为什么结论相反；三情景估值和 10 年 IRR 在说什么；哪些数据不能直接比。</p>
+    <p><strong>需要什么前置知识：</strong>没有。遇到缩写会解释，文末有「名词小抄」。</p>
+    <p><strong>可以跳过：</strong>具体的公司数字、统计检验细节。先看每节末尾的「一句话人话」，也能拿到主线。</p>
+  </div>
+</div>
+
+<div class="rich-hero">
+  <p class="rich-hero__eyebrow">黄金板块研究笔记 · 数据截至 2026-12-10</p>
+  <div class="rich-hero__stats">
+    <div class="rich-stat">
+      <span class="rich-stat__value">69pp</span>
+      <span class="rich-stat__label">2026 年 13 只黄金股首尾收益差</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">16 个</span>
+      <span class="rich-stat__label">研究标的：13 只股票 + 3 只 <abbr class="rich-term" title="交易所交易基金">ETF</abbr>（交易所交易基金）</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">9.4x → 21.3x</span>
+      <span class="rich-stat__label">紫金矿业：滚动 PE → 正常化 PE</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">5.61%</span>
+      <span class="rich-stat__label">紫金 10 年期望 <abbr class="rich-term" title="内部收益率：把未来现金流折现后，让现值等于投入成本的年化回报">IRR</abbr>（折现率 8%）</span>
+    </div>
+  </div>
+</div>
+
+<h2 id="divergence-2026">一、同是黄金股，2026 年首尾差了 69 个百分点</h2>
+
+<p>先做一个思想实验。2026 年第一个交易日，你拿 100 块钱，等额买入黄金板块里的任意一只股票，到 12 月 10 日收盘，结果可能从 67 块到 136 块不等。这不是杠杆，也不是期权，就是同一句「看好黄金」下的不同选择。</p>
+
+<table>
+  <thead>
+    <tr><th>标的</th><th>环节</th><th>2026 年至今</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>四川黄金</td><td>上游矿企</td><td>+36.0%</td></tr>
+    <tr><td>赤峰黄金</td><td>上游矿企</td><td>+33.0%</td></tr>
+    <tr><td>山金国际</td><td>上游矿企</td><td>+7.2%</td></tr>
+    <tr><td>周大生</td><td>下游珠宝</td><td>+6.2%</td></tr>
+    <tr><td>菜百股份</td><td>下游珠宝</td><td>+5.7%</td></tr>
+    <tr><td>老凤祥</td><td>下游珠宝</td><td>-14.8%</td></tr>
+    <tr><td>黄金 ETF 518880</td><td>ETF</td><td>-17.1%</td></tr>
+    <tr><td>潮宏基</td><td>下游珠宝</td><td>-18.6%</td></tr>
+    <tr><td>紫金矿业</td><td>上游矿企</td><td>-23.1%</td></tr>
+    <tr><td>山东黄金</td><td>上游矿企</td><td>-32.7%</td></tr>
+    <tr><td>伦敦金 <abbr class="rich-term" title="伦敦金，国际金价的美元报价">XAU</abbr></td><td>基准</td><td>-14.7%</td></tr>
+    <tr><td>上海金 <abbr class="rich-term" title="上海黄金交易所现货金，人民币/克，纯度 99.99%">Au99.99</abbr></td><td>基准</td><td>-16.8%</td></tr>
+  </tbody>
+</table>
+
+<p>先解释两个词。<abbr class="rich-term" title="Year-to-Date，年初至今">YTD</abbr>（年初至今）以上一年最后一个交易日收盘为基期，本笔记统一用 2025-12-31 收盘，不混用另一种基期。pp 是百分点（percentage point），两个百分比直接相减，不是「涨了 69%」。另一只黄金 ETF 159934 是 -17.0%，和 518880 几乎一样。</p>
+
+<p>然后别被 69 个百分点吓到。它是「最高减最低」：+36.0% 减 -32.7% 等于 68.7，约 69 个百分点。它描述的是选择的极端差，不是典型体验。13 只个股的<strong>中位数是 -11.1%，均值是 -3.7%</strong>。中位数是把 13 个收益从低到高排队、取中间那个；均值是加起来除以 13。均值比中位数好，是因为四川 +36.0%、赤峰 +33.0% 两个大正数把平均数拉高了。中位数更能代表「随便买一只」的典型结果。</p>
+
+<p>用 100 块来想：四川黄金年末约 136 块，山东黄金约 67 块，差 69 块；而中位数那只约 89 块。<strong>69 个百分点是「选对和选错」的差距，不是「板块整体」的涨跌。</strong>只看首尾，很容易得出相反结论；把中位数和均值放在一起，才知道大多数在中间。</p>
+
+<p>那为什么差这么多？因为金价只是金矿股的一个变量。另外三个变量是<strong>产量、成本、控制权/估值</strong>：山东是产量失速加成本上升，赤峰是控制权变更带来事件溢价，紫金量利齐升但股价仍随金价回撤，老凤祥则面对高金价、税政和需求收缩。后面几节展开。</p>
+
+<figure class="rich-figure">
+  <img src="/img/2026/gold/sector_returns.png" alt="黄金产业链 16 个标的从 2015 年起的复权净值曲线，终点为 2026-12-10" width="1400" height="700" loading="lazy" decoding="async">
+  <figcaption>黄金产业链 16 个标的的复权净值（2015=100）。来源：本地研究数据，数据截至 2026-12-10。</figcaption>
+</figure>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>同一个班，有人考 136，有人考 67，平均 96，中位数 89。69 分是第一名和最后一名之差，不是这个班的平均水平。</p>
+</div>
+
+<h2 id="three-businesses">二、把黄金板块拆成三种生意</h2>
+
+<p>把「黄金板块」四个字拆开，你会看到三种完全不同的生意。它们都跟黄金有关，但赚钱方式、对金价的敏感度、该看的指标都不一样。用同一套 PE 去比，就像用体重去评价一个篮球运动员和一个相扑选手。</p>
+
+<div class="rich-grid rich-grid--3">
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-gold"></use></svg></span>
+    <h3 class="rich-card__title">上游矿企</h3>
+    <p>利润 ≈ 金价 × 产量 − 成本。金价涨 10%，成本不变时利润可能涨得更多；金价跌 10%，利润也可能跌得更多。这叫经营杠杆。2026 年上游分化最大：四川 +36.0%，山东 -32.7%。</p>
+    <span class="rich-card__meta">看产量、成本、品位、储量</span>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-scale"></use></svg></span>
+    <h3 class="rich-card__title">下游珠宝</h3>
+    <p>赚的是品牌、渠道和存货周转的钱。金价涨，短期存货有账面收益，但终端克重需求会被压制，加盟商补库更谨慎；金价跌，存货又可能减值。它不是「金价的放大器」，更像「黄金价格的消费者生意」。</p>
+    <span class="rich-card__meta">看同店、门店、毛利率、库存</span>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-chart"></use></svg></span>
+    <h3 class="rich-card__title">工具：黄金 ETF</h3>
+    <p>黄金 ETF 直接跟踪上海金，和 Gold 价格的敏感度接近 1:1，波动远小于金矿股。黄金股 ETF 是一篮子黄金产业股票，介于两者之间，但仍然高波动。它们是「表达观点」的工具，不是「经营公司」的生意。</p>
+    <span class="rich-card__meta">看跟踪误差、费率、溢价</span>
+  </div>
+</div>
+
+<p>上游和下游的差别最容易被忽略。上游是「价格接受者 + 成本控制」：金价由全球市场定，公司能做的是多挖、少花、别出事。下游是「品牌 + 渠道 + 周转」：金价只是原材料成本，真正决定利润的是终端卖不卖得动、加盟商愿不愿补库、存货周转快不快。所以上游看 AISC（全维持成本，All-in Sustaining Cost：挖一盎司或一克黄金并维持矿山运转的全部现金支出），下游看同店销售和毛利率，不能用同一个 PE 口径。</p>
+
+<h3 id="consumption-shift">需求在从「首饰」转向「金条」</h3>
+
+<p>2026 年前三季度，中国黄金消费 684.623 吨，同比 +0.28%，看起来总量没变；但结构变了：<strong>首饰 178.612 吨（-33.86%），金条金币 444.576 吨（+26.26%）</strong>。2025 年已经是这个趋势：首饰 363.8 吨（-31.61%），金条金币 504.2 吨（+35.14%），金条金币首次超过首饰。</p>
+
+<p>高金价加上 2025-11-01 起的黄金税政——首饰等非投资用途黄金的进项抵扣率从 13% 降到 6%，投资性金条即征即退——把需求从「戴」推向「藏」。这对老凤祥这种加盟批发、首饰占比高的模式不利；对菜百这种投资金条占比高的模式相对有利。2026 年下游内部也分化：周大生 +6.2%、菜百 +5.7%，而潮宏基 -18.6%、老凤祥 -14.8%。</p>
+
+<details class="rich-details">
+  <summary>展开：为什么金矿股是「带杠杆的金价」？</summary>
+  <p>假设一克金的售价 800 元，全部维持成本 300 元，毛利 500 元。金价涨 10% 到 880 元，成本不变，毛利 580 元，涨 16%；金价跌 10% 到 720 元，毛利 420 元，跌 16%。收入只动 10%，利润动 16%，这就是经营杠杆。现实里成本也会动（权益金、人工、品位、汇率），所以杠杆倍数不是固定的；产量下滑时，固定成本摊到更少的克数上，利润会被两头挤。</p>
+</details>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>矿企像果农：收成（产量）× 果价（金价）− 成本；金店像商场柜台：看人流、品牌和库存周转；ETF 像影子：金价动多少，它大致动多少。</p>
+</div>
+
+<h2 id="quality-screen">三、7 条硬指标：先体检，再深研</h2>
+
+<p>看公司最容易犯的错，是先听故事再找数字。研究报告的做法反过来：先用 7 条硬指标做一次「体检」，把明显不健康的公司标出来，再决定要不要深研。这 7 条不是估值模型，而是过滤噪音的筛子。</p>
+
+<h3 id="seven-thresholds">七条门槛</h3>
+
+<table>
+  <thead>
+    <tr><th>#</th><th>指标</th><th>门槛</th><th>人话</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>10 年平均 <abbr class="rich-term" title="净资产收益率 = 归母净利 ÷ 净资产">ROE</abbr></td><td>≥ 8%</td><td>用股东的钱赚钱的效率，长期别低于社会平均回报。ROE 是净资产收益率（Return on Equity）。</td></tr>
+    <tr><td>2</td><td>5 年累计 <abbr class="rich-term" title="自由现金流 = 经营现金流 − 资本开支">FCF</abbr></td><td>≥ 0</td><td>五年下来，真正能拿走的现金不能是负的。FCF 是自由现金流（Free Cash Flow）。</td></tr>
+    <tr><td>3</td><td>利息覆盖</td><td>≥ 2x</td><td>经营利润至少是利息的两倍，别让利息把利润吃掉。</td></tr>
+    <tr><td>4</td><td>5 年平均毛利率</td><td>≥ 15%</td><td>卖东西的毛利不能太薄；太低说明没有定价权或成本优势。</td></tr>
+    <tr><td>5</td><td>5 年 <abbr class="rich-term" title="经营现金流：主营业务实际收到的现金">OCF</abbr> / 净利</td><td>≥ 0.7</td><td>账上利润要有七成以上变成现金。OCF 是经营现金流（Operating Cash Flow）。</td></tr>
+    <tr><td>6</td><td>10 年平均净利率</td><td>≥ 5%</td><td>最后落到口袋里的利润不能太少。</td></tr>
+    <tr><td>7</td><td>5 年股本膨胀</td><td>≤ 20%</td><td>别老增发稀释老股东；送转不算经济稀释，但要单独看。</td></tr>
+  </tbody>
+</table>
+
+<h3 id="screen-matrix">六行筛选结果</h3>
+
+<p>完整表是 13 只股票 × 7 条，这里只留 6 行有代表性的结果。标签是「严格口径」：矿业扩产期 FCF 常为负、金价低谷期 ROE 和净利率会被压低；珠宝低毛利高周转是商业模式，不一定是烂公司。所以结果要配合周期和商业模式解释。</p>
+
+<table>
+  <thead>
+    <tr><th>公司</th><th>严格结果</th><th>没过的项目</th><th>一个记忆点</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>紫金矿业</td><td><span class="rich-pill rich-pill--ok">全过</span></td><td>—</td><td>10 年 ROE 18.3%，5 年 FCF +847 亿</td></tr>
+    <tr><td>赤峰黄金</td><td><span class="rich-pill rich-pill--ok">全过</span></td><td>—</td><td>毛利率 38.2%，OCF/净利 1.93</td></tr>
+    <tr><td>山金国际</td><td><span class="rich-pill rich-pill--ok">全过</span></td><td>—</td><td>ROE 11.9%，净利率 20.0%，负债率 18.6%</td></tr>
+    <tr><td>山东黄金</td><td><span class="rich-pill rich-pill--warn">3 项未过</span></td><td>ROE、FCF、净利率</td><td>10 年 ROE 7.2%，5 年 FCF -35 亿，净利率 3.2%</td></tr>
+    <tr><td>老凤祥</td><td><span class="rich-pill rich-pill--warn">2 项未过</span></td><td>毛利率、净利率</td><td>毛利率 8.3%，净利率 4.0%；但 ROE 19.5%，OCF/净利 2.01</td></tr>
+    <tr><td>西部黄金</td><td><span class="rich-pill rich-pill--danger">5 项未过</span></td><td>ROE、FCF、毛利率、净利率、稀释</td><td>10 年 ROE 3.9%，5 年 FCF -17 亿，5 年股本 +43%</td></tr>
+  </tbody>
+</table>
+
+<p>这里最重要的纪律是：<strong>7 条指标是「评价」，不是「入选门槛」。</strong>山东黄金 3 项未过，仍然留在样本里，因为它是「纯金龙头在产量失速时有多难看」的对照组。如果只留优等生，就看不到差生为什么差，也无法判断「资源好」和「生意好」是两回事。同理，老凤祥的 8.3% 毛利率、4.0% 净利率看起来不该过，但它的 ROE 19.5%、OCF/净利 2.01、5 年 FCF +185 亿，是典型的高周转薄利加盟模式；严格口径下 2 项未过，报告单独解释，没有给豁免——因为 ROE 19.5% 略低于 20% 的豁免门槛。</p>
+
+<details class="rich-details">
+  <summary>展开：为什么矿业在扩产期 FCF 常为负？</summary>
+  <p>FCF 等于经营现金流减去资本开支。矿山在扩建、深部开采或收购新项目时，资本开支会先花出去，经营现金流要过几年才跟上，所以 FCF 可能是负的。这不一定是坏事，但要看两点：钱花在哪里、项目回报率是否说得清。山东黄金 2023-2024 年 FCF 为 -23.3 亿和 -67.6 亿，主因是收购银泰黄金股权、西岭金矿探矿权和多个在建项目；这类支出要用「未来产量和成本能不能改善」来验证，不能只看当期数字。</p>
+</details>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>7 条指标像体检：血压、血糖、血脂。指标不好不代表这个人一定不能共事，但你知道该盯哪里。山东黄金留在样本里，是因为它是「反面教材」，不是「推荐」。</p>
+</div>
+
+<h2 id="pe-two-faces">四、低 PE 的两张脸：周期顶与盈利崩塌</h2>
+
+<p><abbr class="rich-term" title="市盈率 = 股价 ÷ 每股收益">PE</abbr>（市盈率，Price-to-Earnings）等于股价除以每股收益（<abbr class="rich-term" title="每股收益 = 归母净利 ÷ 股本">EPS</abbr>，Earnings per Share）。直觉是：按现在的利润，多少年回本。TTM 是滚动十二个月（Trailing Twelve Months），用最近四个季度代替年度数据，避免季节性和披露时滞。</p>
+
+<p>周期股的陷阱在于分母 E 是「当前周期的利润」。金价 2024-2026 年处于历史高位，矿企利润也被放大；用峰值利润算 PE，会显得很低。更保守的做法是把分母换成「2022-2025 年平均 EPS」，覆盖一轮小周期，得到<strong>正常化 PE</strong>。正常化 EPS 就是用几年平均利润算出的每股收益，避免被周期顶部的利润骗。</p>
+
+<h3 id="normalized-pe-table">把分母换掉，再看一遍</h3>
+
+<table>
+  <thead>
+    <tr><th>公司</th><th>现价（元）</th><th>TTM PE</th><th>正常化 PE</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>老凤祥</td><td>33.96</td><td>19.6x</td><td>9.3x</td></tr>
+    <tr><td>周大生</td><td>12.43</td><td>15.5x</td><td>11.9x</td></tr>
+    <tr><td>中国黄金</td><td>6.98</td><td>42.5x</td><td>16.5x</td></tr>
+    <tr><td>菜百股份</td><td>16.65</td><td>13.0x</td><td>17.2x</td></tr>
+    <tr><td>紫金矿业</td><td>25.16</td><td>9.4x</td><td>21.3x</td></tr>
+    <tr><td>中金黄金</td><td>19.32</td><td>13.5x</td><td>28.4x</td></tr>
+    <tr><td>湖南黄金</td><td>18.35</td><td>17.7x</td><td>32.3x</td></tr>
+    <tr><td>山金国际</td><td>25.77</td><td>19.2x</td><td>37.2x</td></tr>
+    <tr><td>赤峰黄金</td><td>41.30</td><td>27.6x</td><td>46.9x</td></tr>
+    <tr><td>山东黄金</td><td>25.29</td><td>29.4x</td><td>47.5x</td></tr>
+    <tr><td>西部黄金</td><td>23.45</td><td>16.4x</td><td>131.9x</td></tr>
+  </tbody>
+</table>
+
+<p>这张表最反直觉：上游矿企 TTM PE 9-29x，正常化 PE 却普遍在 21-47x（西部 131.9x 先放一边）；下游珠宝 TTM PE 13-42x，正常化 PE 反而在 9-17x。市场已经把「金价高位、矿企利润峰值」定价进去了，也把「珠宝需求低谷」定价进去了。<strong>低 PE 不是一类东西。</strong></p>
+
+<div class="rich-compare">
+  <div class="rich-compare__item">
+    <h3 class="rich-compare__title">周期顶的低 PE</h3>
+    <ul>
+      <li>TTM 分母是峰值利润，所以 PE 很低。</li>
+      <li>换成正常化利润，PE 立刻变高。</li>
+      <li>例子：紫金 9.4x → 21.3x。</li>
+      <li>看起来便宜，是因为利润在山上。</li>
+    </ul>
+  </div>
+  <div class="rich-compare__item">
+    <h3 class="rich-compare__title">盈利崩塌的低 PE</h3>
+    <ul>
+      <li>正常化分母是历史平均利润，所以 PE 很低。</li>
+      <li>但 TTM 利润还在往下掉，TTM PE 并不低。</li>
+      <li>例子：老凤祥 19.6x → 9.3x。</li>
+      <li>看起来便宜，是因为假设利润回到过去。</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="laofengxiang-trap">老凤祥：9.3 倍是「假设利润回去」</h3>
+
+<p>老凤祥是第二种的典型。2026 年前三季度营收 266.11 亿元（-44.6%）、归母净利 5.91 亿元（-58.9%）、Q3（第三季度）单季亏损 1.24 亿元；Q3 毛利率只有 5.22%；门店从 2025 年末的 5,355 家降到 2026-09 的 4,809 家，净关 546 家；存货 85.96 亿元，约为 2025 年归母净利的 4.9 倍。同期经营现金流 -14.14 亿元，短期借款 50.86 亿元（+94.2%）。</p>
+
+<p>所以 9.3x 不是「现在的老凤祥很便宜」，而是「如果老凤祥的利润回到 2022-2025 年的平均水平，现价对应 9.3 倍」。当前 TTM PE 是 19.6x，因为 TTM EPS 只有约 1.74 元，而正常化 EPS 是 3.64 元。<strong>低估值可能是盈利下行造成的，不是安全边际。</strong>报告当时的判断是：等门店和毛利率止跌，再看低 PE 是否成立。</p>
+
+<div class="rich-callout rich-callout--warn">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">分母不同，结论差很多</span>
+    <p>老凤祥的 9.3x 用的是 2022-2025 平均 EPS 3.64 元；如果换成 2016-2025 十年平均 EPS 3.04 元，同一股价对应 11.1x。9.3x 和 11.1x 都不是「真实 PE」，只是两种敏感性；引用时必须写清楚分母。类似的还有紫金：本表 21.3x 是 2022-2025 平均 EPS 1.18 元；券商情景口径的 10.8x 不能和它混用。</p>
+  </div>
+</div>
+
+<details class="rich-details">
+  <summary>展开：正常化 EPS 为什么用 2022–2025，而不是十年？</summary>
+  <p>2022-2025 覆盖了一轮小周期：2022 年金价相对低迷，2024-2025 年处于高位，能同时看到低谷和高峰。十年平均会被 2016-2020 年的低利润拉低，对已经扩产、资产结构变化的公司不公平。两种口径都看，作为敏感性，比只用一个数字更诚实。周期股的正常化没有唯一正确答案，重要的是知道自己在用什么假设。</p>
+</details>
+
+<figure class="rich-figure">
+  <img src="/img/2026/gold/drawdowns.png" alt="黄金产业链 16 个标的从各自历史高点的回撤柱状图，数据截至 2026-12-10" width="1400" height="700" loading="lazy" decoding="async">
+  <figcaption>16 个标的从各自高点的回撤（%）。回撤大不代表便宜，也不代表会反弹。</figcaption>
+</figure>
+
+<p>顺便看一眼回撤图。回撤只说明价格离过去的高点有多远，不说明利润和资产值多少钱；它是情绪指标，不是估值指标。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>低 PE 有两种：一种是「利润在山上」，一种是「利润在谷底」。看到低 PE，先问分母是哪一年的利润。</p>
+</div>
+
+<h2 id="four-companies">五、四家公司，四种答案</h2>
+
+<p>下面四家公司，不是四个买入候选，而是四种题型。每家只留 2-3 个数字和一句「它在报告里扮演什么角色」；细节留在原始深研报告里。</p>
+
+<div class="rich-grid rich-grid--2">
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-gold"></use></svg></span>
+    <h3 class="rich-card__title">紫金矿业：质量与估值的基准</h3>
+    <p>2026 年前三季度归母净利 575.26 亿元（+51.9%），矿产金 70 吨（+8%）；量利齐升，但股价仍随金价回撤。它在这份报告里是「质量全过 + 正常化 PE 最低」的矿企基准。</p>
+    <span class="rich-card__meta">TTM 9.4x · 正常化 21.3x · <abbr class="rich-term" title="市净率 = 股价 ÷ 每股净资产">PB</abbr> 3.21x · 10 年 IRR 5.61% @8%</span>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg></span>
+    <h3 class="rich-card__title">山东黄金：好资源，普通生意，贵价格</h3>
+    <p>2026 年前三季度矿产金 26.21 吨（-30.6%），Q3 归母 -3.63 亿元；全年指引从 ≥49 吨降到 36-38 吨，单位成本从 392 元/克升到约 450 元/克。它扮演「纯金龙头在产量失速时有多难看」的对照组。</p>
+    <span class="rich-card__meta">TTM 29.4x · 正常化 47.5x · PB 3.64x</span>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-flame"></use></svg></span>
+    <h3 class="rich-card__title">赤峰黄金：事件驱动大于盈利驱动</h3>
+    <p>Q3 归母 -41.8%，自产金 -30.2%，AISC +38.7%；全年指引 12.5-13 吨。紫金以 25.85% 持股入主，A 股受让价 41.36 元——股价上涨更多是控制权事件，不是盈利改善。</p>
+    <span class="rich-card__meta">TTM 27.6x · 正常化 46.9x · PB 6.18x（定增前）/ 3.8-4.0x（定增后）</span>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-book"></use></svg></span>
+    <h3 class="rich-card__title">老凤祥：低 PE 可能是盈利下行造成的</h3>
+    <p>2026 年前三季度营收 -44.6%、归母 -58.9%，Q3 亏损 1.24 亿元；存货 85.96 亿元。它扮演「历史正常化 PE 很诱人，但当前盈利仍在恶化」的样本。</p>
+    <span class="rich-card__meta">TTM 19.6x · 正常化 9.3x · PB 1.36x</span>
+  </div>
+</div>
+
+<p>四家公司都受金价影响，但权重完全不同：紫金的铜业务分散了金价风险；山东的成本和产量问题比金价更大；赤峰的价格里含着控制权溢价；老凤祥面对的是需求、税政和库存。放在一张表里比 PE，很容易得出错误结论。</p>
+
+<p>这里顺便解释几个词。<abbr class="rich-term" title="市净率 = 股价 ÷ 每股净资产">PB</abbr>（市净率，Price-to-Book）是股价除以每股净资产，直觉是「花多少钱买公司账面上的净资产」。<abbr class="rich-term" title="全维持成本：挖一盎司或一克黄金并维持矿山运转的全部现金支出">AISC</abbr>（全维持成本）前面已经出现；它和 PB 一起看，能避免只用利润判断周期股。赤峰的 PB 6.18x 是 H 股定增前口径，定增净筹约 91.8 亿港元后，pro-forma（按定增后股本调整）约 3.8-4.0x——同一个公司，换个分母就是另一种画面。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>四张卡片不是四个答案，是四种题型：优等生、偏科生、事件题、周期题。</p>
+</div>
+
+<h2 id="gold-environment">六、金价环境：逆风未散，但别把金价跌直接当金矿股跌</h2>
+
+<p>先看价格，再看一个容易搞混的统计问题。这里的所有行情都是 2026-12-10 收盘，YTD 基期是 2025-12-31。</p>
+
+<table>
+  <thead>
+    <tr><th>品种</th><th>12-10 收盘</th><th>2026 年至今</th><th>距 200 日均线</th><th>2026 高点</th><th>2026 低点</th><th>高点回撤</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>伦敦金 XAU（美元/盎司）</td><td>3,682.70</td><td>-14.7%</td><td>-14.5%</td><td>5,414.84（01-28）</td><td>3,534.64（11-20）</td><td>-34.7%</td></tr>
+    <tr><td>上海金 Au99.99（元/克）</td><td>811.01</td><td>-16.8%</td><td>-14.7%</td><td>1,243.02（01-29）</td><td>757.35（11-25）</td><td>-39.1%</td></tr>
+  </tbody>
+</table>
+
+<p>200 日均线（200DMA）是过去 200 个交易日收盘价的平均，常用来判断中期趋势；价格在均线下方，说明近一年的平均买入成本还没被收复。XAU 的 200 日均线约 4,310 美元，现价 3,682.70，距均线 -14.5%；上海金现价 811.01，距均线 -14.7%。两个市场都在均线下方，但都没跌破 11 月低点，属于「高位回落后反弹、趋势未确认反转」。</p>
+
+<p>宏观上有三股逆风。第一，10 年期 <abbr class="rich-term" title="美国通胀保值国债：本金随通胀调整，收益率是扣掉通胀后的实际利率">TIPS</abbr>（通胀保值国债）实际收益率约 2.81%-2.95%，11-19 拍卖 2.903%，为 2002 年 7 月以来最高。黄金不生息，实际利率越高，持有黄金的机会成本越大。第二，美联储 2026-12-09 加息 25bp 至 4.00%-4.25%，DXY（美元指数）约 104.57，接近年内高位。第三，A 股本身在 200 日均线下方：上证 3,652.71（-8.0% YTD，距均线 -6.9%）、沪深 300 4,016.95（-13.2%，-11.8%）、创业板指 2,339.31（-27.0%，-30.2%）。黄金股要同时面对金价和股市风险偏好；A 股弱修复时，股市本身也不帮忙。</p>
+
+<p>但也别把「金价跌」直接当「金矿股跌」。2026 年前三季度全球央行净购金 675 吨（同比 +6%），中国央行连续 25 个月增持；央行买盘是慢变量，不保证短期不跌，但它是长期中枢的支撑。短期看实际利率、美元和 ETF 资金，长期看官方储备和去美元化。两股力量方向相反，所以金价会在几个月里大起大落。</p>
+
+<h3 id="why-shanghai-falls-more">为什么上海金多跌了 2.1 个百分点</h3>
+
+<p>XAU 跌 14.7%，上海金跌 16.8%，差 2.1 个百分点。原因不是国内金价「更弱」，而是汇率。上海金 ≈ XAU ÷ 31.1035 × USD/CNY + 本地溢价。2025 年末 USD/CNY 约 7.02，2026-12-09 是 6.6758，人民币升值约 5%。美元金价下跌加上人民币升值，两件事叠加，人民币金价就多跌了一点。</p>
+
+<p>XAU 3,682.70 ÷ 31.1035 ≈ 118.4 美元/克；× 6.6758 ≈ 790.5 元/克。上海金 811.01 元/克，比「理论价」高约 2.6%，这就是上海溢价。A 股矿企的收入是人民币金价，所以汇率也是利润变量：人民币升值，哪怕 XAU 不跌，矿企收到的人民币也会变少。</p>
+
+<h3 id="sge-xau-leadlag">上海金是跟风，但跟的是隔夜那一棒</h3>
+
+<p>很多人有一个直觉：上海金是不是要「隔几天」才跟伦敦金？研究用 2016-12-19 到 2026-12-10 的日收益做了领先-滞后相关、回归和事件研究。结论是：跟风，但跟的是「隔夜那一棒」，不是「隔几天」。</p>
+
+<table>
+  <thead>
+    <tr><th>关系（日收益）</th><th>相关系数</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>上海金当日 vs 伦敦金同日</td><td>0.385</td></tr>
+    <tr><td>上海金当日 vs 伦敦金前一日</td><td><strong>0.588</strong></td></tr>
+    <tr><td>上海金当日 vs 伦敦金前两日</td><td>-0.023</td></tr>
+    <tr><td>上海金当日 vs 伦敦金前三日</td><td>-0.004</td></tr>
+  </tbody>
+</table>
+
+<p>同日相关性不高，是因为两个市场交易时间错开：伦敦/COMEX 的「当日收盘」发生在北京时间凌晨，上海金和 A 股在白天交易，所以上海金白天首先反映的是隔夜外盘，而不是当天尚未收盘的外盘。前两日、前三日相关性接近 0，说明不存在「隔几天才反应」的稳定滞后。</p>
+
+<p>回归也支持这个结论：上海金日收益 = 0.017% + 0.586 × 伦敦金前一日收益，t 值 38.2，R² 0.377。斜率 0.586 的意思是，伦敦金前一日动 1%，上海金当日平均动约 0.59%（还要叠加汇率和本地溢价）；R² 0.377 的意思是，伦敦金前一日能解释上海金约 38% 的日波动，剩下的来自本地因素。</p>
+
+<p>大波动之后会怎样？研究把伦敦金单日涨跌绝对值 ≥1.5% 定义为事件。大涨 ≥+1.5% 有 157 次，上海金下一交易日平均 +1.39%，92% 同向，之后 4 天累计 +0.40%；大跌 ≤-1.5% 有 147 次，下一交易日平均 -1.22%，88% 同向，之后 4 天累计 +0.12%。也就是说，上海金在下一个交易日就把大部分反应完了；之后再 4 天没有稳定的继续跌或反转。</p>
+
+<details class="rich-details">
+  <summary>展开：t 值和 R² 在说什么？</summary>
+  <p>t 值 38.2 表示「斜率不等于零」这件事在统计上非常确定，不是偶然；R² 0.377 表示模型只能解释约 38% 的波动，剩下 62% 来自汇率、国内溢价、节假日、央行购金、ETF 资金等。两个数字一起看：关系是真的，但不是全部。也不能把它当成无风险套利——上海金开盘的跳空已经反映了隔夜信息，等你能交易时，价格已经动了。</p>
+</details>
+
+<figure class="rich-figure">
+  <img src="/img/2026/gold/gold_vs_miners.png" alt="上海金 Au99.99 与 A 股金矿等权组合从 2017 年起的净值对比曲线，矿企波动更大" width="1400" height="700" loading="lazy" decoding="async">
+  <figcaption>上海金 Au99.99 与 A 股金矿等权组合（2017=100）。矿企的波动通常比金价更大。</figcaption>
+</figure>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>金价是背景音乐，不是开关。上海金第二天就把隔夜消息消化大半；矿企还要叠加产量、成本、汇率和 A 股情绪，所以「金价跌」不等于「金矿股同一天同幅度跌」。</p>
+</div>
+
+<h2 id="scenarios-irr">七、三情景与 10 年 IRR：现价都在中性情景之上</h2>
+
+<p>三情景不是预测，是把「如果」摆上桌：乐观、中性、悲观各一套假设，看现价对应哪一种。<abbr class="rich-term" title="情景假设：乐观/中性/悲观三套假设，不是预测，也不是目标价">情景假设</abbr>的价值不在「算得准」，而在「逼你把乐观和悲观都写下来」，避免只拿一个故事做决定。</p>
+
+<table>
+  <thead>
+    <tr><th>标的</th><th>现价（元）</th><th>3 年中性</th><th>3 年乐观</th><th>3 年悲观</th><th>10 年期望 IRR @8%</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>紫金矿业</td><td>25.16</td><td>21.1（-16%）</td><td>35.3（+40%）</td><td>10.3（-59%）</td><td>5.61%</td></tr>
+    <tr><td>山东黄金</td><td>25.29</td><td>9.6（-62%）</td><td>21.3（-16%）</td><td>3.3（-87%）</td><td>-0.25%</td></tr>
+    <tr><td>赤峰黄金</td><td>41.30</td><td>13.4（-68%）</td><td>24.6（-40%）</td><td>5.8（-86%）</td><td>-2.61%</td></tr>
+    <tr><td>老凤祥</td><td>33.96</td><td>23.2（-32%）</td><td>36.1（+6%）</td><td>11.9（-65%）</td><td>8.49%</td></tr>
+  </tbody>
+</table>
+
+<p><abbr class="rich-term" title="内部收益率：把未来现金流折现后，让现值等于投入成本的年化回报">IRR</abbr>（内部收益率）是把未来现金流折现后，让现值等于投入成本的年化回报；<abbr class="rich-term" title="现金流折现：把未来的钱按折现率换算成今天的价值">DCF</abbr>（现金流折现）就是那个「换算」的过程。10 年 IRR 是压力测试，不是预测：它假设 2036 年的利润和退出 PE，再倒推今天买入能拿到多少年化回报。</p>
+
+<p>四家现价都高于中性情景值。紫金的乐观情景还有 +40%，老凤祥乐观只有 +6%；山东和赤峰连乐观情景都低于现价。这就是「不对称」：不是不能涨，而是现价已经把比较好的情况预支了。报告当时的判断是「现在不是重仓时点」，不是「黄金永远不能碰」。</p>
+
+<p><strong>这些数是情景假设，不是目标价，也不是买卖建议。</strong>换一个金价、成本或退出 PE，结论会变；下面把假设摊开，方便你自己改。</p>
+
+<details class="rich-details">
+  <summary>展开：三情景和 10 年 IRR 的具体假设</summary>
+  <p>3 年情景以 2026E EPS 为起点（E 代表 estimated，预测值）：紫金 2.80、山东 0.80、赤峰 1.30、老凤祥 1.74。紫金年增速 +8%/-2%/-15%、目标 PE 10/8/6；山东 +10%/-5%/-20%、PE 20/14/8；赤峰 +8%/-5%/-18%、PE 15/12/8；老凤祥 +20%/+10%/-5%、PE 12/10/8。10 年情景的 2036 年利润：紫金 900/700/350 亿元、退出 PE 14/12/10；山东 110/80/30 亿元、15/12/8；赤峰 70/50/20 亿元、15/12/8；老凤祥 25/20/12 亿元、15/13/10。概率权重统一 30%/50%/20%，股息-稀释假设分别是 2%/1.5%/1%/3%。</p>
+</details>
+
+<h3 id="reverse-dcf">反过来问：现价隐含了什么</h3>
+
+<p>紫金当前市值约 6,626 亿元。如果要求 8% 年化、退出 PE 14x，2036 年利润要做到约 1,000 亿元；如果退出 PE 只有 10x，则要约 1,400 亿元。2025 年紫金归母净利 518 亿元，也就是说，现价隐含 2036 年利润是 2025 年的 2-2.7 倍。这不是不可能——公司有铜金产量规划——但绝不是「白送」。</p>
+
+<p>折现率也很敏感。紫金在 r=6% 时 10 年 IRR 是 9.89%，r=8% 时 5.61%，r=10% 时 2.67%；山东和赤峰在 6%-10% 区间内全部为负；老凤祥在 r=10% 时是 5.50%。所以报告说「结论对折现率敏感，但不能假装 5.61% 高于 8%」。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>情景不是算命，是看「如果好/中/坏，现价贵不贵」。现价都在中性情景之上，说明安全垫不厚；这不是说一定跌，而是说犯错的空间不大。</p>
+</div>
+
+<h2 id="position-falsification">八、仓位与证伪：判断可以错，仓位不能错</h2>
+
+<p>研究可以错，仓位不能错。报告对「金价短期方向」的置信度是「低」，对「估值算术」是「高」。你可以把数字算得很准，同时承认不知道下个月金价往哪走；既然方向不可知，就不能让一次判断错误变成组合的重伤。</p>
+
+<p>报告里的教学原则是：把黄金产业链当<strong>卫星仓位</strong>，不给单票过大的权重，分 3 批而不是一次打满，不用杠杆。这些是原则，不是操作指令；每个人的资金、期限和风险承受能力不同。</p>
+
+<p>为什么仓位这么重要？算一笔简单的账。假设单票占组合的一半，股价跌 40%，组合亏 20%；要从 -20% 回到原点，需要 +25%（因为 0.8 × 1.25 = 1）。如果单票只占十分之一，同样的 -40% 只让组合亏 4%，只需要 +4.2% 就能回本。判断一样错，仓位不同，结果是「轻伤」和「重伤」；亏 20% 要涨 25%，亏 50% 要涨 100%。</p>
+
+<p>这也是为什么报告说「现在不是重仓时点」：不是黄金永远不能碰，而是胜率和赔率都不够清楚时，先用小仓位观察，等信号。仓位不是对观点的表达，是对「我可能错」的定价。</p>
+
+<h3 id="five-falsifiers">五个证伪信号</h3>
+
+<p>判断要有被推翻的条件，否则就变成信仰。报告写下五个「如果发生，我可能错了」的信号：</p>
+
+<ol>
+  <li><strong>金价：</strong>XAU 重新站上 200 日均线（约 4,310 美元）并站稳 3 个月，或直接突破 4,500 美元——「金价在均线下方」的判断失效。</li>
+  <li><strong>矿企盈利：</strong>2026 年报利润超预期、AISC 下降、FCF 持续为正——「正常化利润」的假设可能偏保守。</li>
+  <li><strong>下游需求：</strong>老凤祥、周大生同店转正，门店净增，毛利率回升——「需求低谷」的判断失效。</li>
+  <li><strong>事件：</strong>赤峰与紫金的协同落地、山东集团注入显著增厚 EPS——事件驱动可能压过基本面。</li>
+  <li><strong>市场：</strong>沪深 300 站上 200 日均线、成交额持续放大——A 股全面修复可能先于基本面。</li>
+</ol>
+
+<div class="rich-callout rich-callout--info">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-info"></use></svg>
+  <div>
+    <span class="rich-callout__title">这是个人研究记录，不是操作指令</span>
+    <p>这一节的仓位原则来自报告当时的教学示例，不是给任何人的建议。同一条信息，不同的人会做出不同决定；重要的不是复制别人的仓位，而是知道自己为什么拿、拿多久、什么情况下认错。</p>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>判断是「我认为」，仓位是「我承受得起」。先想错的时候怎么办，再想对的时候赚多少。</p>
+</div>
+
+<h2 id="data-caliber">九、数据与口径：这篇笔记的可信度边界</h2>
+
+<p>最后讲数据。不是给结论背书，而是告诉你这篇笔记的边界在哪里。数据干净只说明「数字没抄错」，不说明「结论一定对」。</p>
+
+<div class="rich-kv">
+  <dt>数据区间</dt><dd>2015-01-01 至 2026-12-10，最后一个完整交易日</dd>
+  <dt>研究标的</dt><dd>16 个：13 只股票 + 3 只 ETF；晚上市标的从上市首日起</dd>
+  <dt>价格口径</dt><dd>每个标的存 3 套复权：不复权、前复权、后复权</dd>
+  <dt>数据检查</dt><dd>48 项：0 项失败，4 项警告（长期停牌缺口 130-220 天）</dd>
+  <dt>跨源抽检</dt><dd>21/21 个交易日偏差 0.00%</dd>
+  <dt>报告审计</dt><dd>15% 抽样；事实点按年报/公告复核，假设点不作事实</dd>
+</div>
+
+<h3 id="three-adjustments">三套复权价格，各回答一个问题</h3>
+
+<p>同一只股票，报告里存了三套价格，因为它们在回答不同问题。<strong>不复权</strong>是当天真实成交价，除权除息日会跳空；用来算当前市值、当前 PE。<strong>前复权</strong>以最新价为基准，把历史价格按分红送转回调；用来看历史位置、回撤、历史 PE 区间。<strong>后复权</strong>以上市首日为基准，把分红继续投资；用来算长期总回报和 CAGR（年化复合增长率）。</p>
+
+<p><abbr class="rich-term" title="把分红、送转造成的价格跳空抹平，分前复权/后复权/不复权">复权</abbr>就是把分红、送转造成的价格跳空抹平。比如 10 送 10，股价从 20 元变 10 元，不复权图看起来像跌了 50%，复权图是平滑的——股东并没有亏一半，只是股数翻倍了。关键纪律是：同一张表不能混用三套口径。本笔记的长期收益用后复权，当前 PE 用不复权，历史位置和回撤用前复权。</p>
+
+<h3 id="data-checks">48 项检查与 21 次抽检</h3>
+
+<p>16 个标的 × 3 套复权，48 项检查中 0 项失败、4 项警告。4 项警告是赤峰、山金、西部、潮宏基的长期<abbr class="rich-term" title="股票暂时不能交易；长期停牌会在行情数据里留下缺口">停牌</abbr>缺口，最长连续 130-220 天。这些是真实停牌，不是下载失败。</p>
+
+<p>跨源抽检 21/21 偏差 0.00%：腾讯、东财、Yahoo 三个来源，同一窗口的收盘价对得上。但这只证明「这几天、这三只」对得上，不能证明全历史都对，所以报告保留原始快照和抽样记录。另有 9 次单日跌幅超过 11%，其中 8 次经复权因子跳变确认是<abbr class="rich-term" title="送股、转增、拆股导致股本变化，交易所调整参考价；不复权价格会跳空">送转/除权</abbr>，不是真实下跌；潮宏基 2025-06-05 的 -11.27% 更像除息，标注为待确认。</p>
+
+<h3 id="caliber-limits">哪些数字不能直接比</h3>
+
+<p>这是全文最容易被忽略的一节。很多看起来精确的排名，其实是「假精确」。</p>
+
+<p><strong>第一，AISC 不能跨公司直接比。</strong>紫金用美元/盎司、100% 合并口径；山东用人民币/克的单位销售成本（含折旧摊销，但不是 AISC）；赤峰用人民币/克的公司口径 AISC，且不按权益折算。三个数字放在一张表里排名，就像用不同满分制的考试分数直接比高低。报告只在同口径内比较，不跨口径排名。</p>
+
+<p><strong>第二，储量不能直接比。</strong>JORC 与中国 GB/T 标准、资源量与储量、100% 与权益口径，都是不同的东西。赤峰的 105.76 吨是 JORC 储量、100% 项目口径，按权益约 84 吨；紫金的 1,996 吨是 GB/T 口径、100% 加联营；山东的 816.02 吨是 100% 口径、权益 737.43 吨。数字大小不等于资源好坏。</p>
+
+<p><strong>第三，A/H/B 双重定价不能混。</strong>紫金、山东、赤峰有 H 股，老凤祥有 B 股；正文的 PE/PB 多数按 A 价 × 总股本计算，H/B 折价会高估市值。赤峰、老凤祥另给了混合市值口径，但流动性、折价和汇率是另一回事。</p>
+
+<p><strong>第四，16 个标的是研究样本，不是推荐列表。</strong>它没有覆盖中游纯冶炼、黄金租赁、回收金、进口、上海金出库和港股珠宝（周大福、周生生、六福等），范围外的结论不能外推。报告也没有做完整的分部估值（把每块资产单独估值再加总），没有全量敏感性矩阵。</p>
+
+<p><strong>第五，AI 整理有边界。</strong>事实点（产量、营收、净利、PE/PB）按年报、公告和本地数据复核；假设点（3 年增速、目标 PE、10 年利润）是判断值，不作为事实。15% 抽样审计能发现抄错，但不能证明假设都合理。报告对事实置信度高，对金价方向和 10 年回报置信度低。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>数据干净，只说明「数字没抄错」，不说明「结论一定对」。口径不同的数字，放在一张表里就是假精确。</p>
+</div>
+
+<h2 id="checklist">十、把方法带走：七步检查清单</h2>
+
+<p>以后再看别的周期行业，可以把这七步当模板。每一步只问一个问题，答案用一句话写下来；写不出来，说明还没想清楚。</p>
+
+<ol class="rich-steps" role="list">
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">环境：顺风还是逆风？</h3>
+      <p>金价在 200 日均线上方还是下方？实际利率和美元在往哪走？先判断背景，不预测点位。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">分类：它到底是哪种生意？</h3>
+      <p>矿企、珠宝还是 ETF？三种生意三套语言，别用一个 PE 比到底。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">质量：7 条硬指标过几条？</h3>
+      <p>先体检，再听故事；没过的项目要能解释，而不是忽略。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">估值：PE 的分母是什么？</h3>
+      <p>TTM 利润是不是周期顶？正常化 PE、PB、AISC 和现金流一起看。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">情景：现价对应哪一档？</h3>
+      <p>把乐观、中性、悲观写下来，看风险收益是否不对称。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">信号：什么情况说明我错了？</h3>
+      <p>提前写证伪条件，别等亏钱以后才找理由。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">仓位：错了会有多疼？</h3>
+      <p>先算最大回撤对组合的影响，再决定拿多少；仓位是最后一道风控。</p>
+    </div>
+  </li>
+</ol>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>七步不是七道公式，是把「感觉便宜」拆成可以复查的问题。</p>
+</div>
+
+<div class="rich-callout rich-callout--info">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-compass"></use></svg>
+  <div>
+    <span class="rich-callout__title">下一步可以看什么</span>
+    <p>如果你有原始笔记，先看 01 的「板块全景与质量筛选」、02 的「当前市场与金价环境」、07 的「投资判断与观点台账」；如果只想复习，先看三张图的图注，再翻文末的名词小抄。本文没有外链，所有数字都能在原始笔记里找到对应表。</p>
+  </div>
+</div>
+
+<h2 id="glossary">名词小抄</h2>
+
+<div class="rich-glossary">
+  <div class="rich-glossary__group">
+    <h3>估值</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">PE</span>
+      <p class="rich-glossary__def">市盈率 = 股价 ÷ 每股收益；直觉是「按现在的利润几年回本」。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">PB</span>
+      <p class="rich-glossary__def">市净率 = 股价 ÷ 每股净资产；花多少钱买公司账面上的净资产。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">EPS</span>
+      <p class="rich-glossary__def">每股收益 = 归母净利 ÷ 股本；每一股一年赚多少钱。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">正常化 EPS</span>
+      <p class="rich-glossary__def">用几年平均利润算出的每股收益，避免被周期顶部的利润骗。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">正常化 PE</span>
+      <p class="rich-glossary__def">用正常化 EPS 代替当年 EPS 算出的 PE；本笔记用 2022-2025 平均 EPS。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">IRR</span>
+      <p class="rich-glossary__def">内部收益率；把未来现金流折现后，让现值等于投入成本的年化回报。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">DCF</span>
+      <p class="rich-glossary__def">现金流折现；把未来的钱按折现率换算成今天的价值。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">情景假设</span>
+      <p class="rich-glossary__def">乐观/中性/悲观三套假设，不是预测，也不是目标价。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">200 日均线</span>
+      <p class="rich-glossary__def">过去 200 个交易日收盘价的平均；常用来判断中期趋势。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">YTD</span>
+      <p class="rich-glossary__def">年初至今（Year-to-Date）；本笔记以上一年最后一个交易日收盘为基期。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">溢价/折价</span>
+      <p class="rich-glossary__def">比「理论价」贵或便宜多少；上海溢价、A 股对 H 股溢价都是例子。</p>
+    </div>
+  </div>
+  <div class="rich-glossary__group">
+    <h3>财务</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">ROE</span>
+      <p class="rich-glossary__def">净资产收益率 = 归母净利 ÷ 净资产；用股东的钱赚钱的效率。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">FCF</span>
+      <p class="rich-glossary__def">自由现金流 = 经营现金流 − 资本开支；真正能拿走的现金。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">OCF</span>
+      <p class="rich-glossary__def">经营现金流；主营业务实际收到的现金。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">经营杠杆</span>
+      <p class="rich-glossary__def">成本相对固定时，收入小幅变化会让利润大幅变化。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">商誉</span>
+      <p class="rich-glossary__def">收购时多付的溢价；减值会吃掉利润。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">永续债</span>
+      <p class="rich-glossary__def">没有固定到期日的债；会计上可能计入权益，但利息仍要付。</p>
+    </div>
+  </div>
+  <div class="rich-glossary__group">
+    <h3>黄金市场</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">XAU</span>
+      <p class="rich-glossary__def">伦敦金，美元/盎司，国际金价的基准。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Au99.99</span>
+      <p class="rich-glossary__def">上海黄金交易所的现货金，人民币/克，纯度 99.99%。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">AISC</span>
+      <p class="rich-glossary__def">全维持成本；挖一盎司或一克金并维持矿山运转的全部现金支出，各公司口径不同。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">TIPS</span>
+      <p class="rich-glossary__def">美国通胀保值国债；收益率是扣掉通胀后的实际利率，也是黄金的机会成本。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">ETF</span>
+      <p class="rich-glossary__def">交易所交易基金；黄金 ETF 跟踪金价，黄金股 ETF 跟踪一篮子黄金股票。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">上海溢价</span>
+      <p class="rich-glossary__def">上海金相对「XAU ÷ 31.1035 × 汇率」的价差；受税、进口额度、国内供需影响。</p>
+    </div>
+  </div>
+  <div class="rich-glossary__group">
+    <h3>数据口径</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">复权</span>
+      <p class="rich-glossary__def">把分红、送转造成的价格跳空抹平；分前复权、后复权、不复权。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">停牌</span>
+      <p class="rich-glossary__def">股票暂时不能交易；长期停牌会在行情数据里留下缺口。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">送转/除权</span>
+      <p class="rich-glossary__def">送股、转增或拆股导致股本变化，交易所调整参考价；不复权价格会跳空。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">中位数/均值</span>
+      <p class="rich-glossary__def">中位数是排队取中间，均值是总和除以个数；极端值会拉高均值。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">首尾收益差/pp</span>
+      <p class="rich-glossary__def">最高收益减最低收益；pp 是百分点，两个百分比直接相减。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">样本</span>
+      <p class="rich-glossary__def">16 个标的是研究样本，不是推荐列表；范围外的结论不能外推。</p>
+    </div>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>名词小抄不是考试范围，是查字典用的；忘了就回来翻，不用硬背。</p>
+</div>
+
+<hr class="rich-divider">
+
+<h2 id="three-things">如果只记三件事</h2>
+
+<ul>
+  <li><strong>黄金板块不是一种生意。</strong>上游矿企、下游珠宝、ETF 三种逻辑；矿企看产量和成本，珠宝看同店、毛利和库存，ETF 看金价本身。</li>
+  <li><strong>低 PE 不等于便宜。</strong>周期顶的利润会把 PE 压低；先看正常化 PE、PB、AISC 和现金流，再问「这个利润能持续吗」。</li>
+  <li><strong>金价方向难预测，仓位和证伪条件更可控。</strong>先写清楚「什么情况说明我错了」，再决定拿多少仓位；判断可以错，仓位不能错。</li>
+</ul>
+
+<p>下一步：把三张图的图注再看一遍，然后用名词小抄抽查 5 个词；如果都能用自己的话解释，这篇笔记就真正读完了。</p>
+
+<div class="rich-callout rich-callout--warn">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">免责声明</span>
+    <p>这是个人学习笔记，不是投资建议，也不是任何证券的买卖推荐。数据截至 2026-12-10，价格、估值、公司基本面都会变化；引用前请回到原始报告、公司公告和交易所数据。投资有风险，决策需谨慎。</p>
+  </div>
+</div>

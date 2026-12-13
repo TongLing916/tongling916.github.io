@@ -1,0 +1,7 @@
+<aside class="notice notice--ai" id="ai-disclosure" role="note">
+  <svg class="rich-icon notice__icon" aria-hidden="true"><use href="#ri-sparkle"></use></svg>
+  <div class="notice__body">
+    <strong>{{ include.title | default: "AI 生成内容" }}</strong>
+    {{ include.note | markdownify }}
+  </div>
+</aside>

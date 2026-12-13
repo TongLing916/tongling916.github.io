@@ -27,19 +27,21 @@ python3 scripts/analyze_content.py   # optional, verbose inventory of the posts
 The lint must pass before a deploy. It checks that every post has a description,
 that no image is remote or missing, that alt text exists, that no single-dollar
 LaTeX is left in the prose, that headings start at `h2` without level jumps, and
-that every code fence declares a language.
+that every code fence declares a language. It now also scans `_posts/*.html`,
+raw `<img>`/`<iframe>` tags in Markdown posts, and iframe `title`/`loading`
+attributes.
 
 `scripts/migrate_content.py` is the idempotent migration that produced the current
-front matter (descriptions, series, image localisation). Running it again is a
-no-op unless new posts need the same normalisation.
+front matter (descriptions, series, image localisation). It is Markdown-only;
+HTML posts are not touched by it.
 
 ## Structure
 
 ```
-_includes/      head, nav, footer, post card, series navigation
-_layouts/       default, post, page
-_posts/         the notes (Markdown + front matter)
-assets/css/     main.css (design system), syntax.css (Rouge tokens)
+_includes/      head, nav, footer, post card, series nav, ai-note, rich-icons
+_layouts/       default, post, html-post, page
+_posts/         the notes (Markdown or HTML, plus front matter)
+assets/css/     main.css (design system), rich.css (rich-post components), syntax.css
 assets/js/      site.js (interactions), hero-shader.js (WebGL), math.js (KaTeX)
 assets/fonts/   Inter, Space Grotesk, JetBrains Mono (woff2, OFL)
 assets/vendor/  vendored KaTeX
@@ -81,6 +83,57 @@ featured: true       # optional; pins it to the home page
 - Images: `/img/...` keeps the build self-contained; remote URLs still work.
 - Code fences: a language is nice for highlighting; `text` for output samples.
 - Headings: start at `h2` and the table of contents builds itself (3+ headings).
+
+## Post formats
+
+1. **Markdown post** (default): `_posts/YYYY-MM-DD-slug.md`, `layout: post`.
+2. **Rich Markdown post**: add `rich: true` to the front matter; raw HTML blocks
+   and the `.rich-*` components work. Markdown inside a block element needs
+   `markdown="1"`; keep the opening tag at column 0 and leave a blank line before
+   Markdown content.
+3. **HTML post**: `_posts/YYYY-MM-DD-slug.html`, `layout: html-post`. The body is
+   raw HTML (no Markdown), but gets the normal post chrome, TOC, feed, search and
+   sitemap. Give article `<h2>`/`<h3>` an `id` so the TOC can find them. Liquid
+   still runs: use `{% raw %}` for literal `{{`/`{%`, or set
+   `render_with_liquid: false` in the front matter.
+4. **Standalone full HTML page** (future): a file with its own
+   `<head>/<style>/<script>` belongs in a static folder, not `_posts`; link to it
+   from a post. Not used on the site yet.
+
+HTML drafts work the same way: `_drafts/*.html` + `layout: html-post`, preview
+with `bundle exec jekyll serve --drafts`.
+
+## Rich components
+
+`assets/css/rich.css` is loaded only for `rich: true` and `html-post` pages. It
+provides: `.rich-hero`/`.rich-stat`, `.rich-grid`/`.rich-card`,
+`.rich-callout--info|warn|ok|danger`, `.rich-steps`/`.rich-step`,
+`.rich-compare`, `.rich-figure`, `.rich-cta`, `.rich-kv`, `.rich-pill`,
+`.rich-eli15`, `.rich-glossary`, `.rich-term`, `.rich-details`, `.rich-quote`,
+`.rich-divider` and `.rich-calc`.
+
+Icons are a hidden SVG sprite in `_includes/rich-icons.html`; use them with:
+
+```html
+<svg class="rich-icon" aria-hidden="true"><use href="#ri-info"></use></svg>
+```
+
+Available ids: `ri-sparkle`, `ri-gold`, `ri-chart`, `ri-scale`, `ri-shield`,
+`ri-warning`, `ri-check`, `ri-book`, `ri-compass`, `ri-flame`, `ri-calculator`,
+`ri-arrow-up-right`, `ri-info`, `ri-coins`, `ri-clock`, `ri-play`, `ri-x`.
+
+## AI disclosure
+
+Add these two fields to an AI-generated post:
+
+```yaml
+ai_generated: true
+ai_note: "本文由 AI（Claude）整理，经作者编辑；仅供个人学习，不构成投资建议。"
+```
+
+The layout renders an "AI 生成" badge and a disclosure box automatically;
+`ai_note` supports Markdown. Do not add a separate hand-written disclosure
+blockquote — it would duplicate the rendered one.
 
 `scripts/check_content.py` is advisory: it prints tips and exits 0. Use
 `--strict` if you want it to fail a release build.

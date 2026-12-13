@@ -5,11 +5,13 @@ layout: default
 {%- assign t = site.data.i18n[lang] -%}
 {%- if t == nil -%}{%- assign t = site.data.i18n.en -%}{%- endif -%}
 {%- assign active_posts = site.posts | where_exp: "p", "p.archived != true" -%}
+{%- assign word_source = page.content -%}
+{%- if page.layout == 'html-post' -%}{%- assign word_source = page.content | split: '<script' | first -%}{%- endif -%}
 {%- if lang == 'zh' -%}
-  {%- assign words = page.content | strip_html | size -%}
+  {%- assign words = word_source | strip_html | size -%}
   {%- assign minutes = words | divided_by: 400 | plus: 1 -%}
 {%- else -%}
-  {%- assign words = page.content | strip_html | number_of_words -%}
+  {%- assign words = word_source | strip_html | number_of_words -%}
   {%- assign minutes = words | divided_by: 220 | plus: 1 -%}
 {%- endif -%}
 {%- if lang == 'zh' -%}
@@ -19,6 +21,8 @@ layout: default
   {%- assign date_format = "%b %-d, %Y" -%}
   {%- assign tag_base = "/en/tags/" -%}
 {%- endif -%}
+{%- assign rich_post = false -%}
+{%- if page.rich or page.layout == 'html-post' -%}{%- assign rich_post = true -%}{%- endif -%}
 
 <header class="page-head post-head">
   <div class="wrap">
@@ -28,6 +32,14 @@ layout: default
       {%- endfor %}
     </nav>
     <h1>{{ page.title }}</h1>
+    {%- if page.ai_generated %}
+    <p class="post-flag">
+      <span class="badge badge--ai">
+        <svg class="rich-icon" aria-hidden="true"><use href="#ri-sparkle"></use></svg>
+        {{ t.post.ai_badge | default: "AI 生成" }}
+      </span>
+    </p>
+    {%- endif %}
     {%- if page.subtitle %}<p>{{ page.subtitle }}</p>{% endif %}
     <div class="hero__meta">
       <span><b>{{ page.date | date: date_format }}</b>{{ t.post.published }}</span>
@@ -41,6 +53,13 @@ layout: default
 <div class="article">
   <div class="wrap article__layout">
     <main id="main">
+      {%- if page.catalog %}
+      <button class="toc-fab" type="button" data-toc-toggle aria-expanded="false" aria-controls="post-toc" aria-label="{{ t.ui.toc }}" title="{{ t.ui.toc }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"></path>
+        </svg>
+      </button>
+      {%- endif %}
       {%- if page.archived %}
       <p class="notice notice--archive">
         {%- if page.merged_into %}
@@ -51,7 +70,11 @@ layout: default
         {%- endif %}
       </p>
       {%- endif %}
-      <article class="prose" data-content>
+      {%- if page.ai_generated %}
+      {%- assign ai_note = page.ai_note | default: t.post.ai_disclosure -%}
+      {% include ai-note.html note=ai_note title=t.post.ai_disclosure_title %}
+      {%- endif %}
+      <article class="prose{% if rich_post %} prose--rich{% endif %}" data-content>
         {{ content }}
       </article>
 
@@ -98,9 +121,11 @@ layout: default
     </main>
 
     {%- if page.catalog %}
-    <aside aria-label="{{ t.ui.toc }}">
+    <div class="toc-backdrop" data-toc-backdrop aria-hidden="true" hidden></div>
+    <aside id="post-toc" aria-label="{{ t.ui.toc }}">
       <nav class="toc" data-toc data-label="{{ t.ui.toc }}">
         <p class="toc__title">{{ t.ui.toc }}</p>
+        <button class="toc__close" type="button" data-toc-close aria-label="{{ t.ui.toc_close | default: t.ui.menu_close }}">&times;</button>
       </nav>
     </aside>
     {%- endif %}

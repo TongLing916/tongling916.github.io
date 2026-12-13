@@ -7,19 +7,23 @@
   {%- assign card_date = p.date | date: "%Y.%m.%d" -%}
 {%- endif -%}
 {%- assign card_lang = p.lang | default: site.lang | default: 'en' -%}
+{%- assign card_source = p.content -%}
+{%- if p.layout == 'html-post' -%}{%- assign card_source = p.content | split: '<script' | first -%}{%- endif -%}
 {%- if card_lang == 'zh' -%}
-  {%- assign words = p.content | strip_html | size -%}
+  {%- assign words = card_source | strip_html | size -%}
   {%- assign minutes = words | divided_by: 400 | plus: 1 -%}
 {%- else -%}
-  {%- assign words = p.content | strip_html | number_of_words -%}
+  {%- assign words = card_source | strip_html | number_of_words -%}
   {%- assign minutes = words | divided_by: 220 | plus: 1 -%}
 {%- endif -%}
 <article class="card{% if include.featured %} card--featured{% endif %}" data-reveal>
   <div class="card__kicker">
+    {%- if p.ai_generated %}
+    <span class="badge badge--ai"><svg class="rich-icon" aria-hidden="true"><use href="#ri-sparkle"></use></svg>{{ t.post.ai_badge | default: "AI" }}</span>
+    <span>·</span>
+    {%- endif %}
     <span>{{ card_date }}</span>
     {%- if p.series %}<span>·</span><span>{{ p.series }}</span>{% endif %}
-    <span>·</span>
-    <span>{{ minutes }} {{ t.ui.reading_time }}</span>
   </div>
   <a href="{{ p.url | prepend: site.baseurl }}">
     <h3 class="card__title">{{ p.title }}</h3>
@@ -29,7 +33,8 @@
     {%- for tag in p.tags limit: 2 %}
     <span>#{{ tag }}</span>
     {%- endfor %}
-    <a class="card__arrow" href="{{ p.url | prepend: site.baseurl }}" aria-label="Read {{ p.title }}">
+    <span class="card__time">{{ minutes }} {{ t.ui.reading_time }}</span>
+    <a class="card__arrow" href="{{ p.url | prepend: site.baseurl }}" aria-label="{{ p.title }}">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
         <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"></path>
       </svg>

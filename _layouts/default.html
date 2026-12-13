@@ -6,6 +6,7 @@
 {% include head.html lang=lang t=t %}
 <body>
   {%- assign asset_v = site.time | date: "%s" -%}
+  {% include rich-icons.html %}
   <a class="skip-link" href="#main">{{ t.ui.skip | default: "Skip to content" }}</a>
   <div class="progress" data-progress aria-hidden="true"></div>
 
