@@ -13,6 +13,7 @@
   <div class="wrap">
     <main id="main">
       {%- assign archived = site.posts | where: "archived", true -%}
+      {%- assign archived = archived | where: "lang", lang -%}
       {%- assign years = archived | group_by_exp: "post", "post.date | date: '%Y'" %}
       {%- for year in years %}
       <section aria-labelledby="ly{{ year.name }}">

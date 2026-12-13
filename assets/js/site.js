@@ -446,7 +446,11 @@
         results.appendChild(hint);
         return;
       }
+      var pageLang = doc.documentElement.lang || "en";
       var hits = (index || [])
+        .filter(function (item) {
+          return (item.lang || "en") === pageLang;
+        })
         .map(function (item) {
           return { item: item, s: score(item, q) };
         })

@@ -13,6 +13,7 @@
   <div class="wrap">
     <main id="main">
       {%- assign active_posts = site.posts | where_exp: "p", "p.archived != true" -%}
+      {%- assign active_posts = active_posts | where: "lang", lang -%}
       {%- assign series_groups = active_posts | group_by: "series" -%}
       {%- assign count = 0 -%}
       {%- for group in series_groups %}

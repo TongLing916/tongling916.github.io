@@ -1,6 +1,7 @@
 {%- assign lang = page.lang | default: site.lang | default: 'en' -%}
 {%- assign t = site.data.i18n[lang] | default: site.data.i18n.en -%}
 {%- assign active_posts = site.posts | where_exp: "p", "p.archived != true" -%}
+{%- assign active_posts = active_posts | where: "lang", lang -%}
 
 <header class="page-head">
   <div class="wrap">

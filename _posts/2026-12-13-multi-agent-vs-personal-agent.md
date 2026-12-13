@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "多 Agent 到底有没有必要？——2026 年的答案：分层，而不是二选一"
-date: 2026-12-13
+date: 2026-12-13 11:25:01 +0800
 author: Tong
 catalog: true
 tags:

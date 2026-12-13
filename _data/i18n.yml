@@ -50,6 +50,8 @@ en:
   sections:
     featured: Featured
     start: Start here
+    recent: Recent
+    recent_title: Latest notes
     foundation: Notes
     foundation_title: Technical notes
     series: Series
@@ -153,6 +155,8 @@ zh:
   sections:
     featured: 精选
     start: 从这里开始
+    recent: 最近
+    recent_title: 最近更新
     foundation: 笔记
     foundation_title: 技术笔记
     series: 系列

@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "企业技能分发与身份治理——怎么把技能发给对的人"
-date: 2026-12-13
+date: 2026-12-13 11:46:00 +0800
 author: Tong
 catalog: true
 tags:
