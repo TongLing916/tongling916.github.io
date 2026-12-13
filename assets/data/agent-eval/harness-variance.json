@@ -1,0 +1,1 @@
+{"title":"同一个模型，换一个 harness，Final 分数差多少？","subtitle":"5 个 harness × 4 个模型的跨框架极差（百分点，pp）；论文 Table 4","type":"bar","source":"Niu et al., DuMateBench, arXiv:2608.26546, Table 2；数据截至 2026-12-13","categories":["Opus-4.8","GLM-5.2","GPT-5.5","DeepSeek-V4-Pro"],"series":[{"name":"跨 harness 极差（pp）","data":[27.27,13.72,12.39,4.63]}],"generatedAt":"2026-12-13"}

@@ -151,6 +151,30 @@ function check(name, ok, detail = '') {
   check('beverage: series nav 7/7', (await page.locator('.series-nav__count').innerText()).trim() === '7 / 7');
   check('beverage: AI badge', (await page.locator('.badge--ai').count()) >= 1);
 
+  // Agent evaluation + Skill evaluation article: rich post, three charts, series Agent 评测笔记 1/2
+  const agentEval = '/2026/12/13/agent-eval-dumatebench/';
+  await page.goto(BASE + agentEval, { waitUntil: 'networkidle' });
+  check('agent-eval: title', (await page.locator('h1').innerText()).includes('DuMateBench'));
+  check('agent-eval: three charts ready', (await page.locator('[data-chart-ready="true"]').count()) === 3,
+    String(await page.locator('[data-chart-ready="true"]').count()));
+  check('agent-eval: chart status clean', (await page.locator('[data-chart-status].is-error').count()) === 0);
+  check('agent-eval: TOC built', (await page.locator('[data-toc] a').count()) > 12,
+    String(await page.locator('[data-toc] a').count()));
+  check('agent-eval: series nav 1/2', (await page.locator('.series-nav__count').innerText()).trim() === '1 / 2');
+  check('agent-eval: AI badge', (await page.locator('.badge--ai').count()) >= 1);
+
+  // Agent memory evaluation article: rich post, three charts, series Agent 评测笔记 2/2
+  const agentMemory = '/2026/12/13/agent-memory-evaluation/';
+  await page.goto(BASE + agentMemory, { waitUntil: 'networkidle' });
+  check('agent-memory: title', (await page.locator('h1').innerText()).includes('记忆'));
+  check('agent-memory: three charts ready', (await page.locator('[data-chart-ready="true"]').count()) === 3,
+    String(await page.locator('[data-chart-ready="true"]').count()));
+  check('agent-memory: chart status clean', (await page.locator('[data-chart-status].is-error').count()) === 0);
+  check('agent-memory: TOC built', (await page.locator('[data-toc] a').count()) > 10,
+    String(await page.locator('[data-toc] a').count()));
+  check('agent-memory: series nav 2/2', (await page.locator('.series-nav__count').innerText()).trim() === '2 / 2');
+  check('agent-memory: AI badge', (await page.locator('.badge--ai').count()) >= 1);
+
   // mobile
   const mob = await ctx.newPage();
   await mob.setViewportSize({ width: 390, height: 844 });
@@ -193,6 +217,18 @@ function check(name, ok, detail = '') {
     document.documentElement.scrollWidth <= window.innerWidth + 1),
     await mob.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
   check('mobile beverage: charts ready', (await mob.locator('[data-chart-ready="true"]').count()) === 3,
+    String(await mob.locator('[data-chart-ready="true"]').count()));
+  await mob.goto(BASE + agentEval, { waitUntil: 'networkidle' });
+  check('mobile agent-eval: no horizontal overflow', await mob.evaluate(() =>
+    document.documentElement.scrollWidth <= window.innerWidth + 1),
+    await mob.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
+  check('mobile agent-eval: charts ready', (await mob.locator('[data-chart-ready="true"]').count()) === 3,
+    String(await mob.locator('[data-chart-ready="true"]').count()));
+  await mob.goto(BASE + agentMemory, { waitUntil: 'networkidle' });
+  check('mobile agent-memory: no horizontal overflow', await mob.evaluate(() =>
+    document.documentElement.scrollWidth <= window.innerWidth + 1),
+    await mob.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
+  check('mobile agent-memory: charts ready', (await mob.locator('[data-chart-ready="true"]').count()) === 3,
     String(await mob.locator('[data-chart-ready="true"]').count()));
 
   // tags

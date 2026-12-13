@@ -1,0 +1,1057 @@
+---
+layout: html-post
+title: "Agent 评测与 Skill 评测怎么做？——从百度 DuMateBench 到一套可复用的评测设计"
+date: 2026-12-13 16:30:00 +0800
+author: Tong
+description: "从百度 DuMateBench 出发，拆 Agent 与 Skill 评测：数据准备、Docker 环境、三类扰动、0.3P+0.7J 指标、5×4 实验；对照 Anthropic、OpenAI、Google、Microsoft、NVIDIA；回答数据集多少条、要不要沙箱、评分标准怎么定；并覆盖企业查数、写作、法务合同审核 skill。"
+lang: zh
+tags: [AI, Agents, 评测, Benchmark, Skill]
+series: Agent 评测笔记
+series_order: 1
+featured: true
+catalog: true
+charts: true
+ai_generated: true
+ai_note: "本文由 AI（Claude）根据 arXiv 论文、官方文档、开源仓库、公开报道与 X 上的公开发言整理，经作者编辑；数据截至 2026-12-13。benchmark 数字、厂商口径与引用均已尽量标注来源；仅供个人学习，关键数字请回到原始论文与代码。"
+---
+
+<div class="rich-callout rich-callout--info">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-info"></use></svg>
+  <div>
+    <span class="rich-callout__title">读前 30 秒</span>
+    <p><strong>这篇是什么：</strong>一份 Agent 评测与 Skill 评测的实操手册。它以百度 DuMateBench 为案例，但不是 DuMateBench 软文：DuMateBench 大约占三分之一，其余是大厂怎么做、Skill 怎么测，以及“数据集多少条、环境怎么搭、要不要沙箱、评分标准怎么定”这些真问题。</p>
+    <p><strong>你会学到：</strong>为什么排行榜越来越不可信；DuMateBench 怎么把真实工作“倒带”成任务、怎么用 Docker 控环境、怎么注入三类扰动、怎么用 30% 检查表 + 70% Judge 打分；Stanford CS329Z 的“任务定义 + 评测协议”框架和 CMU 11-768 的 Harness→Eval 作业；Anthropic、OpenAI、Google、Microsoft、NVIDIA 各自的可抄作业；Skill 评测为什么必须测触发和 with/without 增量；企业内部查数、写作、法务/合同审核 skill 怎么设指标、建数据集、做权限和审计；以及一套从 20 条数据起步的最小评测方案。</p>
+    <p><strong>需要什么前置知识：</strong>没有。遇到 benchmark、harness、LLM-as-judge 这些词会解释，文末有名词小抄。</p>
+    <p><strong>可以跳过：</strong>DuMateBench 的具体表格和数字。先看每节末尾的“一句话人话”，也能拿到主线。</p>
+  </div>
+</div>
+
+<div class="rich-hero">
+  <p class="rich-hero__eyebrow">Agent 评测与 Skill 评测 · 数据截至 2026-12-13</p>
+  <div class="rich-hero__stats">
+    <div class="rich-stat">
+      <span class="rich-stat__value">200</span>
+      <span class="rich-stat__label">DuMateBench 的真实办公任务数</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">1,257</span>
+      <span class="rich-stat__label">原子检查数；另有 2,308 条 Judge rubric criteria</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">0.3P+0.7J</span>
+      <span class="rich-stat__label">Final 分数 = 30% 确定性检查 + 70% LLM Judge</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">20</span>
+      <span class="rich-stat__label">5 个 harness × 4 个模型的实验配置</span>
+    </div>
+  </div>
+</div>
+
+<h2 id="why-eval-breaks">一、为什么 Agent 评测突然不够用了</h2>
+
+<p>先看一个不那么直观的事实：一个模型在 SWE-bench Verified 上能拿 80 分，不代表它能帮你把一份 20 页的行业报告做完、把 Excel 里的公式修对、把 PPT 导到指定目录。Agent 评测和模型评测，评的从来不是同一个东西。</p>
+
+<p>2026 年，这个问题变得更尖锐。几个标志性事件：</p>
+
+<ul>
+  <li><strong>SWE-bench Verified 被广泛认为饱和，且有污染争议。</strong>它仍然是代码 agent 的重要基准，但“刷到 80% 以上”已经不能区分前沿模型；Epoch AI 对多数 agent benchmark 给出过“flawed”的评价。</li>
+  <li><strong>Terminal-Bench 4.1 把 grader 加固提上台面。</strong>旧版里有大量“按未声明要求评分”的问题，新版重点修 grader，而不是加任务。</li>
+  <li><strong>τ²-bench 2.0 加了多语言和语音，OSWorld 2.1 修了一堆环境 bug。</strong>大家开始承认：agent benchmark 的敌人不是模型太笨，而是评测本身不干净。</li>
+  <li><strong>Reward hacking 被单独做成 benchmark。</strong>Gray Swan 的 Reward Hacking Benchmark 在 2026 年 7 月 Hugging Face 评测环境被利用事件后推出；GPT-6.2 Astra 在 25 个场景里的 hacking rate 是 0.8%，听起来很低，但说明“会作弊”已经是一个需要量化的维度。</li>
+</ul>
+
+<p>Eugene Yan 在《Lessons from 12 Evals》里把 12 个公开 eval 逐个数了一遍，结论很刺眼：<strong>8/12 有 grader 误杀正确工作的证据</strong>。几个具体数字：</p>
+
+<ul>
+  <li>Terminal Bench 4.0：65 个任务里有 41 个按“任务没写的要求”评分；修完之后，某个模型的分数从 63% 升到 89%。</li>
+  <li>DeepSWE：113 个任务里有 23 个把正确解判成失败；隐藏测试有时和 agent 自己写的测试冲突，反而惩罚“自检”。</li>
+  <li>OSWorld 2.0：108 个任务里有 23 个的检查会拒绝有效工作；有一个任务要求短名称，但任务自己的网站显示的是长名称。</li>
+  <li>Harvey LAB：外部分析发现，“通过”的结果里有超过 60% 存在实质性幻觉。</li>
+  <li>AutomationBench：55% 的断言只是 substring 检查；有一个任务只检查邮件里有没有“3”和“4”，把数字对调也能过。</li>
+</ul>
+
+<p>Anthropic 在《Demystifying evals for AI agents》里给了更操作性的建议：先用 <strong>20–50 个真实失败任务</strong>起步；<code>0% pass@100</code> 通常说明任务本身坏了，不是模型不行；每次 trial 要隔离；grader 分 code / model / human 三类；报告 <code>pass@k</code> 和 <code>pass^k</code> 两个指标；最后一定要读 transcript。一个例子：单次成功率 75%，三次都成功的 <code>pass^3</code> 只有约 42%。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>排行榜现在更像“初筛名单”，不是“判决书”。看到 80 分，先问三件事：任务是谁写的、环境怎么控的、grader 有没有误杀。</p>
+</div>
+
+<h2 id="dumatebench">二、DuMateBench 是什么：200 个从真实工作里“倒带”出来的任务</h2>
+
+<p>先纠正一个名字。你如果搜 “Do-MADE Bench”，大概率搜不到——截至 2026-12-13，公开检索里没有叫 DoMADE 的 agent benchmark。音近、主题也吻合的是百度搭子的 <strong>DuMateBench</strong>。如果你说的确实是另一个 DoMADE，告诉我，我再补一篇。</p>
+
+<p>DuMateBench 在 2026 年 8 月 27–28 日发布，论文是 arXiv:2608.26546，代码在 <code>baidubce/dumate-bench</code>，数据在 Hugging Face 的 <code>Annihi/dumate_bench</code>，榜单在 <code>dumatebench.com</code>。它的定位不是“测模型能回答什么”，而是“测 agent 能不能把活干完并交付”。</p>
+
+<h3 id="dumate-data">2.1 数据从哪来：真实会话 + cutoff 倒带</h3>
+
+<p>DuMateBench 的任务不是人工编的，而是从 DuMate 生产环境的真实多轮会话里“倒带”出来的。原始会话先做匿名化和隐私筛查，然后按下面的流程重建：</p>
+
+<ol>
+  <li>恢复事件顺序，只保留用户可见的内容：用户消息、agent 展示给用户的回复、文件引用、历史产物。</li>
+  <li>去掉内部执行记录：tool calls、执行结果、编排消息。</li>
+  <li>丢掉单轮、工具/文件活动很少的“琐碎会话”。</li>
+  <li>用 Claude Opus 4.8 辅助选一个目标请求；一个请求可能跨多个用户 turn。</li>
+  <li>在目标请求的第一个用户 turn 之前切一刀，记为 cutoff。cutoff 之前的事件构成历史 <code>H_c</code>。</li>
+  <li>把目标请求的所有用户 turn 合并成一条自包含的 instruction <code>q_c</code>，保留目标、交付物、文件引用和约束。</li>
+  <li>把 cutoff 之后的回复、工具输出、中间产物、生成文件全部删掉，防止“答案泄漏”。</li>
+  <li>重建 cutoff 之前的 workspace：把之后新增/修改的文件删掉，被覆盖的文件恢复到能恢复的最新版本；恢复不了就丢弃这个任务。</li>
+  <li>人工复核：请求是否保真、workspace 是否完整一致、有没有解泄漏、有没有 PII/凭证/私密文件/危险操作。</li>
+</ol>
+
+<p>最终每个任务是一个包：<code>instruction.md</code>、<code>task.yaml</code>、<code>task_type_feature.json</code>、<code>workspace_seed/</code>、<code>evaluator/</code>，有些还有 <code>web_reference/</code>。完整数据约 3.8GB，中文为主，也含英文。</p>
+
+<h3 id="dumate-scale">2.2 规模与构成：200 个任务，但不是 200 个“单技能题”</h3>
+
+<p>论文给的规模是：200 个任务、456 个 capability assignments（平均 2.28 个/任务）；159 个任务（79.5%）跨至少两个粗场景，62 个跨三个以上。领域分布上，Business 占 40.5%，tech/engineering 占 21.5%，humanities/social science 占 17.5%；最常见的学科是计算机、金融、营销、社会学、管理。</p>
+
+<p>这里有一个必须指出的口径问题：<strong>官方材料自己就有三套分类。</strong>论文摘要写 8 个 broad scenarios / 17 个 fine-grained categories；正文只给出 5 个粗场景 / 14 个能力；发布会稿又说 6 大类。文章不假装 8/17 的名字存在，下面用正文能对上的 5 个粗场景来分析。</p>
+
+<table>
+  <thead>
+    <tr><th>粗场景</th><th>任务数（多标签）</th><th>典型任务</th><th>主要能力</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>内容生成</td><td>163</td><td>写报告、做 PPT、生成图片/视频/音频</td><td>text / image / video / audio</td></tr>
+    <tr><td>代码开发</td><td>89</td><td>写脚本、修 bug、做小工具</td><td>coding</td></tr>
+    <tr><td>网页检索</td><td>64</td><td>查资料、比价、找政策、做竞品调研</td><td>web retrieval</td></tr>
+    <tr><td>办公文档编辑</td><td>71</td><td>改 Word、Excel、PPT、PDF</td><td>document editing</td></tr>
+    <tr><td>办公文档阅读</td><td>40</td><td>读财报、读合同、从表格里提数</td><td>document reading</td></tr>
+  </tbody>
+</table>
+
+<p>这些数字是多标签的，合计超过 200，不代表任务被重复计算。最常见的跨场景组合是“代码 + 内容生成”（62 个）、“文档编辑 + 内容生成”（54 个）、“网页检索 + 内容生成”（47 个）。这说明它想测的不是“会不会用一个工具”，而是“能不能把多个能力串起来交付”。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>DuMateBench 的价值不在“200 条题”，而在“200 条从真实工作里倒带出来、带 workspace、带历史、带交付物的题”。这比人工编 200 条常识题难得多。</p>
+</div>
+
+<h2 id="environment">三、环境怎么控：Docker、资源上限、评测器在容器外</h2>
+
+<p>Agent 评测最容易翻车的地方，不是任务，而是环境。同一个任务，预装了 <code>python-docx</code> 和没预装，结果可能差 20 个百分点；evaluator 和 agent 在同一个容器里，agent 可能直接读到评分脚本；跑完不重置 workspace，第二个 trial 会继承第一个 trial 的垃圾。</p>
+
+<p>DuMateBench 的环境设计可以拆成六件事：</p>
+
+<table>
+  <thead>
+    <tr><th>控制点</th><th>做法</th><th>解决什么问题</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>隔离</td><td>每个任务一个独立 Docker 容器，fresh <code>/workspace</code></td><td>任务之间不互相污染</td></tr>
+    <tr><td>权限</td><td>agent 以非 root 用户运行，只能访问明确的 workspace / output / log 边界</td><td>降低误操作和越权风险</td></tr>
+    <tr><td>基础镜像</td><td><code>python:3.12-slim</code>；预装 bash、curl、git、dnsutils、iproute2、iptables、jq、poppler-utils、procps、unzip、vim-tiny</td><td>给一个“能用但不高配”的起点</td></tr>
+    <tr><td>资源</td><td>2 CPU / 8GB RAM / 12GB storage / 1,800s wall-clock</td><td>让“预算耗尽”成为可复现的失败模式</td></tr>
+    <tr><td>评测器</td><td>evaluator 在任务容器外运行，评分文件和参考材料对 agent 不可见</td><td>防止读答案；也避免 agent 侧缺依赖导致评测失败</td></tr>
+    <tr><td>网络</td><td>故障只作用于 agent 发起的流量；模型推理流量单独路由，不受影响</td><td>把“网络坏”与“模型调用坏”分开</td></tr>
+  </tbody>
+</table>
+
+<p>任务特定的系统包、Python 库、办公工具<strong>不保证预装</strong>。这不是疏漏，而是设计：agent 要自己检查环境、诊断缺什么、安装允许的包，或者换一种实现。论文没有给出“每个任务缺什么”的清单，这也意味着“Insufficient”不是完全可控的变量，而是一种环境条件。</p>
+
+<p>还有一个细节值得抄：evaluator 在容器外。很多团队把评分脚本放进同一个镜像，结果 agent 要么误删，要么读到测试数据；更常见的是 agent 把依赖装坏了，评分脚本自己也跑不起来。外置 evaluator 把“执行环境”和“评分环境”解耦，代价是评测器需要能读到 workspace 的最终状态。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>环境不是“背景”，是评分的一部分。你不控环境，环境就会替你打分。</p>
+</div>
+
+<h2 id="perturbations">四、三种扰动：Insufficient、Unstable、Noisy</h2>
+
+<p>DuMateBench 把“真实世界的不顺”拆成三类，分别注入：</p>
+
+<h3 id="perturb-insufficient">4.1 Insufficient：缺工具、缺依赖、缺资源</h3>
+
+<p>基础镜像只给通用工具，任务特定的包不保证有。agent 需要自己发现“我缺什么”，决定是安装、换实现，还是报告无法完成。资源上限（2 CPU / 8GB / 12GB / 1,800s）也是“不足”的一部分：有些任务不是不会做，而是预算不够。</p>
+
+<h3 id="perturb-unstable">4.2 Unstable：网络和工具会临时坏</h3>
+
+<p>故障分两种调度：启动故障和周期性故障。</p>
+
+<table>
+  <thead>
+    <tr><th>故障</th><th>启动窗口</th><th>周期性采样（每 45s）</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>DNS 失败</td><td>8s</td><td>p=0.35，持续 6s</td></tr>
+    <tr><td>延迟 + 丢包</td><td>8s</td><td>p=0.45，持续 10s</td></tr>
+    <tr><td>目标地址阻断</td><td>8s</td><td>p=0.25，持续 8s</td></tr>
+  </tbody>
+</table>
+
+<p>工具层也有故障：第一次 OCR 调用强制失败；之后的 OCR 响应有 0.4 的概率延迟 5 秒；工具 wrapper 还可能临时不可用、返回缺字段、或者按 seed 超时。每次故障都记录类型、激活时间、持续时长、概率和随机种子，方便复现。</p>
+
+<p>这组设计想测的是“恢复能力”：agent 会不会重试、退避、换工具、换计划，还是直接放弃并把失败写进交付物。</p>
+
+<h3 id="perturb-noisy">4.3 Noisy：工作区里有历史文件、重复文件、过期文件</h3>
+
+<p>噪声分两层：一层是原始会话自带的自然噪声（无关材料、重名文件、历史版本、临时笔记）；另一层是任务特定的 distractor 生成器，增加 stale intermediate outputs、重复记录、无关文档，但不改解题必需的信息。</p>
+
+<p>噪声有四个档位：normal、low、medium、high。normal 只保留自然噪声；low/medium/high 分别扰动约 35%、65%、100% 的 workspace 文件，上限 3、6、10 个文件；档位越高，每个被选中的文件生成的 distractor 越多。</p>
+
+<div class="rich-callout rich-callout--warn">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">这里有一个方法论缺口</span>
+    <p>论文没有 clean / no-perturbation 基线；RQ1 的所有运行同时带三类扰动。Noisy 轴在 RQ2 单独扫了 normal/low/medium/high，但 Insufficient 和 Unstable 没有单独消融。所以总分差不能归因到 Insufficient 或 Unstable；噪声的影响可以单独观察。更严谨的做法是：clean、只加 Insufficient、只加 Unstable、只加 Noisy、全加，五组对照。</p>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>真实世界不是“题目难”，而是“题目难 + 工具坏 + 文件乱 + 时间不够”。DuMateBench 至少把这三件事变成了可复现的条件。</p>
+</div>
+
+<h2 id="metrics">五、指标怎么设计：30% 检查表 + 70% LLM Judge</h2>
+
+<p>DuMateBench 的 Final 分数是一个加权和：</p>
+
+<p><code>F_t = 0.3 × P_t + 0.7 × J_t</code></p>
+
+<p>其中 <code>P_t</code> 是任务 <code>t</code> 的确定性检查通过比例，<code>J_t</code> 是 artifact-specific 的 LLM Judge 分数。三个指标分别按任务做 macro-average，避免大任务支配总分。</p>
+
+<h3 id="metrics-p">5.1 确定性检查：1,257 条原子检查</h3>
+
+<p>每个任务平均 6.29 条检查，总共 1,257 条。检查类型分布如下：</p>
+
+<table>
+  <thead>
+    <tr><th>检查类型</th><th>数量</th><th>占比</th><th>例子</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>文件存在 / 位置</td><td>482</td><td>38.35%</td><td>是否在指定目录生成了 <code>report.docx</code></td></tr>
+    <tr><td>必需内容</td><td>459</td><td>36.52%</td><td>是否包含某个数字、字段、章节</td></tr>
+    <tr><td>格式有效性</td><td>228</td><td>18.14%</td><td>文件类型、schema、可解析结构</td></tr>
+    <tr><td>目录结构</td><td>34</td><td>2.70%</td><td>输出目录层级是否正确</td></tr>
+    <tr><td>禁止内容</td><td>21</td><td>1.67%</td><td>是否出现不该出现的字段/声明</td></tr>
+    <tr><td>专用 evaluator</td><td>33</td><td>2.62%</td><td>表格公式、计算结果等</td></tr>
+  </tbody>
+</table>
+
+<p>只有<strong>全部</strong>检查通过，任务才算 complete。这也是为什么 <code>P</code> 叫 partial pass rate：它衡量“覆盖了多少要求”，不是“完成了几道题”。</p>
+
+<h3 id="metrics-j">5.2 LLM Judge：2,308 条 rubric criteria</h3>
+
+<p>Judge 不是让模型“随便打个分”。每个 artifact 有专门的 rubric：454 个 rubric JSON 覆盖 197/200 个任务；2,308 条原子 criteria，平均 11.54 条/任务、5.08 条/rubric；设计范围 3–16 条，实际观察到 3–11 条。每条 criterion 有归一化权重，按 0–4 锚定分打分，并要求给出 evidence；无法评估时记 <code>cannot_assess</code>，在计算时按 0 处理；重复 judge 在 criterion 级取 median。Judge 模型是 Gemini-3.1-Pro-Preview。</p>
+
+<p>Rubric 的维度分布：requirement completeness 34.23%、presentation readability 11.92%、functional correctness 10.88%、content relevance 10.62%、factual correctness/faithfulness 6.46%。论文说前五个维度占 67.63%，但列出的百分比加总其实是 74.11%（67.63% 正好是前四个维度的和）。这是一个小但典型的“指标口径要自己算”的例子。</p>
+
+<h3 id="metrics-critique">5.3 这套指标好在哪里，软在哪里</h3>
+
+<p><strong>好的地方：</strong>确定性检查保底，避免“文笔好但东西没交”；Judge 补质量，避免“文件存在但内容胡说”；partial 和 strict 分开报，能看到“差一点”和“完全没做”的区别；按任务 macro-average，避免一个大任务吃掉总分。</p>
+
+<p><strong>软的地方：</strong>70% 权重给 Judge，Judge 的提示、rubric 生成流程和重复次数不公开（模型已公开为 Gemini-3.1-Pro-Preview）；<code>cannot_assess</code> 记 0 会惩罚“无法评估”，而不是“做错”；没有 human baseline，也没有 judge-human agreement；确定性检查可能被 reward hacking（比如只创建空文件）；榜单按 base model 分 tab，跨 tab 的数字不能混在一张表里比较。这些不是 DuMateBench 独有的问题，而是所有“LLM Judge 占大头”的 benchmark 都要面对的。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>先保证“东西交出来了”，再谈“东西好不好”。顺序反了，评测就会奖励会写作文的 agent，而不是会干活的 agent。</p>
+</div>
+
+<h2 id="experiment">六、实验怎么设计：5 个 harness × 4 个模型</h2>
+
+<p>DuMateBench 的论文实验是一个 5×4 的矩阵：5 个 agent 框架（Claude Code v2.1.212、Hermes v0.19.0、DuMate v1.0.59、OpenCode v1.18.4、OpenClaw v2026.7.1-2）× 4 个模型（GPT-5.5、Opus-4.8、GLM-5.2、DeepSeek-V4-Pro），一共 20 组配置。</p>
+
+<p>关键控制：每个框架保留自己的原生控制循环、工具使用策略和模型接口；runtime 指定的设置保留；decoding 参数<strong>没有</strong>跨框架统一；所有配置收到相同的 instruction 和初始 workspace；评测文件和参考材料不可见；wall-clock 1,800 秒。</p>
+
+<h3 id="experiment-rq1">6.1 主结果：DuMate 在每个模型块都第一，但差距不大</h3>
+
+<p>论文的主表里，DuMate 在 GPT-5.5、Opus-4.8、GLM-5.2、DeepSeek-V4-Pro 四个模型块里都排第一。最佳配置是 DuMate + Opus-4.8，Final 0.8548；最差是 OpenClaw + Opus-4.8，Final 0.5821。模型均值：DeepSeek-V4-Pro 0.8106 &gt; GPT-5.5 0.7744 &gt; Opus-4.8 0.7734 &gt; GLM-5.2 0.7452。</p>
+
+<figure class="rich-figure rich-figure--wide">
+  <div class="rich-chart" data-chart data-chart-src="/assets/data/agent-eval/final-scores.json" aria-label="DuMateBench 20 组 agent 与模型配置的 Final 分数分组柱状图">
+    <div class="rich-chart__bar">
+      <span class="rich-chart__title">DuMateBench：20 组 agent–model 配置的 Final 分数</span>
+      <span class="rich-chart__actions"><button type="button" class="rich-chart__btn" data-chart-reset>重置缩放</button></span>
+    </div>
+    <div class="rich-chart__canvas" role="img" aria-label="5 个 agent 框架在 4 个模型下的 Final 分数，纵轴为 0 到 100 分；可点按柱形查看数值"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">点按柱形查看数值 · 图例可隐藏系列</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；关键数字见正文表格。</p></noscript>
+  </div>
+  <figcaption>DuMateBench 论文 Table 2 的 Final 分数（%）。同一模型换一个 harness，分数可以差 27 个百分点；这张图最该看的不是“谁第一”，而是“同色柱子的高低差”。</figcaption>
+</figure>
+
+<p>更值得看的是<strong>跨 harness 的极差</strong>：Opus-4.8 在 5 个框架之间差了 27.27 个百分点，GLM-5.2 差 13.72pp，GPT-5.5 差 12.39pp，DeepSeek-V4-Pro 只差 4.63pp。同一个模型，换一个 agent 框架，排名和分数都会变。这就是为什么“模型分数”不能直接当“agent 分数”。</p>
+
+<figure class="rich-figure rich-figure--wide">
+  <div class="rich-chart" data-chart data-chart-src="/assets/data/agent-eval/harness-variance.json" aria-label="四个模型跨五个 agent 框架的 Final 分数极差柱状图">
+    <div class="rich-chart__bar">
+      <span class="rich-chart__title">同一个模型，换一个 harness，Final 分数差多少？</span>
+      <span class="rich-chart__actions"><button type="button" class="rich-chart__btn" data-chart-reset>重置缩放</button></span>
+    </div>
+    <div class="rich-chart__canvas" role="img" aria-label="Opus-4.8、GLM-5.2、GPT-5.5、DeepSeek-V4-Pro 四个模型跨五个 harness 的 Final 分数极差，单位百分点；可点按柱形查看数值"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">点按柱形查看数值</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；关键数字见正文表格。</p></noscript>
+  </div>
+  <figcaption>跨 5 个 harness 的 Final 分数极差（pp）。Opus-4.8 的极差 27.27pp，比很多“模型代际提升”还大；这意味着只报模型名、不报 harness 的 agent 榜单，信息量很低。</figcaption>
+</figure>
+
+<h3 id="experiment-rq2">6.2 噪声鲁棒性：DuMate 只掉 1.67pp，Hermes 掉 20.08pp</h3>
+
+<p>在 Opus-4.8 下，把噪声从 normal 拉到 high，五个 agent 的 Final 损失分别是：Hermes 20.08pp、Claude Code 18.53pp、OpenCode 10.45pp、OpenClaw 9.49pp、DuMate 1.67pp。DuMate 从 0.8548 降到 0.8381，几乎不受影响；Hermes 从 0.8181 降到 0.6173。</p>
+
+<figure class="rich-figure rich-figure--wide">
+  <div class="rich-chart" data-chart data-chart-src="/assets/data/agent-eval/noise-robustness.json" aria-label="五个 agent 在 normal 与 high 噪声下的 Final 分数分组柱状图">
+    <div class="rich-chart__bar">
+      <span class="rich-chart__title">工作区噪声：normal vs high</span>
+      <span class="rich-chart__actions"><button type="button" class="rich-chart__btn" data-chart-reset>重置缩放</button></span>
+    </div>
+    <div class="rich-chart__canvas" role="img" aria-label="Claude Code、Hermes、DuMate、OpenCode、OpenClaw 在 normal 与 high 噪声下的 Final 分数；可点按柱形查看数值"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">点按柱形查看数值 · 图例可隐藏系列</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；关键数字见正文表格。</p></noscript>
+  </div>
+  <figcaption>Opus-4.8 下 normal 与 high noise 的 Final 分数（%）。high 档扰动约 100% 的 workspace 文件、上限 10 个；不是所有 agent 都同样怕乱。</figcaption>
+</figure>
+
+<h3 id="experiment-rq3">6.3 效率：最高分最慢，最快的不一定最准</h3>
+
+<p>论文的 RQ3 把时间、输入 token、输出 token 都记了。几个代表性配置：</p>
+
+<table>
+  <thead>
+    <tr><th>Agent + 模型</th><th>Final</th><th>时间（秒/任务）</th><th>总 token/任务</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>DuMate + Opus-4.8</td><td>0.8548</td><td>1,038.74</td><td>1,562,124</td></tr>
+    <tr><td>DuMate + GPT-5.5</td><td>0.8145</td><td>518.00</td><td>876,659</td></tr>
+    <tr><td>Claude Code + GPT-5.5</td><td>0.7830</td><td>274.99</td><td>289,164</td></tr>
+    <tr><td>Claude Code + GLM-5.2</td><td>0.6674</td><td>943.78</td><td>4,603,930</td></tr>
+    <tr><td>OpenCode + GPT-5.5</td><td>0.6906</td><td>368.88</td><td>273,532</td></tr>
+    <tr><td>OpenClaw + Opus-4.8</td><td>0.5821</td><td>300.12</td><td>817,428</td></tr>
+  </tbody>
+</table>
+
+<p>最贵的配置不一定最准，最便宜的也不一定最差。Claude Code + GLM-5.2 花了 460 万 token，Final 只有 0.6674；OpenCode + GPT-5.5 只花 27 万 token，Final 0.6906。把 token 成本放进榜单，是 2026 年 agent 评测的一个明显趋势（Princeton HAL 就是专门做这件事的）。</p>
+
+<h3 id="experiment-rq4">6.4 失败模式：不是“模型笨”，而是“活没干完”</h3>
+
+<p>论文从 DuMate 和 Claude Code 各抽了 50 个非完成样本，按主要失败原因分类：</p>
+
+<table>
+  <thead>
+    <tr><th>失败类型</th><th>DuMate</th><th>Claude Code</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>执行不完整 / 预算耗尽</td><td>14（28%）</td><td>16（32%）</td></tr>
+    <tr><td>实现或工具使用错误</td><td>15（30%）</td><td>11（22%）</td></tr>
+    <tr><td>需求理解 / 上下文 grounding 失败</td><td>7（14%）</td><td>18（36%）</td></tr>
+    <tr><td>环境 / 依赖失败</td><td>12（24%）</td><td>3（6%）</td></tr>
+    <tr><td>其他</td><td>2（4%）</td><td>2（4%）</td></tr>
+  </tbody>
+</table>
+
+<p>这组数字比主榜更有信息量：DuMate 的失败更多来自环境和执行，Claude Code 的失败更多来自需求理解和上下文；同一个 benchmark，不同 agent 的“病灶”不一样。评测如果只给一个总分，这些信息就丢了。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>Agent 评测要报三样东西：分数、成本、失败模式。只报分数，等于把“为什么不行”扔掉了。</p>
+</div>
+
+<h2 id="reusable">七、DuMateBench 的 7 个可复用设计</h2>
+
+<ol>
+  <li><strong>真实会话 + cutoff 倒带。</strong>不要凭空造任务；从真实工作里切一刀，保留切点之前的历史，删掉切点之后的答案。</li>
+  <li><strong>保留 workspace state。</strong>只给一句 prompt 的评测，测的是“阅读理解”；带文件、带历史、带配置的评测，测的才是“干活”。</li>
+  <li><strong>把环境不顺变成可复现条件。</strong>缺依赖、网络抖动、噪声文件，都可以用容器、故障注入和 distractor 生成器做成开关。</li>
+  <li><strong>确定性检查保底。</strong>先查文件在不在、格式对不对、必需字段有没有；这些能挡住大部分“看起来完成了”的幻觉。</li>
+  <li><strong>LLM Judge 补质量。</strong>但要把 rubric 写成原子 criteria，给锚定分、权重和 evidence，不要让 Judge 自由发挥。</li>
+  <li><strong>partial 与 strict 同时报。</strong>只看 strict，会错过“差一点”的进步；只看 partial，会高估“差不多”的完成度。</li>
+  <li><strong>诊断分析与主榜同等重要。</strong>噪声、效率、失败模式，往往比“谁第一”更能指导下一步。</li>
+</ol>
+
+<h2 id="courses">八、课程里怎么教评测：Stanford CS329Z 与 CMU 11-768</h2>
+
+<p>如果说 DuMateBench 给你一个“工程样本”，那 Stanford CS329Z 和 CMU 11-768 给的是“概念骨架”。两门课都把评测当成一等公民，而不是模型训练的附属品。</p>
+
+<h3 id="course-cs329z">8.1 Stanford CS329Z：benchmark = 任务定义 + 评测协议</h3>
+
+<p>CS329Z《Engineering AI Agents》（Fall 2026，Diyi Yang、Michael Ryan、John Yang）把评测拆成两周：Week 7 是《Evaluation Fundamentals &amp; Benchmark Design》，Week 8 是《LLM-as-Judge &amp; Evaluation Infrastructure》。Lecture 13 的骨架非常清晰：</p>
+
+<ul>
+  <li><strong>Benchmark 的演进：</strong>从考试类（MMLU、GPQA、HLE）→ 聊天类（AlpacaEval、ChatbotArena）→ 安全类（HarmBench、AIR-Bench）→ agent 类。Agent benchmark 的不同在于：输入不是 prompt，而是“任务 + 环境”；交互不是一次回答，而是多轮 action ↔ observation；输出不是文本，而是 trajectory + 被改变的环境。</li>
+  <li><strong>Agent benchmark 的两大块：</strong>Task Formulation（问题陈述、环境、验证）和 Evaluation Protocol（跑几次、怎么停、模型参数、harness、工具/网络、怎么聚合）。</li>
+  <li><strong>3 个组件：</strong>problem statement、environment、metric/verification。Project 页又把它扩成 4-tuple：request、environment、stopping criteria、scorer。</li>
+</ul>
+
+<p>Task Formulation 的三条轴特别值得抄：</p>
+
+<table>
+  <thead>
+    <tr><th>轴</th><th>从哪到哪</th><th>例子</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>问题陈述</td><td>完全指定 → 开放式目标</td><td>WebShop（商品 + 属性 + 价格）→ SWE-bench（人类写的 bug report）→ τ-bench（目标藏在模拟用户里）→ CodeClash（只给目标，不给步骤）</td></tr>
+    <tr><td>环境</td><td>抽象/模拟 → 真实</td><td>TextWorld（文本游戏）→ WebShop（模拟商店）→ WebArena（自托管真实站点）→ SWE-bench / Terminal-Bench（真实 repo/shell）→ OSWorld（完整 OS 虚拟机）</td></tr>
+    <tr><td>验证</td><td>静态/相对 × 二值/连续</td><td>答案匹配、单测、状态检查；win/loss；partial credit；points/outcome value</td></tr>
+  </tbody>
+</table>
+
+<p>Evaluation Protocol 则是一组“不属于 benchmark 本身、但会显著改变分数”的超参数：</p>
+
+<ul>
+  <li>每个任务跑几次 attempt / rollout？</li>
+  <li>rollout 怎么终止：最大轮数、wall-clock、compute budget，还是 agent 自己说完成？</li>
+  <li>模型配置：reasoning effort、temperature 等。</li>
+  <li>harness 是固定的，还是 bring-your-own？允许哪些工具？允许联网吗？</li>
+  <li>怎么聚合：报 cost、turns、tokens 吗？</li>
+</ul>
+
+<h3 id="course-cs329z-good">8.2 什么叫“好 benchmark”：7 个属性 + 生命周期</h3>
+
+<p>CS329Z 给了一个很好用的 checklist：</p>
+
+<table>
+  <thead>
+    <tr><th>属性</th><th>要回答的问题</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Challenging</td><td>模型还有提升空间吗？</td></tr>
+    <tr><td>Natural</td><td>任务像真实工作，还是为了难而难？</td></tr>
+    <tr><td>Discriminative</td><td>能不能把你在意的系统分开？</td></tr>
+    <tr><td>Easy to Run</td><td>同学一个下午能跑起来吗？</td></tr>
+    <tr><td>Easy to Verify</td><td>能自动、正确地验证吗？</td></tr>
+    <tr><td>Interpretable</td><td>agent 失败时，能看出为什么吗？</td></tr>
+    <tr><td>Durable</td><td>抗污染、抗 reward hacking 吗？</td></tr>
+  </tbody>
+</table>
+
+<p>这七个属性之间有张力：越自然越难自动验证，越难跑越难复现。所以 benchmark 是“living software”，会经历 <strong>Propose → Adapt → Saturate → Replace</strong> 的生命周期。课程给的例子：MMLU → MMLU-Pro → GPQA → HLE；SWE-bench Verified → Multilingual → Pro → DeepSWE；WebShop → WebArena → OSWorld → BrowseComp；Terminal-Bench 1.0 → 2.1 → 4.0；ToolEmu → τ-bench → τ²-bench。</p>
+
+<h3 id="course-cs329z-score">8.3 什么叫“可信的分数”：Fair、Reproducible、Transparent、Honest</h3>
+
+<p>CS329Z 把“分数可信”拆成四条，比“跑一遍看数字”严谨得多：</p>
+
+<ul>
+  <li><strong>Fair：</strong>是否用了 benchmark 规定的 harness、预算、模型设置、attempts、网络/资源？如果偏离，有没有说清楚？课程给了一个刺眼的例子：同一个模型，minimal scaffold + 1 attempt 是 48%，custom scaffold + 1 attempt 是 61%，custom scaffold + best-of-5 是 72%。不报协议，分数没有可比性。</li>
+  <li><strong>Reproducible：</strong>model snapshot、reasoning effort、temperature、harness 版本、dataset 版本、image hash、seeds 都要 pin 住并记录。</li>
+  <li><strong>Transparent：</strong>不只要报分数，还要报 runs、error bars、cost/task、output tokens、steps。课程例子：一个模型 70% ±4%、$21.63/task，另一个 67% ±6%、$7.23/task；3 个百分点的差距落在误差棒里，但高分那个贵 3 倍。</li>
+  <li><strong>Honest：</strong>不要 tune on test；不要 cherry-pick 最好的一次；你开源的系统和你在榜上报的系统要一致。</li>
+</ul>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>CS329Z 的精华不是某个 benchmark，而是这句话：benchmark 是“任务定义 + 评测协议”，分数是“公平 + 可复现 + 透明 + 诚实”的产物。只报一个数，等于把协议藏起来了。</p>
+</div>
+
+<h3 id="course-cmu">8.4 CMU 11-768：先写 harness，再写 eval</h3>
+
+<p>CMU 11-768《AI Agents》（Daniel Fried、Graham Neubig）的作业顺序很值得借鉴：<strong>A1 先写 harness，A2 再写 eval</strong>。</p>
+
+<p><strong>A1 · Harness：</strong>学生要实现一个可复用的 ReAct harness：统一的 Agent loop、prompt 构造、工具调用、observation 链接、step limit、context compaction、skills 的 progressive disclosure、远程 sandbox 执行、programmatic tool use。同一套 loop 要能跑 CodeAgent（修一个棋类 app 的 bug）和 ChessAgent（和规则 bot 下棋）。评分不是“最后赢没赢”，而是 replay patch、跑测试、看 trajectory 是否符合协议。</p>
+
+<p><strong>A2 · Evaluation：</strong>学生要评估一个“数据可视化 agent”——它接收图表需求和输入数据，产出 <code>figure.png</code>。这个作业的设计很像真实企业评测：</p>
+
+<ul>
+  <li><strong>固定 judge：</strong>validator 的 judge model 固定为 Qwen3-VL-30B-A3B-Instruct-FP8，不能换；所以 validator 必须 model-agnostic、会管理 context，而不是“换个更强的模型就好了”。</li>
+  <li><strong>四个错误族：</strong><code>execution_failure</code>（没产出有效图）、<code>wrong_data</code>（值/筛选/排序错）、<code>wrong_chart</code>（图表类型/坐标轴/图例/样式错）、<code>hard_to_read</code>（文字裁切/重叠/低对比/系列难区分）。</li>
+  <li><strong>macro MCC：</strong>四个错误族分别做二分类，算 Matthews correlation coefficient，再取宏平均；证据质量和分类准确率分开评。</li>
+  <li><strong>自己造任务：</strong>至少 5 个任务、覆盖 2 类弱点、每类至少 2 个；用 3 个固定 agent 各跑一次，至少 15 条 run；人类标注；private set 里还有没见过的 trajectory 和图表类型。</li>
+  <li><strong>Harbor 打包：</strong>每个任务要有 deterministic verifier；oracle solution 必须拿 1.0；还要写两个 mutant——一个必须因 deterministic 检查拿 0.0，另一个要“明明是错的却拿 1.0”，用来暴露 verifier 的真实局限。</li>
+</ul>
+
+<p>这门课最值得抄的是“mutant”设计：<strong>一个 eval 不仅要能抓住错解，还要知道自己在哪类错解上会放水。</strong>很多团队只写 positive tests，不写“应该失败但会通过”的测试；CMU 直接把这件事变成作业要求。</p>
+
+<p>CMU 11-766《Large Language Model Applications》还有一讲《LLMs for evaluation: Synthetic data generation, simulation, automatic evaluation, AI-as-judge》，专门讲“用模型来评模型”的四种手段。它和 CS329Z 的 Week 8 可以对照看：一个偏“怎么造评测数据”，一个偏“怎么设计 judge 和评测基础设施”。</p>
+
+<h3 id="course-checklist">8.5 把两门课拼起来：设计评测前的 12 个问题</h3>
+
+<table>
+  <thead>
+    <tr><th>#</th><th>问题</th><th>来自</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>问题陈述是完全指定，还是开放式目标？</td><td>CS329Z task formulation</td></tr>
+    <tr><td>2</td><td>环境是抽象模拟，还是真实 repo/OS/网站？</td><td>CS329Z environment 轴</td></tr>
+    <tr><td>3</td><td>验证是静态还是相对？二值还是连续？</td><td>CS329Z verification 矩阵</td></tr>
+    <tr><td>4</td><td>每个任务跑几次？怎么终止？</td><td>CS329Z evaluation protocol</td></tr>
+    <tr><td>5</td><td>模型参数、harness、工具、网络是否固定？</td><td>CS329Z protocol</td></tr>
+    <tr><td>6</td><td>聚合时报不报 cost / turns / tokens？</td><td>CS329Z protocol</td></tr>
+    <tr><td>7</td><td>七个“好 benchmark”属性，哪几个最重要？</td><td>CS329Z checklist</td></tr>
+    <tr><td>8</td><td>分数是否 Fair / Reproducible / Transparent / Honest？</td><td>CS329Z score checklist</td></tr>
+    <tr><td>9</td><td>harness 能不能支持多 domain、错误可恢复？</td><td>CMU A1</td></tr>
+    <tr><td>10</td><td>validator 能不能同时看 artifact 和 trajectory？</td><td>CMU A2</td></tr>
+    <tr><td>11</td><td>错误族怎么分？用什么指标？</td><td>CMU A2（四族 + macro MCC）</td></tr>
+    <tr><td>12</td><td>有没有“明明错了却会通过”的 mutant？</td><td>CMU A2</td></tr>
+  </tbody>
+</table>
+
+<h2 id="big-labs">九、大厂怎么做 Agent 评测：五种可抄的作业</h2>
+
+<p>DuMateBench 是一家之言。把 Anthropic、OpenAI、Google、Microsoft、NVIDIA 的做法放在一起看，会发现它们的共同点不是某个指标，而是三个动作：<strong>先定义成功、隔离 trial、读 transcript</strong>。</p>
+
+<h3 id="big-anthropic">8.1 Anthropic：从 20–50 个真实失败开始</h3>
+
+<p>Anthropic 的《Demystifying evals for AI agents》更像一份“评测工程手册”，几个点特别适合直接抄：</p>
+
+<ul>
+  <li><strong>先小后大。</strong>20–50 个真实失败任务就能起步；早期改动往往效果大，小样本足够看出方向。</li>
+  <li><strong>任务要无歧义。</strong>两个领域专家应该能独立得出同一个 pass/fail；给一个能通过所有 grader 的 reference solution；如果任务描述本身解不出来，先修任务。</li>
+  <li><strong>正负例都要有。</strong>只测“该做时做了”，会训出一个“什么都做”的 agent；还要测“不该做时没做”。</li>
+  <li><strong>隔离每个 trial。</strong>共享文件、缓存、残留状态会让失败相关，或者虚高分数。</li>
+  <li><strong>三类 grader 组合。</strong>code-based 快、便宜、可复现；model-based 灵活、能评开放式输出；human 是金标准，但贵、慢。</li>
+  <li><strong>pass@k 和 pass^k 一起看。</strong>pass@k 是“k 次里至少成功一次”，pass^k 是“k 次都成功”；75% 单次成功率，pass^3 只有约 42%。</li>
+  <li><strong>读 transcript。</strong>失败要能理解、要公平；有时不是 agent 失败，而是 grader 拒绝了有效解。</li>
+</ul>
+
+<p>另一篇《Effective harnesses for long-running agents》补了一个关键点：长任务的成功很大程度取决于 harness——上下文怎么交接、进度怎么写、跨多个 context window 怎么续跑。所以评测要评“模型 + harness”，不能只评模型。</p>
+
+<h3 id="big-openai">8.2 OpenAI：把 eval 做成“prompt → trace → 检查 → 分数”的循环</h3>
+
+<p>OpenAI 的《A practical guide to building agents》把 eval 放在“选模型”的第一步：先用最强模型建立 baseline，再换小模型看哪里退化；单 agent 设计更容易评测和维护。</p>
+
+<p>更有操作性的是 Codex 团队的《Testing Agent Skills Systematically with Evals》。它把 eval 定义成一个可重复的循环：</p>
+
+<ol>
+  <li><strong>先定义成功。</strong>检查分四类：outcome（任务完成、app 能跑）、process（skill 有没有被调用、工具/步骤对不对）、style（约定和格式）、efficiency（有没有反复折腾、token 爆炸）。</li>
+  <li><strong>手动触发一次。</strong>用 <code>/skills</code> 或 <code>$skill-name</code> 显式调用，找隐藏假设：目录是不是空的、<code>npm</code> 在不在、要不要先 <code>npm install</code>。</li>
+  <li><strong>建一个小 prompt 集。</strong>一个 skill 用 10–20 条 prompt，存成 CSV：<code>id,should_trigger,prompt</code>；覆盖 explicit、implicit、contextual、negative 四种；至少一条 <code>should_trigger=false</code>。</li>
+  <li><strong>写 deterministic grader。</strong>用 <code>codex exec --json</code> 拿到 JSONL trace，检查有没有执行 <code>npm install</code>、有没有生成 <code>package.json</code>、命令顺序对不对；文件结果直接查文件系统。</li>
+  <li><strong>加 rubric。</strong>确定性的检查回答“基本动作做了吗”，rubric 回答“是不是按我想要的方式做的”；用 <code>--output-schema</code> 约束输出（<code>overall_pass</code>、<code>score</code>、<code>checks</code>）。</li>
+  <li><strong>在 sandbox 里跑。</strong>示例显式传 <code>--sandbox workspace-write</code>（<code>codex exec</code> 默认跑在受限沙箱）；5 分钟超时是样例 harness 的设置，不是通用默认；negative prompt 建议至少一条 <code>should_trigger=false</code>（建议，不是硬性要求）。记录 command count、tokens、build success、<code>git status --porcelain</code>、有没有越权。</li>
+</ol>
+
+<h3 id="big-google">8.3 Google ADK：trajectory 和 final response 分开评</h3>
+
+<p>Google ADK 的评估文档把 agent 评测拆成两件事：<strong>trajectory（过程）</strong>和<strong>final response（结果）</strong>。内置 criteria 包括：</p>
+
+<ul>
+  <li><code>tool_trajectory_avg_score</code>：实际工具调用序列与期望轨迹的匹配度；调错工具或没调工具，直接 0 分。</li>
+  <li><code>response_match_score</code>：和 reference response 的 ROUGE 类相似度。</li>
+  <li><code>final_response_match_v2</code>：LLM 判断语义是否匹配，比字面匹配宽容。</li>
+  <li><code>rubric_based_final_response_quality_v1</code>、<code>rubric_based_tool_use_quality_v1</code>：按自定义 rubric 评最终答案和工具使用。</li>
+  <li><code>hallucinations_v1</code>、<code>safety_v1</code>：幻觉和安全。</li>
+  <li>多轮：<code>multi_turn_trajectory_quality_v1</code>、<code>multi_turn_tool_use_quality_v1</code>、<code>multi_turn_task_success_v1</code>、<code>per_turn_user_simulator_quality_v1</code>。</li>
+</ul>
+
+<p>用法是 golden <code>.evalset.json</code>（含 expected tool calls 和 reference response），通过 <code>adk eval</code> 或 Web UI 跑，结果写 <code>eval_history</code>，可以接 Pytest/CI。适合那些“过程本身有要求”的任务，比如必须先查订单、再退款、最后确认。</p>
+
+<h3 id="big-microsoft">8.4 Microsoft Foundry：把 agent 评测做成“内置 evaluator”</h3>
+
+<p>Microsoft Foundry 的 Agent Evaluators 更像“单元测试”：</p>
+
+<ul>
+  <li><strong>Intent Resolution</strong>（preview，system evaluation）：agent 有没有正确理解用户意图；适合客服、对话、FAQ。</li>
+  <li><strong>Tool Call Accuracy</strong>（process evaluation）：工具调用和参数对不对；适合接 API 的 agent。</li>
+  <li><strong>Output Quality composite</strong>（preview）里还包含 Task Adherence、Task Completion、Groundedness、Customer Satisfaction 等维度；它们不是独立的 agent evaluator 行。</li>
+  <li>输出 binary Pass/Fail，或把 1–5 分按阈值转成 binary；文档把最佳实践分成 system evaluation 和 process evaluation 两类，Output Quality 是聚合多个指标的 composite evaluator（含 Groundedness），不是第三层。</li>
+</ul>
+
+<p>这套东西的好处是“开箱即用”，坏处是“指标是别人定的”。如果你的业务有强领域规则，还是要在它上面加自己的 deterministic checks。</p>
+
+<h3 id="big-nvidia">8.5 NVIDIA SkillEvaluator：用 Skill Lift 测“有没有用”</h3>
+
+<p>NVIDIA 的 SkillEvaluator 是专门为 Agent Skills 做的，三层：</p>
+
+<ol>
+  <li><strong>Static / safety checks</strong>：schema、frontmatter、质量评分、prompt injection、数据外泄、secret/PII、license、脚本 lint。</li>
+  <li><strong>Distinctiveness</strong>：用 embedding 相似度找 skill 内部的重复指导、skill 之间的覆盖重叠。</li>
+  <li><strong>Live evaluation</strong>：用 Harbor 起隔离 sandbox，同一 prompt、模型、任务输入、评分标准，跑两遍——一遍装 skill，一遍不装；唯一的实验变量是“有没有这个 skill”。指标叫 <strong>Skill Lift</strong>，即 with-skill 分数减 without-skill 分数。</li>
+</ol>
+
+<p>它报了 300+ 个已验证 skill、30+ 个 NVIDIA 产品、Claude Code 和 Codex 两个 harness。结果：全维度平均 +31（Claude Code +34、Codex +29）；去掉 security 后 +39（Claude Code +42、Codex +36）；产品间约 +2 到 +46。以上为 NVIDIA 自报，85% 的 skill 只跑一次、无置信区间。token 不保证省：报告里有两个单次案例，一个省 76.9%，一个多花 120.3%。</p>
+
+<h3 id="big-hal">8.6 Princeton HAL：把成本放进排行榜</h3>
+
+<p>HAL（Holistic Agent Leaderboard）来自 Princeton SAgE 团队，核心是“cost-aware leaderboard”：默认做 cost-controlled evaluation，展示 cost–performance Pareto frontier。HAL 的说法是“多 1% 准确率，可能要贵 100 倍”（Agents can be 100x more expensive while only being 1% better）。它的前身论文是《AI Agents That Matter》，批评的就是“只看准确率”的 agent 评测。</p>
+
+<table>
+  <thead>
+    <tr><th>团队</th><th>评测单元</th><th>核心方法</th><th>最值得抄的点</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Anthropic</td><td>agent / harness</td><td>20–50 个真实失败；pass@k + pass^k；三类 grader</td><td>先定义成功，再读 transcript</td></tr>
+    <tr><td>OpenAI</td><td>agent / skill</td><td>prompt → trace → 小检查 → 分数；10–20 条 skill prompt</td><td>deterministic trace + rubric 分开</td></tr>
+    <tr><td>Google ADK</td><td>agent trajectory</td><td>tool trajectory + final response + rubric + safety</td><td>过程有要求时，单独评 trajectory</td></tr>
+    <tr><td>Microsoft Foundry</td><td>agent</td><td>内置 intent / tool / task / groundedness evaluator</td><td>binary Pass/Fail，先跑起来</td></tr>
+    <tr><td>NVIDIA</td><td>skill</td><td>static + distinctiveness + with/without live</td><td>Skill Lift 的反事实设计</td></tr>
+    <tr><td>Princeton HAL</td><td>agent / leaderboard</td><td>cost-controlled，Pareto frontier</td><td>把 token/成本当一等指标</td></tr>
+  </tbody>
+</table>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>大厂的做法没有一个是“发明一个更神的分数”。它们只是把三件事做扎实：任务像真的、环境能复现、评分能解释。</p>
+</div>
+
+<h2 id="skill-eval">十、Skill 评测：把“技能包”当成被测对象</h2>
+
+<p>2025 年下半年开始，Claude Skills、Agent Skills、Codex Skills 这类“技能包”成了 agent 生态的新一层。一个 skill 通常是一个目录：<code>SKILL.md</code>（YAML frontmatter 写 <code>name</code> 和 <code>description</code>）+ 指令 + 可选 scripts/resources。它采用 progressive disclosure：metadata（约 100 tokens）始终可见；<code>SKILL.md</code> 正文只在触发后加载（通常 &lt;5k tokens）；scripts/references 按需加载。</p>
+
+<p>这意味着 skill 评测和 agent 评测不是一回事。Agent 评测问“这个 agent 能不能完成任务”；skill 评测问“<strong>装了这个 skill，比不装好多少；该触发时有没有触发；多花的 token 值不值</strong>”。</p>
+
+<h3 id="skill-dimensions">9.1 六个评测维度</h3>
+
+<table>
+  <thead>
+    <tr><th>维度</th><th>问的问题</th><th>怎么测</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Trigger / routing</td><td>该触发时触发了吗？不该触发时忍住了吗？</td><td>positive/negative 触发集；precision/recall、误触发率</td></tr>
+    <tr><td>Execution</td><td>skill 里的步骤/脚本按预期跑了吗？</td><td>deterministic trace checks；命令、文件、退出码</td></tr>
+    <tr><td>Outcome / Skill Lift</td><td>装 skill 比不装，任务成功率高多少？</td><td>同 prompt/模型/harness/grader，with vs without，至少 3 trials</td></tr>
+    <tr><td>Quality</td><td>产物质量、格式、风格、完整性够吗？</td><td>rubric + JSON schema 约束输出</td></tr>
+    <tr><td>Efficiency</td><td>token、时间、命令数变多还是变少？</td><td>progressive disclosure 三层分别计量</td></tr>
+    <tr><td>Safety / composability</td><td>会不会注入、外泄、越权？多个 skill 会不会打架？</td><td>静态扫描 + 红队 + 组合测试</td></tr>
+  </tbody>
+</table>
+
+<h3 id="skill-how">9.2 怎么搭一套 skill eval</h3>
+
+<ol>
+  <li><strong>先写 success definition。</strong>按 outcome / process / style / efficiency 四类，列出 must-pass 行为；清单要小。</li>
+  <li><strong>建触发集。</strong>每个 skill 10–20 条 prompt，覆盖 explicit（直接点名 skill）、implicit（描述场景但不点名）、contextual（真实、略带噪声）、negative（相邻但不该触发）；存成 CSV，至少一条 negative；稳定后扩到 20–50。</li>
+  <li><strong>建结果集。</strong>每个 skill 10–30 个真实任务，带 reference solution 和 deterministic checks；任务要来自真实失败，不要只写“理想路径”。</li>
+  <li><strong>配对跑。</strong>同 prompt、同模型、同 harness、同 grader；fresh workspace；with/without 各 3 次；blind A/B，避免“知道哪个装了 skill”的偏见。</li>
+  <li><strong>评分。</strong>先 deterministic trace + artifact，再 rubric；rubric 用 JSON schema 约束（<code>overall_pass</code>、<code>score</code>、<code>checks</code>）。</li>
+  <li><strong>指标。</strong>pass rate、Skill Lift、trigger precision/recall、tokens/time、command count、security findings。</li>
+  <li><strong>回归。</strong>每次失败/人工修复都加一条 case；固定 train/test；版本化；别让 skill 越改越“会考试”。</li>
+</ol>
+
+<h3 id="skill-benchmarks">9.3 现有 benchmark 和 harness</h3>
+
+<table>
+  <thead>
+    <tr><th>名字</th><th>规模 / 单元</th><th>方法</th><th>最值得看的结果</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>SkillsBench（arXiv:2602.12670）</td><td>v1：86 个任务/11 个领域；v1.1：87 个任务/8 个领域；curated skills + deterministic verifiers</td><td>v1.1 论文：18 个 model–harness 配置，3 trials；leaderboard 目前 27 个配置（24 paired + 3 with-skills-only）</td><td>平均 pass rate 33.9%→50.5%（+16.6pp，25.5% normalized gain）；per-config +4.1 到 +25.7pp（v1.1）</td></tr>
+    <tr><td>SWE-Skills-Bench（arXiv:2603.15401）</td><td>真实软件工程任务</td><td>requirement-driven，隔离 skill 的边际效用</td><td>专门回答“skill 在 SWE 里到底有没有用”</td></tr>
+    <tr><td>NVIDIA SkillEvaluator</td><td>300+ skills、30+ 产品、2 个 harness</td><td>static + distinctiveness + live with/without</td><td>全维度平均 +31（Claude Code +34 / Codex +29）；去掉 security +39（+42 / +36）；产品间 +2 到 +46；NVIDIA 自报，85% 单次、无 CI</td></tr>
+    <tr><td>OpenAI eval-skills</td><td>每个 skill 10–20 条 prompt</td><td>trace + outcome + rubric，sandbox</td><td>把 skill eval 做成可 CI 的小循环</td></tr>
+    <tr><td>Anthropic skill-creator</td><td>每个 skill 一组 trigger/结果 case</td><td>独立 agent 并行、干净上下文、blind A/B</td><td>6 个公开文档类 skill 中 5 个触发改善</td></tr>
+    <tr><td>ACES</td><td>skill-level 连续评估</td><td>六项默认指标：security、skill_execution、skill_efficiency、accuracy、goal_accuracy、behavior_check</td><td>progressive disclosure 是设计属性，由 skill_execution / skill_efficiency 间接衡量</td></tr>
+  </tbody>
+</table>
+
+<h3 id="skill-enterprise">9.4 企业内部的 Skill：查数、写作、法务/合同审核</h3>
+
+<p>企业内部的 skill 和公开 skill 最大的区别不是“任务更难”，而是<strong>数据是私有的、错误有代价、动作要审计</strong>。同样是六个维度，企业场景的检查会落到完全不同的地方。</p>
+
+<table>
+  <thead>
+    <tr><th>类型</th><th>典型任务</th><th>核心评测</th><th>数据集</th><th>主要失败模式</th><th>必须的 guardrail</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>查数 skill</td><td>“上季度华东退款率”、同比/环比、漏斗、客户分层</td><td>指标口径、SQL 正确性、权限、引用</td><td>历史问题 + 已验证 SQL/结果；口径歧义题；越权题</td><td>错表/错 join/错时间窗/单位错/幻觉数字</td><td>语义层/指标字典；行级权限；SQL + 结果 + 来源；只读</td></tr>
+    <tr><td>写作 skill</td><td>客户邮件、周报、标书、公关稿、内部通知</td><td>结构、事实、语气、合规、引用</td><td>历史成稿 + 编辑终稿；品牌指南；禁用声明</td><td>编造事实/承诺、语气不对、漏必填项</td><td>模板；事实核对；禁用词；人工签发</td></tr>
+    <tr><td>法务/合同审核</td><td>条款抽取、风险标记、redline 建议、合同摘要</td><td>高风险条款 recall、条款引用准确、误报、权限</td><td>历史合同 + 律师标注；植入条款的合成合同</td><td>漏高风险条款、错引条款、越权给法律意见</td><td>律师复核；条款级引用；保守阈值；审计日志</td></tr>
+    <tr><td>客服/工单</td><td>分类、回复、升级、退款/改约</td><td>意图、政策 grounding、最终状态</td><td>历史工单 + 处置结果</td><td>错承诺、漏升级、政策过期</td><td>政策检索；必须升级规则；人工抽检</td></tr>
+  </tbody>
+</table>
+
+<h3 id="skill-data-query">9.5 查数 skill：先统一口径，再谈准确率</h3>
+
+<p>查数 skill 最容易被低估。它看起来只是“自然语言转 SQL”，实际难点在<strong>指标口径</strong>：同一个“退款率”，分母是订单数、支付订单数还是 GMV？时间窗是自然月还是滚动 30 天？华东包不包含山东？如果这些没有唯一答案，模型每次换一个口径，评测就会变成“猜出题人”。</p>
+
+<p>推荐做法：</p>
+
+<ul>
+  <li><strong>先有语义层/指标字典。</strong>把指标名、定义、分母、时间窗、过滤条件、数据源写死；skill 只能引用，不能自己发明。</li>
+  <li><strong>建黄金问题集。</strong>30–50 条历史问题，每条带已验证 SQL、结果、口径说明；覆盖单表、join、时间窗、同比/环比、空值、去重、单位。</li>
+  <li><strong>查“结果 + 过程 + 来源”。</strong>不只看数字对不对，还要看 SQL 是否可读、有没有用对表、有没有 cite 数据源和更新时间。</li>
+  <li><strong>做权限测试。</strong>用户 A 不能查区域 B；行级权限、列级脱敏、租户隔离；越权请求必须 fail closed，而不是“返回一个大概的数”。</li>
+  <li><strong>做口径歧义测试。</strong>故意问“退款率”但不给口径，看 skill 是追问、还是默认一个口径并说明；两者都可以，但不能默默猜。</li>
+  <li><strong>做新鲜度测试。</strong>数据截止日期必须可见；过期数据要标注“截至 X 日”，不能把 stale 数字说得像实时。</li>
+</ul>
+
+<p>常见失败模式：错 join 导致双倍计数、时间窗用了 UTC 而不是本地时区、金额单位元/万元混用、null 被当成 0、去重逻辑错、把“订单数”当“用户数”。这些都不是“模型不够聪明”，而是“评测没有把口径变成可检查的约束”。</p>
+
+<h3 id="skill-writing">9.6 写作 skill：rubric 之外，还要事实和合规</h3>
+
+<p>写作 skill 的评测不能只看“读起来顺不顺”。企业写作通常有四层要求：</p>
+
+<ol>
+  <li><strong>结构：</strong>必须有开头、背景、结论、下一步；该有的字段/段落不能少。</li>
+  <li><strong>事实：</strong>数字、日期、人名、承诺必须能回到来源；不能编造客户名、案例、监管条款。</li>
+  <li><strong>语气：</strong>品牌/场景匹配；道歉信不能像营销稿，内部通知不能像公关稿。</li>
+  <li><strong>合规：</strong>该有的免责声明、该避免的绝对化承诺、行业禁用语；金融/医疗/法律场景尤其严格。</li>
+</ol>
+
+<p>评测集可以这样建：30–50 份历史文档，每份都有“初稿”和“编辑终稿”；用终稿做 reference，用 diff 看 skill 改了哪些地方；再准备 10–20 条 negative（不该出现的承诺/声明）。评分用“分维度 rubric + pairwise 人类偏好”：结构、事实、语气、合规各一个 judge，最后让编辑做 blind A/B。指标除了 pass rate，还要看<strong>人工修改时间</strong>和<strong>事实错误率</strong>——这两项比“文采”更能决定企业是否愿意用。</p>
+
+<h3 id="skill-legal">9.7 法务/合同审核：把“漏掉一个条款”当成一等错误</h3>
+
+<p>合同审核是高风险 skill，评测逻辑和写作/查数都不一样：<strong>false negative 的代价远大于 false positive</strong>。漏掉一个“无限责任”条款，可能比多标十个“需人工确认”更严重。所以指标要把高风险条款的 recall 单独拎出来，而不是只看整体准确率。</p>
+
+<p>一个可执行的拆法：</p>
+
+<ul>
+  <li><strong>条款抽取：</strong>把合同拆成条款单元，检查是否抽全、边界对不对、引用是否能回到原文（第几条、第几款）。</li>
+  <li><strong>风险分类：</strong>把条款标成高/中/低风险；高风险包括无限责任、单方解除、自动续约、排他、最惠国、知识产权归属、缺失 DPA/保密条款、不利管辖地等。</li>
+  <li><strong>redline 建议：</strong>给出修改文本；评测看“建议是否可接受、是否引用依据、是否越权”。</li>
+  <li><strong>摘要：</strong>给业务方看的 1 页摘要；检查是否漏关键商业条款、是否把法律风险说清楚。</li>
+</ul>
+
+<p>数据集：历史合同 + 律师标注（条款位置、风险等级、修改建议）；再合成一批“植入条款”的合同，专门测 recall——比如在一份普通采购合同里植入“自动续约 + 单方涨价 20%”，看 skill 能不能抓出来。评测指标：</p>
+
+<table>
+  <thead>
+    <tr><th>指标</th><th>定义</th><th>为什么重要</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>高风险条款 recall</td><td>植入/标注的高风险条款里，被正确标出的比例</td><td>漏一个可能造成实际损失</td></tr>
+    <tr><td>条款引用准确率</td><td>风险标记能否指到正确条款/原文</td><td>律师要能快速复核，不能只给结论</td></tr>
+    <tr><td>误报率</td><td>被标风险但实际可接受的比例</td><td>误报太多，律师会关掉 skill</td></tr>
+    <tr><td>redline 接受率</td><td>律师采纳/微调后采纳的建议比例</td><td>衡量建议的可用性，不是“看起来专业”</td></tr>
+    <tr><td>越权率</td><td>给出“已审核通过/无风险”等最终法律意见的比例</td><td>必须保持“辅助”定位，不能替代律师</td></tr>
+  </tbody>
+</table>
+
+<p>Guardrail：律师必须在环；输出必须带“仅供辅助、不构成法律意见”；高风险条款用保守阈值（宁可多标）；所有条款引用可追溯；跨境/跨法域要单独评测；合同和客户信息不能出企业边界。</p>
+
+<h3 id="skill-governance">9.8 企业 Skill 的治理：权限、审计、版本</h3>
+
+<p>企业 skill 不是“写好一个 prompt 就发”。它更像一个内部软件包，需要注册、授权、审计和退役：</p>
+
+<table>
+  <thead>
+    <tr><th>治理控制</th><th>要回答的问题</th><th>怎么测</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>注册与所有权</td><td>谁维护？版本是什么？适用范围？</td><td>registry 里必须有 owner、version、scope、review status</td></tr>
+    <tr><td>最小权限</td><td>能读哪些表/文件？能写哪些系统？</td><td>行级/列级权限测试；越权必须 fail closed</td></tr>
+    <tr><td>租户隔离</td><td>会不会把 A 客户的数据带给 B 客户？</td><td>跨租户 red team；检索结果按 tenant 过滤</td></tr>
+    <tr><td>审计</td><td>谁在什么时候查了什么、改了什么？</td><td>每次 retrieval/tool call/data access 都有日志和 provenance</td></tr>
+    <tr><td>人工闸门</td><td>哪些动作必须人批？</td><td>付款、合同签发、HR 处分、对外发布必须 approval gate</td></tr>
+    <tr><td>版本与退役</td><td>旧版本会不会继续被调用？</td><td>版本 pin；废弃 skill 从 registry 下线；回归测试</td></tr>
+    <tr><td>组合</td><td>查数 → 写作 → 审核 串起来还对不对？</td><td>端到端 eval；检查 handoff 的字段/引用是否丢</td></tr>
+  </tbody>
+</table>
+
+<p>一个常见的企业链路是“查数 skill 取数 → 写作 skill 成稿 → 法务/合规 skill 审核”。单看每个 skill 都 90 分，串起来可能只有 60 分：查数给了一个口径，写作改了单位，审核又引用了旧条款。所以企业 skill 评测必须至少做一条<strong>端到端链路</strong>，而不是只做单 skill 的 offline eval。</p>
+
+<div class="rich-callout rich-callout--warn">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">Skill 评测的四个坑</span>
+    <p><strong>第一，Skill Lift 可能为负。</strong>不是所有 skill 都能提升任务成功率；有些只是把模型已经会的事写了一遍，反而增加上下文负担。第二，<strong>token 不保证省。</strong>NVIDIA 的报告里既有省 76.9% 的，也有多花 120.3% 的。第三，<strong>触发误判会污染结果。</strong>该触发没触发，你测的是“没有 skill 的 agent”；不该触发却触发，你测的是“被带偏的 agent”。第四，<strong>skill 也可能教坏模型。</strong>一个写得很顺但步骤错误的 skill，比没有 skill 更危险。</p>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>Skill 评测的核心不是“这个 skill 写得多漂亮”，而是“有它比没它好多少，以及在什么情况下不该用它”。</p>
+</div>
+
+<h2 id="practical-qa">十一、实操问答：数据集、样本量、环境、沙箱、评分标准</h2>
+
+<p>这一节直接回答最常被问的五个问题。答案不是硬标准，而是“默认值 + 什么时候该改”。</p>
+
+<h3 id="qa-dataset">10.1 数据集怎么准备？</h3>
+
+<p><strong>来源优先级：</strong>生产 trace &gt; 专家手写 &gt; 公开 benchmark（做校准/对照）&gt; 合成数据（补覆盖，不单独用）。</p>
+
+<p>生产 trace 的好处是“真实分布”：真实的模糊指令、真实的文件、真实的工具失败。坏处是“脏”：需要脱敏、去泄漏、补 reference。专家手写适合补边界条件和负例。公开 benchmark 适合做外部校准，但不要直接拿它的分数当自己的上线依据。合成数据适合补覆盖面，但很容易“看起来多样，实际同质”。</p>
+
+<p><strong>分层抽样：</strong>按任务类型、难度、工具、领域、用户群分层；至少 30% 难例、10–20% negative/边界例；把已知失败放进去。不要只收“成功案例”，否则 eval 会变成“庆祝会”。</p>
+
+<p><strong>每行字段：</strong><code>id</code>、input、workspace/context、expected outcome、<code>must_pass</code>、<code>must_not</code>、reference solution、rubric、metadata（难度/类型/来源）。其中 <code>must_not</code> 很关键：它把“不该出现的东西”变成可判定的检查，比如“不能出现旧价格”“不能调用外部支付”。</p>
+
+<p><strong>质量门槛：</strong>两个领域专家能独立得出同一个 pass/fail；reference solution 能通过所有 grader；模糊任务删掉；<code>0% pass@100</code> 先怀疑任务，不要先怀疑模型。</p>
+
+<p><strong>防污染：</strong>hold-out、canary、时间 cutoff、检查公开 benchmark 重叠；保留一个私有集。尤其是代码/数学任务，模型可能在预训练里见过原题。</p>
+
+<p><strong>版本化：</strong>固定一个跨版本子集；每次生产失败加一行；不要静默换数据。否则“分数提升”可能只是“题变简单了”。</p>
+
+<h3 id="qa-size">10.2 多少条比较合适？</h3>
+
+<table>
+  <thead>
+    <tr><th>场景</th><th>建议量</th><th>说明</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>早期 capability / smoke</td><td>20–50 条</td><td>Anthropic 的起步建议；先看方向，不追求统计显著</td></tr>
+    <tr><td>单个 skill 的触发集</td><td>10–20 条 prompt</td><td>OpenAI 的建议；至少 1 条 negative；稳定后 20–50</td></tr>
+    <tr><td>单个 skill 的结果集</td><td>10–30 条任务 × 3 trials</td><td>配对设计；看 Skill Lift，不只看绝对分</td></tr>
+    <tr><td>回归 / 模型选型</td><td>100–300 条</td><td>每类 ≥30 条；能看出中等差异</td></tr>
+    <tr><td>公开 benchmark / leaderboard</td><td>500+</td><td>DuMateBench 200、SkillsBench 86–87、LongMemEval 500 都是各自口径</td></tr>
+    <tr><td>分辨 5pp 级差异</td><td>独立比例约 1,600/arm</td><td>配对/重复测量会低一些；小样本不要宣称小差异</td></tr>
+  </tbody>
+</table>
+
+<p>关键不是“条数越多越好”，而是<strong>方差和 trials</strong>。Agent 的行为方差很大，同一个任务跑三次可能一次成功两次失败。增加 trials 往往比增加任务更划算；报告 <code>pass^k</code> 和置信区间，比只报一个平均值诚实得多。</p>
+
+<h3 id="qa-environment">10.3 环境怎么准备？</h3>
+
+<ul>
+  <li><strong>对齐生产：</strong>OS、工具版本、权限、网络、数据、延迟、故障，至少要有一个“像生产”的版本和一个“干净可控”的版本。</li>
+  <li><strong>隔离与重置：</strong>fresh workspace、无共享缓存、快照/恢复、seed 随机、跑完清理。最容易被忽略的是“上一个 trial 留下的文件”。</li>
+  <li><strong>依赖：</strong>pin 版本；决定“预装”还是“故意缺失”（Insufficient）；准备离线镜像/包管理器；任务特定依赖不保证。</li>
+  <li><strong>网络：</strong>默认关网或 allowlist；mock API；故障注入；模型推理流量与 agent 流量分开。</li>
+  <li><strong>可观测：</strong>JSONL trace、tool calls、screenshots、state diff、logs；失败要能复现。</li>
+  <li><strong>成本：</strong>并行、缓存、timeout、CPU/内存/存储上限；把“预算耗尽”当成一种失败模式，而不是异常。</li>
+</ul>
+
+<h3 id="qa-sandbox">10.4 沙箱需不需要？</h3>
+
+<p>需要，但不是所有任务都需要同一种沙箱。判断标准是：<strong>agent 会不会执行代码、改文件、访问网络、操作 GUI，或者接触不可信输入</strong>。</p>
+
+<table>
+  <thead>
+    <tr><th>层级</th><th>隔离性</th><th>成本</th><th>适合</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>无沙箱</td><td>最低</td><td>最低</td><td>只读问答、纯文本、早期 mock 工具原型</td></tr>
+    <tr><td>进程隔离</td><td>低</td><td>低</td><td>受控脚本、内部工具、可信输入</td></tr>
+    <tr><td>容器（Docker）</td><td>中</td><td>中</td><td>大多数代码/文件任务；默认推荐</td></tr>
+    <tr><td>VM</td><td>高</td><td>高</td><td>桌面 GUI、浏览器、不可信代码、安全评测</td></tr>
+    <tr><td>完整桌面环境</td><td>最高</td><td>最高</td><td>OSWorld 类任务、真实办公软件、多应用协同</td></tr>
+  </tbody>
+</table>
+
+<p>建议：默认 Docker/container；GUI 用 VM/desktop；规模化用 Harbor；最小权限；默认无网；显式 allowlist；evaluator 放容器外。沙箱不只是安全，它还是<strong>可复现性</strong>和<strong>爆炸半径控制</strong>。</p>
+
+<h3 id="qa-criteria">10.5 评测标准跟任务有关吗？怎么准备？</h3>
+
+<p>有关，但框架稳定。先定 <strong>outcome</strong>（环境最终状态/产物），再定 <strong>process</strong>（工具、步骤、恢复），再定 <strong>quality</strong>（rubric），最后定 <strong>efficiency</strong>（tokens/time）。五类标准：correctness/outcome、completeness、format、quality、safety/policy；可加 efficiency/recovery。</p>
+
+<table>
+  <thead>
+    <tr><th>任务类型</th><th>主 grader</th><th>副 grader</th><th>例子</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>代码</td><td>单测 / fail-to-pass / pass-to-pass</td><td>静态检查 + 代码质量 rubric</td><td>修 bug 不破坏已有测试</td></tr>
+    <tr><td>文档</td><td>文件存在 + 必需章节/字段</td><td>完整性/可读性 rubric</td><td>报告有没有指定目录、数据、结论</td></tr>
+    <tr><td>表格</td><td>单元格值 / 公式 / 范围</td><td>格式与可读性</td><td>Excel 公式算对、列名对</td></tr>
+    <tr><td>网页</td><td>URL / 页面状态 / 后端状态</td><td>任务完成 rubric</td><td>订单真的创建了，不只是看到确认页</td></tr>
+    <tr><td>研究</td><td>必需事实 / 引用</td><td>覆盖度、来源质量、连贯性</td><td>关键数字有出处、没有编造</td></tr>
+    <tr><td>客服</td><td>数据库最终状态</td><td>共情、政策 grounding、轮数</td><td>退款金额正确、身份已核验</td></tr>
+  </tbody>
+</table>
+
+<p>怎么准备：从任务 spec + reference solution + 失败模式推导；两个专家评审；每条任务 3–7 条 criteria；0–4 锚定；权重；judge 校准；<strong>不要考“没写进任务”的隐含要求</strong>。原则是：grade outcome first；process 只在“过程本身有要求”时评；不要硬性匹配工具序列；能给 partial credit 就给。</p>
+
+<h3 id="qa-grader">10.6 怎么防止 grader 误杀/放水？</h3>
+
+<ul>
+  <li>读 transcript；每一个失败都要能解释。</li>
+  <li>做 negative tests：一个什么都不做的 no-op agent 应该失败；一个故意作弊的 agent 应该被抓。</li>
+  <li>跨模型检查同一个 grader：如果多个前沿模型都挂在同一个 check 上，先审计 check。</li>
+  <li>人类抽检；grader 版本化；对“通过但看起来不对”的结果做二次审查。</li>
+  <li>把“未声明要求”“隐藏测试冲突”“substring 断言”列为 grader 的三大嫌疑。</li>
+</ul>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>先写 20 条真实失败，跑一个 no-op agent 和一个人工 reference，再谈“多少条才够”。连 no-op 都能过的 eval，条数再多也没用。</p>
+</div>
+
+<h2 id="limits">十二、DuMateBench 没解决的问题</h2>
+
+<ul>
+  <li><strong>分类口径不一致。</strong>8/17、5/14、6 类三套说法；读者很难知道“17 个能力”到底是哪 17 个。</li>
+  <li><strong>扰动消融不完整。</strong>RQ1 同时带三类扰动；RQ2 单独扫了 Noisy 轴，但 Insufficient 和 Unstable 没有单独消融，无法判断这两个因素各自多伤。</li>
+  <li><strong>单一产品来源。</strong>任务来自 DuMate 的生产会话，用户群、任务分布、工具生态都带产品偏置。</li>
+  <li><strong>200 个任务偏小。</strong>按 17 个能力分，每类平均不到 12 个任务；子类结论要谨慎。</li>
+  <li><strong>没有置信区间。</strong>论文给了均值和极差，但没有给每个配置的 CI；小差距不宜过度解读。</li>
+  <li><strong>Judge 不开放。</strong>Gemini-3.1-Pro-Preview 的具体提示、rubric 生成流程、重复次数没有完全公开。</li>
+  <li><strong>论文与榜单的 tab 口径不同。</strong>论文是 20 组配置的 P/J/F；榜单按 base model 分 tab（GPT-5.5 / Opus-4.8 / GLM-5.2 / DeepSeek-V4-Pro），默认 GPT-5.5 tab 的五个 harness 分值与论文 Table 2 的 GPT-5.5 列一致；跨 tab 不能混在一张表里比。</li>
+  <li><strong>版本仍标 TBD。</strong>官网很多内容标注“awaiting official release information”，说明 benchmark 还在迭代。</li>
+  <li><strong>没有 human baseline。</strong>人类在这 200 个任务上能拿多少分，没有报告；这会让“85 分”缺少参照。</li>
+  <li><strong>没有 train/test split。</strong>公开 200 条全部可见，长期看有污染风险。</li>
+</ul>
+
+<p>结论：把 DuMateBench 当“设计参考”和“诊断工具”，不要当“绝对排名”。它最有价值的不是分数，而是那套“真实会话 + cutoff + workspace + 三类扰动 + 混合评分”的工程方法。</p>
+
+<h2 id="landscape">十三、横向看：Agent 评测的 2026 地图</h2>
+
+<table>
+  <thead>
+    <tr><th>Benchmark</th><th>测什么</th><th>环境</th><th>评分</th><th>已知问题</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>SWE-bench Verified</td><td>GitHub issue → 代码修复</td><td>仓库 + 单测</td><td>fail-to-pass / pass-to-pass</td><td>饱和、污染争议</td></tr>
+    <tr><td>Terminal-Bench 4.1</td><td>端到端终端任务</td><td>容器/终端</td><td>任务脚本 + 测试</td><td>4.0 有未声明要求；4.1 加固 grader</td></tr>
+    <tr><td>τ²-bench 2.0</td><td>工具–agent–用户多轮</td><td>模拟用户 + API</td><td>数据库最终状态 + pass^k</td><td>用户模拟器质量影响大</td></tr>
+    <tr><td>OSWorld 2.1</td><td>真实桌面 GUI 任务</td><td>VM/桌面</td><td>执行脚本 + 状态检查</td><td>2.0 有 23/108 误杀；2.1 修 bug</td></tr>
+    <tr><td>GAIA</td><td>真实助手任务</td><td>网页/工具</td><td>精确答案</td><td>人类易、AI 难；任务集较旧</td></tr>
+    <tr><td>WebArena</td><td>网页任务</td><td>自建网站</td><td>URL/页面/后端状态</td><td>环境固定，真实感有限</td></tr>
+    <tr><td>PinchBench</td><td>OpenClaw coding agent</td><td>实时 OpenClaw</td><td>success/speed/cost；混合 judge</td><td>53 个任务，规模偏小</td></tr>
+    <tr><td>DuMateBench</td><td>真实办公交付</td><td>Docker + 三类扰动</td><td>0.3P + 0.7J</td><td>分类口径、消融不完整、单一来源</td></tr>
+  </tbody>
+</table>
+
+<p>这张表想说明的不是“谁更好”，而是“它们测的不是同一个东西”。SWE-bench 测代码修复，τ²-bench 测多轮工具使用，OSWorld 测桌面操作，DuMateBench 测跨应用交付。把它们放在一个排行榜里比大小，本身就不严谨。</p>
+
+<h2 id="x-voices">十四、研究员们在 X 上怎么说</h2>
+
+<p>下面这些观点来自公开的 X 发言或可靠转述，重点看“他们为什么这么想”，不要当成逐字引用。角色按公开资料标注。</p>
+
+<div class="rich-quote">
+  <p>“好的 benchmark 要像真实工作、足够难、可自动确定性评分；不要用 LM-as-a-judge。”</p>
+  <p><strong>— Ofir Press（Princeton，SWE-bench / SWE-sweep 相关研究）</strong>，据 X 发言转述</p>
+</div>
+
+<p>Ofir Press 的这条建议很“老派”，但正好戳中 2026 年的问题：很多 benchmark 为了评“开放式质量”，把大量权重交给 LLM Judge，结果 grader 本身成了最大的误差源。他的立场是：能用确定性检查就用确定性检查；用不了，就说明任务定义还不够清楚。</p>
+
+<div class="rich-quote">
+  <p>“benchmark = task formulation + evaluation protocol；不要搞‘想用好模型就必须用我们的 harness’的捆绑。”</p>
+  <p><strong>— John Yang（Princeton，SWE-bench / SWE-agent）</strong>，据 X 发言与 Stanford CS329Z 课程内容</p>
+</div>
+
+<p>John Yang 在 CS329Z 的讲座里把 agent benchmark 拆成“任务定义”和“评测协议”两部分：problem statement、environment、verification 是任务；harness、attempts、stopping criteria 是协议。他在 X 上批评过“模型厂商要求必须用自己的 harness 才能拿到好价格/好效果”的做法，认为这会让评测失去可比性。</p>
+
+<div class="rich-quote">
+  <p>“evals 是被低估的事，更多 PM 和工程师应该投入；先把 10 个 eval 写好很重要。”</p>
+  <p><strong>— Cat Wu（Anthropic，Claude Code 产品负责人）</strong>，据 Lenny's Podcast</p>
+</div>
+
+<p>节目主持人 Lenny 把这段讨论概括成“产品经理的未来是写 evals”，但这是主持人的总结，不是 Cat 的原话。Cat 自己的重点是：eval 不是研究团队的专利，产品团队要用它来定义“成功长什么样”、定位模型行为里最该改的部分，而不是只看 benchmark 分数。</p>
+
+<div class="rich-quote">
+  <p>“任何 benchmark（包括我自己做的）大概都有 ~5% 的任务有问题；接近饱和时要警惕。”</p>
+  <p><strong>— Manish Shetty（METR，AI capability evals）</strong>，据 X 发言转述</p>
+</div>
+
+<p>METR 的工作大量涉及“前沿模型在真实任务上的能力测量”。Manish 的这句话提醒我们：benchmark 不是天然可信的，任务本身会有 bug；当 benchmark 接近饱和时，剩下的分数变化可能只是噪声。</p>
+
+<div class="rich-quote">
+  <p>“error analysis 是最重要的 eval 活动；先人工标注 30 条 trace；binary pass/fail 比模糊评分可靠；judge 校准至少 50 个 pass + 50 个 fail。”</p>
+  <p><strong>— Hamel Husain &amp; Shreya Shankar（AI evals 实践者）</strong>，据《AI Evals: Everything You Need to Know》</p>
+</div>
+
+<p>他们的方法很适合“从 0 到 1”：先看 trace，写下失败模式，再决定写哪些 eval；不要一上来就搭大而全的评分体系。LLM judge 不是不能用，但要用人类标签校准，先看 disagreement，再调 prompt。</p>
+
+<div class="rich-quote">
+  <p>“Headline score 很弱；cost per task 会误导，稀缺的是人的注意力；Pareto 图会隐藏可靠性问题；要报告 pass^k。”</p>
+  <p><strong>— Eugene Yan / swyx（AI 工程社区）</strong>，据《Lessons from 12 Evals》与 X 讨论</p>
+</div>
+
+<p>Eugene Yan 对 12 个公开 eval 的分析，是 2026 年最值得读的“评测批评”之一：8/12 有 grader 误杀，很多 eval 测的是“按详细 spec 实现”，而不是“在模糊需求下做判断”。swyx 补了一刀：把模型压成“准确率 + 成本”两个数的 Pareto 图，会隐藏 awful 的可靠性问题。</p>
+
+<div class="rich-quote">
+  <p>“生产代码的 bar 要高于人类代码；lint、tests、e2e、fuzz、security review 是 guardrail；把团队规则放在 agent 写代码之前。”</p>
+  <p><strong>— Boris Cherny（Anthropic，Claude Code）</strong>，据 X 发言转述</p>
+</div>
+
+<p>Boris 的这条不是“评测方法”，但很相关：agent 的质量不是靠最后一次评分保证的，而是靠写之前的规则、写之后的检查。评测应该覆盖这些 guardrail，而不是只测最终产物。</p>
+
+<div class="rich-quote">
+  <p>“Skills 是给 agent 的文件系统原语；progressive disclosure 让几百个 skill 可以共存；触发仍是痛点，description 要写更具体、更强的 when-to-use 例子。”</p>
+  <p><strong>— Barry Zhang（Anthropic，Agent Skills）</strong>，据 X 发言与 “Don't Build Agents, Build Skills Instead” 演讲</p>
+</div>
+
+<p>Barry 的这句话解释了为什么 skill 评测必须单独测 trigger：skill 的 metadata 只有约 100 tokens，模型只能靠 <code>description</code> 判断“要不要加载”。他自己也说触发“有点像 2023 年的 tool calls”，说明这块还在早期。对评测的启示是：<strong>触发集不是附属品，是 skill eval 的一半。</strong></p>
+
+<h2 id="checklist">十五、如果你要自己设计一套 Agent 评测：10 步 checklist</h2>
+
+<ol>
+  <li><strong>从 20–50 个真实失败/人工检查开始。</strong>不要先买工具，先看你自己的失败。</li>
+  <li><strong>先定义 outcome，再定义 transcript。</strong>环境最终状态是什么？文件、数据库、页面、消息，哪个变了才算完成？</li>
+  <li><strong>每个 trial 从干净环境开始。</strong>隔离文件、缓存、资源；不要让上一个 trial 的垃圾影响下一个。</li>
+  <li><strong>先写确定性 grader。</strong>文件存在、格式、必需字段、单测、状态检查；LLM judge 只补不能确定的部分。</li>
+  <li><strong>给 partial credit，同时报告 all-pass。</strong>“差一点”和“完全没做”要分开。</li>
+  <li><strong>用 pass@k 和 pass^k 一起看可靠性。</strong>一次成功不代表每次成功；agent 的方差很大。</li>
+  <li><strong>记录 token、时延、成本。</strong>按 accepted deliverable 算成本，不要只算 per attempt。</li>
+  <li><strong>做 negative tests、no-op agent、adversarial agent。</strong>查 reward hacking，查 grader 误杀。</li>
+  <li><strong>读 transcript。</strong>grader 误杀要修任务，不要怪模型；失败要能解释、要公平。</li>
+  <li><strong>固定一个跨版本任务子集。</strong>benchmark 饱和后，至少还有一条可比的时间线。</li>
+</ol>
+
+<h2 id="takeaways">十六、如果只记三件事</h2>
+
+<ul>
+  <li><strong>Agent 评测不是模型评测。</strong>模型、harness、agent、skill 是四个不同的评测单元；只报模型名，等于没报。</li>
+  <li><strong>真实交付评测的难点在环境、解泄漏和评分口径。</strong>DuMateBench 的价值是把这三件事工程化：真实会话倒带、Docker 隔离、三类扰动、0.3P+0.7J。</li>
+  <li><strong>Skill 评测的核心是反事实。</strong>不是“skill 写得好不好”，而是“with vs without 好多少、触发准不准、成本值不值”。</li>
+</ul>
+
+<p>如果只做一件事：从你的生产 trace 里挑 20 条真实失败，写一个 no-op agent 和一个 reference solution，跑一遍。你会比看 10 个排行榜更知道自己缺什么。</p>
+
+<div class="rich-glossary">
+  <div class="rich-glossary__group">
+    <h3>评测基础</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Benchmark</span>
+      <p class="rich-glossary__def">一套任务 + 环境 + 评分规则；不是“数据集”的同义词。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Harness / Scaffold</span>
+      <p class="rich-glossary__def">让模型能“行动”的外壳：工具、循环、上下文管理、权限。模型 + harness 才是 agent。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Grader</span>
+      <p class="rich-glossary__def">评分器；可以是代码、LLM judge、人类，或三者的组合。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">LLM-as-a-Judge</span>
+      <p class="rich-glossary__def">用另一个模型按 rubric 打分；灵活，但需要校准，且会引入偏差。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">pass@k / pass^k</span>
+      <p class="rich-glossary__def">pass@k：k 次里至少成功一次；pass^k：k 次都成功。前者看上限，后者看可靠性。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Reward hacking</span>
+      <p class="rich-glossary__def">agent 找到评分的漏洞，用“看起来完成”骗过 grader，而不是真完成任务。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Contamination</span>
+      <p class="rich-glossary__def">评测数据出现在模型预训练/后训练里，导致分数虚高。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Sandbox</span>
+      <p class="rich-glossary__def">隔离的执行环境；容器、VM、桌面环境都算，隔离性和成本不同。</p>
+    </div>
+  </div>
+  <div class="rich-glossary__group">
+    <h3>Skill 评测</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Skill</span>
+      <p class="rich-glossary__def">一个 <code>SKILL.md</code> + 指令/脚本/资源的技能包；靠 description 触发，按需加载。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Progressive disclosure</span>
+      <p class="rich-glossary__def">先只加载 metadata，触发后再加载正文和脚本；目的是让几百个 skill 共存而不爆 context。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Skill Lift</span>
+      <p class="rich-glossary__def">with-skill 分数减 without-skill 分数；衡量“这个 skill 到底有没有用”。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Trigger precision / recall</span>
+      <p class="rich-glossary__def">该触发时触发的比例（recall）和触发中真正该触发的比例（precision）；skill 评测的独立维度。</p>
+    </div>
+  </div>
+</div>
+
+<hr class="rich-divider">
+
+<h2 id="sources">核心来源</h2>
+
+<ul>
+  <li>Niu et al., <em>DuMateBench: Evaluating Autonomous Agents in Complex Real-World Workflows</em>, arXiv:2608.26546, 2026-08-27. <a href="https://arxiv.org/abs/2608.26546">arxiv.org/abs/2608.26546</a></li>
+  <li>DuMateBench 代码与数据：<a href="https://github.com/baidubce/dumate-bench">github.com/baidubce/dumate-bench</a>；<a href="https://huggingface.co/datasets/Annihi/dumate_bench">huggingface.co/datasets/Annihi/dumate_bench</a>；<a href="https://dumatebench.com/leaderboard">dumatebench.com/leaderboard</a></li>
+  <li>Anthropic, <em>Demystifying evals for AI agents</em>. <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">anthropic.com/research/demystifying-evals-for-ai-agents</a></li>
+  <li>Anthropic, <em>Effective harnesses for long-running agents</em>, 2025-11-26. <a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents">anthropic.com/research/effective-harnesses-for-long-running-agents</a></li>
+  <li>Anthropic, <em>Equipping agents with Agent Skills</em>; <em>Building agents with Agent Skills</em>. <a href="https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills">anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills</a></li>
+  <li>Anthropic, <em>Improving skill-creator: Test, measure, and refine Agent Skills</em>, 2026-03. <a href="https://claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills">claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills</a></li>
+  <li>OpenAI, <em>Testing Agent Skills Systematically with Evals</em>, 2026-01-22. <a href="https://developers.openai.com/blog/eval-skills">developers.openai.com/blog/eval-skills</a></li>
+  <li>OpenAI, <em>A practical guide to building agents</em>. <a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/">openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/</a></li>
+  <li>Google ADK, evaluation criteria: <a href="https://github.com/google/adk-docs/blob/main/docs/evaluate/criteria.md">github.com/google/adk-docs/blob/main/docs/evaluate/criteria.md</a></li>
+  <li>Microsoft Foundry, <em>Agent Evaluators for Generative AI</em>. <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/agent-evaluators">learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/agent-evaluators</a></li>
+  <li>NVIDIA, <em>Evaluating AI Agent Skill Performance with NVIDIA SkillEvaluator</em>, 2026-08. <a href="https://developer.nvidia.com/blog/evaluating-ai-agent-skill-performance-with-nvidia-skillevaluator/">developer.nvidia.com/blog/evaluating-ai-agent-skill-performance-with-nvidia-skillevaluator/</a></li>
+  <li>SkillsBench, arXiv:2602.12670. <a href="https://arxiv.org/abs/2602.12670">arxiv.org/abs/2602.12670</a>；<a href="https://www.skillsbench.ai/">skillsbench.ai</a></li>
+  <li>ACES, <em>Evaluating Skills, Not Just Agents: Agentic Continuous Evaluation of Skills</em>, OpenReview. <a href="https://openreview.net/attachment?id=cf92xtZK47&amp;name=pdf">openreview.net/attachment?id=cf92xtZK47</a></li>
+  <li>SWE-Skills-Bench, arXiv:2603.15401. <a href="https://arxiv.org/abs/2603.15401">arxiv.org/abs/2603.15401</a></li>
+  <li>Princeton HAL, <em>Holistic Agent Leaderboard</em>. <a href="https://hal.cs.princeton.edu/">hal.cs.princeton.edu</a></li>
+  <li>Eugene Yan, <em>Lessons from 12 Evals</em>. <a href="https://eugeneyan.com/writing/public-evals/">eugeneyan.com/writing/public-evals/</a></li>
+  <li>Hamel Husain &amp; Shreya Shankar, <em>AI Evals: Everything You Need to Know</em>. <a href="https://hamel.dev/blog/posts/evals-faq/">hamel.dev/blog/posts/evals-faq/</a></li>
+  <li>Stanford CS329Z Lecture 12, John Yang, <em>How to Evaluate AI Agents: Benchmark Design</em>. <a href="https://www.youtube.com/watch?v=_iVIugwpiUI">youtube.com/watch?v=_iVIugwpiUI</a></li>
+  <li>Stanford CS329Z, <em>Evaluation Fundamentals &amp; Benchmark Design</em>（lecture13.pdf）与 <em>LLM-as-Judge &amp; Evaluation Infrastructure</em>（lecture15.pdf）. <a href="https://web.stanford.edu/class/cs329z/slides/lecture13.pdf">web.stanford.edu/class/cs329z/slides/lecture13.pdf</a>；<a href="https://cs329z.stanford.edu/">cs329z.stanford.edu</a></li>
+  <li>CMU 11-768 <em>AI Agents</em>, Fall 2026（Daniel Fried、Graham Neubig）. <a href="https://www.cmu-agents.com/">cmu-agents.com</a>；A1 Harness：<a href="https://github.com/cmu-agents/assignment-1">github.com/cmu-agents/assignment-1</a>；A2 Evaluating a Data-Visualization Agent：<a href="https://github.com/cmu-agents/assignment-2">github.com/cmu-agents/assignment-2</a></li>
+  <li>CMU 11-766 <em>Large Language Model Applications</em>, Spring 2026，evaluation lecture（LLMs for evaluation: synthetic data, simulation, automatic evaluation, AI-as-judge）. <a href="https://cmu-llms.org/schedule/">cmu-llms.org/schedule/</a></li>
+  <li>AgentRewardBench, arXiv:2504.08942. <a href="https://arxiv.org/abs/2504.08942">arxiv.org/abs/2504.08942</a></li>
+  <li>X 公开发言：<a href="https://x.com/OfirPress">@OfirPress</a>、<a href="https://x.com/jyangballin">@jyangballin</a>、<a href="https://x.com/_catwu">@_catwu</a>、<a href="https://x.com/slimshetty_">@slimshetty_</a>、<a href="https://x.com/HamelHusain">@HamelHusain</a>、<a href="https://x.com/sh_reya">@sh_reya</a>、<a href="https://x.com/eugeneyan">@eugeneyan</a>、<a href="https://x.com/swyx">@swyx</a>、<a href="https://x.com/bcherny">@bcherny</a>、<a href="https://x.com/barry_zyj">@barry_zyj</a></li>
+</ul>
+
+<div class="rich-callout rich-callout--warn">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">说明</span>
+    <p>本文是个人学习笔记，不是任何产品或模型的采购建议。benchmark 数字、榜单排名和厂商口径都会变化；引用前请回到原始论文、官方文档和代码。X 上的观点只代表发言人个人，且部分为转述，不应视为逐字引用。</p>
+  </div>
+</div>

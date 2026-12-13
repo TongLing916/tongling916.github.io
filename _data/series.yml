@@ -15,3 +15,6 @@ Cheatsheet:
 投研笔记:
   blurb: "Personal study notes on gold, futures, AI compute, semiconductors, the phone-case chain, tea and coffee, and the financial concepts behind them."
   blurb_zh: "黄金、期货、AI 算力、半导体、手机壳、奶茶咖啡与背后的金融概念：个人学习笔记。"
+Agent 评测笔记:
+  blurb: "Agent, skill and memory evaluation: from benchmark design to production practice."
+  blurb_zh: "Agent 评测、Skill 评测与记忆评测：从 benchmark 设计到落地实践。"
