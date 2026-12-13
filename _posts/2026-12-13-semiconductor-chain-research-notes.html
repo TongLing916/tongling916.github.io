@@ -1,0 +1,764 @@
+---
+layout: html-post
+title: "华虹 +99%，韦尔 -39%：半导体 2026 年为什么能差 138 个百分点？——半导体产业链研究笔记"
+date: 2026-12-13 15:00:00 +0800
+author: Tong
+description: "从 17 只股票、2 只 ETF 和五个阶段出发，拆开半导体产业链：设计 → 制造 → 封测 → 设备/材料 → 工具；用 7 条质量指标、正常化 PE 和 2026 年首尾 138pp 的分化，讲清楚每一段赚什么钱、为什么估值不能用一把尺子。数据截至 2026-12-10，AI 整理，仅供学习，不构成投资建议。"
+lang: zh
+tags: [投资, 半导体, 量化]
+series: 投研笔记
+series_order: 4
+featured: true
+catalog: true
+charts: true
+ai_generated: true
+ai_note: "本文由 AI（Claude）根据 LLM Wiki 的半导体产业链数据与公开资料整理，经作者编辑；数据截至 2026-12-10，仅供个人学习，不构成任何投资建议。关键来源见文末。"
+---
+
+<div class="rich-callout rich-callout--info">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-info"></use></svg>
+  <div>
+    <span class="rich-callout__title">读前 30 秒</span>
+    <p><strong>这篇是什么：</strong>一份半导体产业链研究笔记的整理版。它把 17 只股票、2 只 ETF 和 2015 年以来的数据拆开，看看「半导体」三个字下面到底有几种生意。</p>
+    <p><strong>你会学到：</strong>为什么同一个「半导体」标签，2026 年能差 138 个百分点；设计、制造、封测、设备/材料五段分别赚谁的钱；7 条质量指标为什么在不同阶段通过率差这么多；PE、PB、正常化 PE 各适合回答什么问题；以及一份可以每季度更新的检查清单。</p>
+    <p><strong>需要什么前置知识：</strong>没有。遇到缩写会解释，文末有「名词小抄」。如果只想看结论，读每节末尾的「一句话人话」和最后的「如果只记三件事」。</p>
+    <p><strong>可以跳过：</strong>具体的公司数字、估值口径细节。这是一份会持续更新的活文档：数据截至 2026-12-10，版本与修订记录见文末「更新日志」。</p>
+  </div>
+</div>
+
+<div class="rich-hero">
+  <p class="rich-hero__eyebrow">半导体产业链研究笔记 · v1.0 · 最后更新 2026-12-13 · 数据截至 2026-12-10</p>
+  <div class="rich-hero__stats">
+    <div class="rich-stat">
+      <span class="rich-stat__value">138pp</span>
+      <span class="rich-stat__label">2026 年 17 只半导体股首尾收益差（华虹 +99.0% vs 韦尔 -39.4%）</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">5 个阶段</span>
+      <span class="rich-stat__label">设计 / 制造 / 封测 / 设备材料 / 工具 · 19 个标的（17 股 + 2 ETF）</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">+19.0%</span>
+      <span class="rich-stat__label">17 只股票 2026 年至今收益中位数（13 涨 4 跌）</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">+46.7%</span>
+      <span class="rich-stat__label">设备/材料阶段 2026 年等权收益（五阶段最强）</span>
+    </div>
+  </div>
+</div>
+
+<h2 id="divergence-2026">一、先看一个反差：同一条链，2026 年差了 138 个百分点</h2>
+
+<p>先做一个思想实验。2026 年第一个交易日，你拿 100 块钱，等额买入 A 股半导体链里的任意一只股票，到 12 月 10 日收盘，结果可能从 61 块到 199 块不等。不是杠杆，不是期权，就是同一句「看好半导体」下的不同选择：华虹公司 +99.0%，韦尔股份 -39.4%，首尾差 <strong>138.4 个百分点</strong>，约 138pp。</p>
+
+<p>先解释三个词。<abbr class="rich-term" title="Year-to-Date，年初至今">YTD</abbr>（年初至今）以上一年最后一个交易日收盘为基期，本笔记统一用 2025-12-31 收盘（中微公司因停牌用 2025-12-18）。pp 是百分点（percentage point），两个百分比直接相减，不是「涨了 138%」。中位数是把 17 个收益从低到高排队、取中间那个；等权是每个标的权重相同、把收益加起来除以个数。</p>
+
+<p>别被 138pp 吓到，它是「最高减最低」的极端差，不是典型体验。17 只个股的<strong>中位数是 +19.0%，等权平均是 +25.1%</strong>，13 涨 4 跌。平均比中位数好，是因为华虹 +99.0%、拓荆 +98.5%、长电 +58.6% 这几个大正数把平均值拉高了。中位数更能代表「随便买一只」的典型结果。</p>
+
+<table>
+  <thead>
+    <tr><th>标的</th><th>阶段</th><th>2026 YTD</th><th>距 52 周高点</th><th>PE TTM</th><th>正常化 PE</th><th>7 条质量指标</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>华虹公司</td><td>制造</td><td>+99.0%</td><td>-46.3%</td><td>326.7x</td><td>211.6x</td><td>3/7</td></tr>
+    <tr><td>拓荆科技</td><td>设备/材料</td><td>+98.5%</td><td>-22.9%</td><td>68.3x</td><td>253.4x</td><td>4/7</td></tr>
+    <tr><td>长电科技</td><td>封测</td><td>+58.6%</td><td>-45.1%</td><td>46.9x</td><td>52.9x</td><td>5/7</td></tr>
+    <tr><td>中微公司</td><td>设备/材料</td><td>+51.9%</td><td>-41.0%</td><td>52.9x</td><td>103.0x</td><td>5/7</td></tr>
+    <tr><td>安集科技</td><td>设备/材料</td><td>+47.1%</td><td>-28.2%</td><td>36.4x</td><td>67.9x</td><td>6/7</td></tr>
+    <tr><td>中芯国际</td><td>制造</td><td>+3.4%</td><td>-26.6%</td><td>127.4x</td><td>157.3x</td><td>5/7</td></tr>
+    <tr><td>圣邦股份</td><td>设计</td><td>-0.4%</td><td>-52.1%</td><td>49.7x</td><td>65.0x</td><td>6/7</td></tr>
+    <tr><td>海光信息</td><td>设计</td><td>-5.9%</td><td>-43.0%</td><td>142.8x</td><td>295.9x</td><td>3/7</td></tr>
+    <tr><td>士兰微</td><td>制造</td><td>-14.6%</td><td>-55.2%</td><td>68.8x</td><td>88.4x</td><td>2/7</td></tr>
+    <tr><td>韦尔股份</td><td>设计</td><td>-39.4%</td><td>-42.9%</td><td>30.3x</td><td>40.5x</td><td>6/7</td></tr>
+  </tbody>
+</table>
+
+<p>这张表最刺眼的是「同一条链」和「不同方向」可以同时为真。华虹是晶圆代工，2026 年 +99.0%，但距 52 周高点仍有 -46.3%；拓荆是薄膜沉积设备，+98.5%，距高点 -22.9%；长电是封测，+58.6%。另一边，韦尔是 CIS 图像传感器设计，-39.4%；士兰微是 IDM/功率，-14.6%。<strong>「半导体」不是一个行业，是五段不同的生意。</strong></p>
+
+<p>更细的排序是：设备/材料阶段等权 +46.7% > 封测 +36.1% > 制造 +29.3% > 设计 -0.4%；投资工具 +9.6%，科创50 +3.2%。越靠近「国产资本开支」和「成熟制程修复」的环节越强，越靠近「消费电子终端」的环节越弱。这不是巧合，是产业链位置决定的敏感度差异；后面几节展开。</p>
+
+<figure class="rich-figure rich-figure--wide">
+  <div class="rich-chart" data-chart data-chart-src="/assets/data/semiconductor/stock-dispersion.json" aria-label="2026 年半导体首尾十只股票收益条形图，数据截至 2026-12-10">
+    <div class="rich-chart__bar">
+      <span class="rich-chart__title">首尾十只：2026 年至今收益</span>
+    </div>
+    <div class="rich-chart__canvas" role="img" aria-label="十根柱：华虹、拓荆、长电、中微、安集为涨幅前五，中芯、圣邦、海光、士兰微、韦尔为跌幅前五；可点按查看数值"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">点按柱形查看数值</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；关键数字见正文表格。</p></noscript>
+  </div>
+  <figcaption>涨幅前五 + 跌幅前五（2026 年至今，基期 2025-12-31）。华虹 +99.0%、拓荆 +98.5% 与韦尔 -39.4%、士兰微 -14.6% 的对比，就是这篇笔记要解释的 138pp。</figcaption>
+</figure>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>同一个班，有人考 99，有人不及格。不是补课多少的问题，是考卷不同：有人考的是「国产替代」，有人考的是「消费电子什么时候回暖」。</p>
+</div>
+
+<h2 id="chain">二、产业链：设计 → 制造 → 封测 → 设备/材料</h2>
+
+<p>把「半导体」三个字拆开，你会看到一条从图纸到工厂、再到包装和工具的接力赛。用一句大白话：<strong>设计画图纸，制造盖工厂，封测打包快递，设备/材料卖铲子。</strong>每一段的赚钱方式、资本强度、周期位置都不一样。</p>
+
+<table>
+  <thead>
+    <tr><th>阶段</th><th>生意模式</th><th>收入驱动</th><th>该看什么</th><th>代表公司</th><th>2026 阶段收益</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>设计</td><td>Fabless，画芯片图纸，交给代工厂生产</td><td>终端需求、芯片规格升级、国产替代</td><td>毛利率、客户、库存、研发</td><td>韦尔/兆易/澜起/寒武纪/海光/圣邦</td><td>-0.4%</td></tr>
+    <tr><td>制造</td><td>晶圆代工 / IDM，盖厂、买设备、跑产能</td><td>产能利用率、晶圆价格、制程升级</td><td>产能利用率、资本开支、折旧、PB</td><td>中芯国际/华虹/士兰微</td><td>+29.3%</td></tr>
+    <tr><td>封测</td><td>把晶圆切割、封装、测试，按规模收费</td><td>出货量、先进封装占比、产能利用率</td><td>毛利率、资本开支、大客户</td><td>长电/通富/华天</td><td>+36.1%</td></tr>
+    <tr><td>设备/材料</td><td>卖刻蚀/沉积/光刻设备、硅片、CMP 材料</td><td>晶圆厂资本开支、国产化率、验证进度</td><td>订单、合同负债、应收、研发</td><td>北方华创/中微/拓荆/沪硅/安集</td><td>+46.7%</td></tr>
+    <tr><td>投资工具</td><td>ETF，一篮子芯片股</td><td>板块 β</td><td>跟踪误差、费率、溢价</td><td>512480/159995</td><td>+9.6%</td></tr>
+  </tbody>
+</table>
+
+<p>这张表最重要的不是「谁涨得多」，而是<strong>每一段的生意模式不同，不能用同一套指标评价</strong>。设计是轻资产、高毛利；制造是重资产、低毛利、负自由现金流；封测是规模生意、薄利；设备/材料是高毛利但回款慢。把五段放在一张 PE 表里排名，就像用体重去评价篮球运动员和相扑选手。</p>
+
+<h3 id="stage-economics">五段的「生意体质」：毛利率、ROE、现金流</h3>
+
+<table>
+  <thead>
+    <tr><th>阶段</th><th>毛利率中位数</th><th>最新 ROE 中位数</th><th>净利率中位数</th><th>5 年累计 FCF 中位数</th><th>7 条指标平均通过</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>设计</td><td>53.0%</td><td>13.6%</td><td>21.7%</td><td><strong>+30.5 亿元</strong></td><td>5.3 / 7</td></tr>
+    <tr><td>制造</td><td>18.8%</td><td>3.3%</td><td>1.1%</td><td><strong>-286.8 亿元</strong></td><td>3.3 / 7</td></tr>
+    <tr><td>封测</td><td>14.1%</td><td>5.6%</td><td>4.7%</td><td><strong>-82.2 亿元</strong></td><td>4.3 / 7</td></tr>
+    <tr><td>设备/材料</td><td>39.2%</td><td>15.8%</td><td>14.0%</td><td>-2.1 亿元</td><td>3.8 / 7</td></tr>
+  </tbody>
+</table>
+
+<p>这张表是全文的「体质报告」。<strong>设计</strong>毛利率 53%、净利率 21.7%、5 年 FCF 中位数 +30.5 亿元，是典型轻资产好生意；<strong>制造</strong>毛利率 18.8%、ROE 3.3%、5 年 FCF -286.8 亿元，是典型重资产周期生意；<strong>封测</strong>毛利率 14.1%、ROE 5.6%、FCF -82.2 亿元，是规模生意；<strong>设备/材料</strong>毛利率 39.2%、ROE 15.8%，但 FCF -2.1 亿元，赚的钱又投回研发和产能，现金流并不宽松。</p>
+
+<p>这解释了为什么 7 条质量指标在不同阶段的通过率差这么多。设计/材料的毛利率、净利率天然高，容易过「毛利率 ≥15%、净利率 ≥5%」；制造/封测是重资产，ROE 和 FCF 在扩产期天然难看，容易过不了「10 年平均 ROE ≥8%、5 年累计 FCF ≥0」。<strong>不是公司不努力，是生意模式不同。</strong>所以质量筛选要「同阶段比」，不能跨阶段排名。</p>
+
+<figure class="rich-figure rich-figure--wide">
+  <div class="rich-chart" data-chart data-chart-src="/assets/data/semiconductor/stage-returns.json" aria-label="半导体五个阶段等权复权净值交互图，2022-08-12=100，数据截至 2026-12-10">
+    <div class="rich-chart__bar">
+      <span class="rich-chart__title">五个阶段：等权复权净值</span>
+      <span class="rich-chart__actions"><button type="button" class="rich-chart__btn" data-chart-reset>重置缩放</button></span>
+    </div>
+    <div class="rich-chart__canvas" role="img" aria-label="六条时间序列：设计、制造、封测、设备/材料、投资工具五个阶段等权组合与科创50，横轴为 2022 至 2026 年，纵轴为以 2022-08-12 为 100 的复权净值；可拖动、缩放并点按查看数值"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">拖动查看 · 双指缩放 · 点按数据点</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；关键数字见正文表格。</p></noscript>
+  </div>
+  <figcaption>五个阶段内部等权，加上科创50（2022-08-12=100，周采样；华虹 2023-08 上市后纳入制造）。长期看设计涨得最多，但 2026 年领先的是设备/材料和封测。</figcaption>
+</figure>
+
+<p>看图时注意两点。第一，<strong>长期排名和 2026 年排名不一样</strong>：从 2022-08-12 到 2026-12-10，设计阶段约 5.27 倍、设备/材料约 2.88 倍、制造约 2.52 倍、封测约 1.78 倍、工具约 1.52 倍、科创50 约 1.21 倍。设计在 2023–2025 年的 AI/存储行情里涨得最多，2026 年却几乎没涨；设备/材料在 2026 年才发力。<strong>「长期好」和「今年强」是两把不同的尺子。</strong></p>
+
+<p>第二，<strong>A 股不是全球半导体的全部</strong>：台积电、ASML、英伟达、SK 海力士、博通、AMD 都不在 A 股。A 股覆盖的是设计（部分）、成熟制程代工、封测、设备/材料；全球链最核心的先进制程、光刻机、GPU、HBM 都在海外。<strong>把 A 股半导体指数当成「全球半导体」的代理，会漏掉最重要的链主定价。</strong></p>
+
+<div class="rich-callout rich-callout--info">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-info"></use></svg>
+  <div>
+    <span class="rich-callout__title">算力篇与半导体篇是什么关系？</span>
+    <p>算力是「需求链」，半导体是「制造链」；两者在 AI 芯片、存储、接口处交叉，但不重合。算力篇里的寒武纪、海光、澜起、兆易、江波龙，在本篇里站在「设计」的视角重新看一遍；本篇不展开光模块、PCB、服务器、液冷等非半导体环节。</p>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>五段接力赛：设计像写剧本，制造像盖工厂，封测像打包快递，设备/材料像卖工具。用同一把尺子量，会把工厂当成设计公司，把卖工具的当成印钞机。</p>
+</div>
+
+<h2 id="global">三、全球趋势：AI/HBM 的繁荣，成熟制程的复苏，和出口管制的墙</h2>
+
+<p>2026 年的全球半导体，不是「全行业一起复苏」，而是<strong>三条曲线同时发生</strong>：AI/HBM 在高位繁荣，成熟制程在周期底部修复，消费电子在弱复苏和库存之间摇摆。再叠加一层出口管制，A 股五个阶段的冷暖就分开了。</p>
+
+<h3 id="global-ai">曲线一：AI/HBM 把存储和先进封装拉满</h3>
+
+<p>DRAM 合约价 1Q26 环比 +90–95%，NAND +55–60%；SK 海力士 DRAM/HBM 产能基本售罄至 2029 年，14 家核心客户签 5 年长约；HBM4 价格 2026 下半年约 2 美元/Gb，2027 年或涨到 4–5 美元/Gb；美光退出手机 NAND 与 Crucial 零售，把 3D NAND 产能全部转向数据中心 SSD；IDC 预计涨价缓解要等 2028 年。<strong>这是存储链（兆易/澜起/江波龙）2026 年业绩爆发的宏观背景，也是「设计阶段内部为什么分化」的一半答案。</strong></p>
+
+<p>AI 芯片的另一半在先进封装和先进制程。台积电 CEO 公开说，当前算力短缺的根因是 ASML/Lam/AMAT 等设备交付不足——<strong>瓶颈在设备，不在订单</strong>；AI GPU/ASIC 的需求把 CoWoS/先进封装产能拉满，封测环节的「先进封装」从低毛利代工变成价值量更高的环节。设备/材料的景气，则来自全球晶圆厂（含中国）的资本开支。</p>
+
+<h3 id="global-mature">曲线二：成熟制程在修复，消费电子在分化</h3>
+
+<p>2026 年 A 股制造阶段的强势（华虹 +99.0%）与设计阶段的弱势（韦尔 -39.4%）放在一起，最一致的解读是「成熟制程修复 + 消费电子分化」：华虹/中芯的成熟制程产能利用率、晶圆价格从周期底部回升；韦尔的下游是手机/汽车摄像头，消费电子需求弱、库存去化慢；士兰微的功率/IDM 面对工业/汽车的价格压力。<strong>这些是价格数据与产业链逻辑的解读，具体产能利用率和价格需要下一份财报验证。</strong></p>
+
+<p>为什么成熟制程会修复？一端是 AI 服务器/电源/接口芯片对成熟制程的拉动，另一端是国产替代把订单留在国内；再加上前两年的产能过剩逐步出清，价格从底部回升。这个逻辑对制造/封测/设备都是利好，但对消费 CIS/功率不是——它们面对的是终端需求，不是资本开支。</p>
+
+<h3 id="global-policy">曲线三：出口管制在河中间修墙</h3>
+
+<p>2026 年的政策主线是「越管越紧，越紧越替代」。BIS 2026-11-16 发布远程算力临时最终规则（11-19 生效），境外数据中心向中国客户提供远程算力需申请许可，存量业务须在 <strong>2027-02-17</strong> 前合规；英伟达 2026-11-17 确认停止对华发运 H200；MATCH Act 拟把对华限制从 EUV 扩到 DUV 光刻机；美国 2026-01 对先进计算芯片征 25% 关税；中国稀土等六项公告暂停至 2027-01-10、对美禁令暂停至 2027-01-27。</p>
+
+<p>这套组合对 A 股半导体是「结构性利好 + 结构性风险」：设备/材料/成熟制程/国产芯片受益于「被迫替代」；先进制程、海外设备、全球供应链则面对许可和关税风险。2026 年设备/材料 +46.7% 的涨幅，很大程度上是在定价这条逻辑；但「政策确定性」不等于「每家公司都能兑现」，还要看订单、验证和现金流。</p>
+
+<h3 id="global-map">外部变量 → 五个阶段</h3>
+
+<table>
+  <thead>
+    <tr><th>外部变量</th><th>设计</th><th>制造</th><th>封测</th><th>设备/材料</th><th>工具</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>AI/HBM 景气</td><td>+（存储/接口/AI 芯片）</td><td>+（成熟制程/电源）</td><td>+（先进封装）</td><td>+（资本开支）</td><td>+</td></tr>
+    <tr><td>消费电子弱复苏</td><td>−（CIS/模拟）</td><td>−（功率/IDM）</td><td>中性</td><td>中性</td><td>中性</td></tr>
+    <tr><td>成熟制程涨价</td><td>中性</td><td>+（华虹/中芯）</td><td>+（产能利用率）</td><td>+（扩产）</td><td>+</td></tr>
+    <tr><td>出口管制收紧</td><td>+/−（国产替代 vs 先进制程）</td><td>+（国产产能）</td><td>中性</td><td>++（国产设备/材料）</td><td>+</td></tr>
+    <tr><td>全球周期下行</td><td>−（库存）</td><td>−（利用率）</td><td>−（订单）</td><td>−（资本开支）</td><td>−</td></tr>
+  </tbody>
+</table>
+
+<h3 id="global-calendar">未来 90 天，盯这 6 个日子</h3>
+
+<table>
+  <thead>
+    <tr><th>日期</th><th>事件</th><th>为什么重要</th><th>受影响阶段</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>2026-12-17</td><td>美光 FY27Q1 财报 + 指引</td><td>存储周期最硬的催化</td><td>设计（存储/接口）</td></tr>
+    <tr><td>2026-12 内（日期未定）</td><td>MATCH Act 表决（DUV 对华限制）</td><td>设备/晶圆扩产的许可证变量</td><td>设备/材料/制造</td></tr>
+    <tr><td>2027-01-10</td><td>中国稀土等六项公告暂停到期</td><td>稀土/磁材波动窗口</td><td>上游材料</td></tr>
+    <tr><td>2027-01 中旬</td><td>台积电 Q4'26 法说（惯例，待官方确认）</td><td>2027 capex/先进封装/CoWoS 指引</td><td>全链</td></tr>
+    <tr><td>2027-01/02</td><td>SK 海力士/三星 Q4 财报 + 2027 capex/HBM4 指引</td><td>存储周期的下一段斜率</td><td>设计（存储/接口）</td></tr>
+    <tr><td>2027-02-17</td><td>BIS 远程算力新规存量合规截止</td><td>境外算力服务中国客户的许可落地</td><td>制造/国产芯片</td></tr>
+  </tbody>
+</table>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>芯片链像一条全球分工的河：AI/HBM 在上游涨潮，消费电子在下游离岸；出口管制在河中间修墙。同一条河，不同河段的水位可以完全相反。</p>
+</div>
+
+<h2 id="a-share">四、A 股趋势：位置决定收益，质量决定能不能拿住</h2>
+
+<p>2026 年 A 股半导体的收益排序，几乎就是产业链位置的排序：<strong>设备/材料 +46.7% > 封测 +36.1% > 制造 +29.3% > 设计 -0.4%</strong>；投资工具 +9.6%，科创50 +3.2%，全样本等权 +25.1%，中位数 +19.0%。这不是「半导体涨了」，是「离国产资本开支近的涨了，离消费电子近的没涨」。</p>
+
+<figure class="rich-figure rich-figure--wide">
+  <div class="rich-chart" data-chart data-chart-src="/assets/data/semiconductor/stage-ytd.json" aria-label="半导体五个阶段 2026 年至今等权收益条形图，数据截至 2026-12-10">
+    <div class="rich-chart__bar">
+      <span class="rich-chart__title">五个阶段：2026 年至今收益</span>
+    </div>
+    <div class="rich-chart__canvas" role="img" aria-label="七根柱：设计、制造、封测、设备材料、工具、等权、科创50 的 2026 年至今收益；可点按查看数值"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">点按柱形查看数值</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；关键数字见正文表格。</p></noscript>
+  </div>
+  <figcaption>五个阶段内部等权，加全样本等权与科创50（2026 年至今，基期 2025-12-31）。设备/材料 +46.7% 最强，设计 -0.4% 最弱；工具 +9.6% 落后个股中位数 +19.0%，说明 ETF 分散了极端行情。</figcaption>
+</figure>
+
+<table>
+  <thead>
+    <tr><th>阶段</th><th>2026 YTD（等权）</th><th>内部区间</th><th>一句话</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>设备/材料</td><td><strong>+46.7%</strong></td><td>拓荆 +98.5% ~ 沪硅 +15.5%</td><td>国产资本开支最确定，但估值和现金流最紧</td></tr>
+    <tr><td>封测</td><td><strong>+36.1%</strong></td><td>长电 +58.6% ~ 通富 +19.0%</td><td>规模生意，先进封装是唯一升级</td></tr>
+    <tr><td>制造</td><td>+29.3%</td><td>华虹 +99.0% ~ 士兰微 -14.6%</td><td>战略资产，不是质量资产；PB/利用率比 PE 有用</td></tr>
+    <tr><td>投资工具</td><td>+9.6%</td><td>半导体ETF +14.1% ~ 芯片ETF +5.2%</td><td>β 工具，分散了个股极端行情</td></tr>
+    <tr><td>设计</td><td><strong>-0.4%</strong></td><td>澜起 +25.2% ~ 韦尔 -39.4%</td><td>不是一个行业，是六个终端市场</td></tr>
+  </tbody>
+</table>
+
+<h3 id="stage-stories">五段，五种 2026</h3>
+
+<p><strong>设备/材料：最强，也最贵。</strong>拓荆 +98.5%、中微 +51.9%、安集 +47.1%、北方华创 +20.6%、沪硅 +15.5%。驱动是国产晶圆厂扩产 + 出口管制下的设备/材料国产化。但财务上并不轻松：北方华创 5 年 FCF -36.3 亿元、OCF/净利 0.25；中微 FCF -2.1 亿元、OCF/净利 0.57；拓荆 FCF +0.75 亿元（勉强为正），正常化 PE 253.4x；沪硅 0/7 通过。 <strong>赛道最好，不等于每家公司都好。</strong></p>
+
+<p><strong>封测：规模生意，先进封装是升级。</strong>长电 +58.6%、华天 +30.6%、通富 +19.0%。封测的毛利率中位数只有 14.1%、ROE 5.6%、5 年 FCF -82.2 亿元——这是「按规模收费」的生意，赚的是产能利用率和良率，不是技术溢价。先进封装（Chiplet/2.5D/3D）是唯一能把价值量往上抬的方向；长电的 FCF +60.6 亿元（通过）、通富 -82.2 亿元、华天 -104.7 亿元，说明同一阶段内部也有质量差。</p>
+
+<p><strong>制造：战略资产，不是质量资产。</strong>华虹 +99.0%、中芯 +3.4%、士兰微 -14.6%。制造是重资产：中芯 5 年 FCF -1,157.2 亿元、10 年平均 ROE 5.2%、PE 127.4x；华虹 5 年 FCF -286.8 亿元、PE 326.7x、正常化 211.6x；士兰微 2/7 通过、利息覆盖 1.65x。它们的价值在「产能/牌照/国产替代」，不在「高 ROE/自由现金流」；用 PE 或 FCF 评价，会得出「全是烂公司」的错误结论。更合适的尺子是 <strong>PB、产能利用率、折旧周期、资本开支回报</strong>。</p>
+
+<p><strong>设计：不是一个行业，是六个终端市场。</strong>澜起 +25.2%（内存接口/DDR5）、寒武纪 +12.2%（AI 芯片）、兆易 +6.2%（存储/MCU）、圣邦 -0.4%（模拟）、海光 -5.9%（CPU/DCU）、韦尔 -39.4%（CIS）。同一个「设计」阶段，下游从 AI 服务器到手机摄像头，景气度完全相反。质量上，澜起 7/7、韦尔/兆易/圣邦 6/7（股本待确认）、寒武纪 4/7、海光 3/7；估值上，寒武纪 153.8x、海光 142.8x vs 兆易 13.7x、韦尔 30.3x。<strong>设计阶段只能用「子赛道 + 个股」两层筛选，不能用「设计」一个标签。</strong></p>
+
+<p><strong>投资工具：β 工具，不是超额工具。</strong>半导体 ETF +14.1%、芯片 ETF +5.2%，都低于个股中位数 +19.0%。ETF 分散了华虹/拓荆的极端上涨，也分散了韦尔的极端下跌；它适合「不想选股」的人，不适合「想跑赢中位数」的人。</p>
+
+<h3 id="full-table">17 只股票的全景表</h3>
+
+<details class="rich-details">
+  <summary>展开：17 只半导体股的 2026 收益、估值与质量通过数</summary>
+  <table>
+    <thead>
+      <tr><th>阶段</th><th>公司</th><th>2026 YTD</th><th>距 52 周高点</th><th>PE TTM</th><th>正常化 PE</th><th>PB</th><th>质量通过</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>设计</td><td>韦尔股份</td><td>-39.4%</td><td>-42.9%</td><td>30.3x</td><td>40.5x</td><td>2.9x</td><td>6/7</td></tr>
+      <tr><td>设计</td><td>兆易创新</td><td>+6.2%</td><td>-72.6%</td><td>13.7x</td><td>121.4x</td><td>2.1x</td><td>6/7</td></tr>
+      <tr><td>设计</td><td>澜起科技</td><td>+25.2%</td><td>-52.8%</td><td>46.9x</td><td>123.6x</td><td>8.1x</td><td>7/7</td></tr>
+      <tr><td>设计</td><td>寒武纪</td><td>+12.2%</td><td>-36.1%</td><td>153.8x</td><td>n/a</td><td>42.4x</td><td>4/7</td></tr>
+      <tr><td>设计</td><td>海光信息</td><td>-5.9%</td><td>-43.0%</td><td>142.8x</td><td>295.9x</td><td>18.6x</td><td>3/7</td></tr>
+      <tr><td>设计</td><td>圣邦股份</td><td>-0.4%</td><td>-52.1%</td><td>49.7x</td><td>65.0x</td><td>4.3x</td><td>6/7</td></tr>
+      <tr><td>制造</td><td>中芯国际</td><td>+3.4%</td><td>-26.6%</td><td>127.4x</td><td>157.3x</td><td>6.3x</td><td>5/7</td></tr>
+      <tr><td>制造</td><td>华虹公司</td><td>+99.0%</td><td>-46.3%</td><td>326.7x</td><td>211.6x</td><td>7.9x</td><td>3/7</td></tr>
+      <tr><td>制造</td><td>士兰微</td><td>-14.6%</td><td>-55.2%</td><td>68.8x</td><td>88.4x</td><td>3.2x</td><td>2/7</td></tr>
+      <tr><td>封测</td><td>长电科技</td><td>+58.6%</td><td>-45.1%</td><td>46.9x</td><td>52.9x</td><td>3.5x</td><td>5/7</td></tr>
+      <tr><td>封测</td><td>通富微电</td><td>+19.0%</td><td>-42.7%</td><td>20.9x</td><td>103.7x</td><td>3.2x</td><td>3/7</td></tr>
+      <tr><td>封测</td><td>华天科技</td><td>+30.6%</td><td>-45.1%</td><td>40.5x</td><td>79.2x</td><td>2.3x</td><td>5/7</td></tr>
+      <tr><td>设备/材料</td><td>北方华创</td><td>+20.6%</td><td>-40.6%</td><td>69.7x</td><td>81.1x</td><td>9.4x</td><td>4/7</td></tr>
+      <tr><td>设备/材料</td><td>中微公司</td><td>+51.9%</td><td>-41.0%</td><td>52.9x</td><td>103.0x</td><td>8.5x</td><td>5/7</td></tr>
+      <tr><td>设备/材料</td><td>拓荆科技</td><td>+98.5%</td><td>-22.9%</td><td>68.3x</td><td>253.4x</td><td>13.8x</td><td>4/7</td></tr>
+      <tr><td>设备/材料</td><td>沪硅产业</td><td>+15.5%</td><td>-39.1%</td><td>-51.5x</td><td>n/a</td><td>4.1x</td><td>0/7</td></tr>
+      <tr><td>设备/材料</td><td>安集科技</td><td>+47.1%</td><td>-28.2%</td><td>36.4x</td><td>67.9x</td><td>9.8x</td><td>6/7</td></tr>
+    </tbody>
+  </table>
+</details>
+
+<h3 id="quality-screen">7 条硬指标：先体检，再深研</h3>
+
+<p>看公司最容易犯的错，是先听故事再找数字。研究报告的做法反过来：先用 7 条硬指标做一次「体检」，把明显不健康的公司标出来，再决定要不要深研。这 7 条不是估值模型，而是过滤噪音的筛子。</p>
+
+<table>
+  <thead>
+    <tr><th>#</th><th>指标</th><th>门槛</th><th>17 只股票通过数</th><th>人话</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>10 年平均 <abbr class="rich-term" title="净资产收益率 = 归母净利 ÷ 净资产">ROE</abbr></td><td>≥ 8%</td><td>7 / 17</td><td>用股东的钱赚钱的效率，长期别低于社会平均回报。</td></tr>
+    <tr><td>2</td><td>5 年累计 <abbr class="rich-term" title="自由现金流 = 经营现金流 − 资本开支">FCF</abbr></td><td>≥ 0</td><td>7 / 17</td><td>五年下来，真正能拿走的现金不能是负的。</td></tr>
+    <tr><td>3</td><td>利息覆盖</td><td>≥ 2x</td><td>14 / 17</td><td>经营利润至少是利息的两倍，别让利息把利润吃掉。</td></tr>
+    <tr><td>4</td><td>5 年平均毛利率</td><td>≥ 15%</td><td>15 / 17</td><td>卖东西的毛利不能太薄；太低说明没有定价权或成本优势。</td></tr>
+    <tr><td>5</td><td>5 年 <abbr class="rich-term" title="经营现金流：主营业务实际收到的现金">OCF</abbr> / 净利</td><td>≥ 0.7</td><td>13 / 17</td><td>账上利润要有七成以上变成现金。</td></tr>
+    <tr><td>6</td><td>10 年平均净利率</td><td>≥ 5%</td><td>10 / 17</td><td>最后落到口袋里的利润不能太少。</td></tr>
+    <tr><td>7</td><td>5 年股本膨胀</td><td>≤ 20%</td><td>8 / 17</td><td>别老增发稀释老股东；送转不算经济稀释，但要单独看。</td></tr>
+  </tbody>
+</table>
+
+<p>通过率本身就是产业链信息：<strong>毛利率最容易过（15/17），ROE 和 FCF 最难（各 7/17）</strong>。这不是 A 股半导体公司「集体不赚钱」，而是行业结构：制造/封测是重资产，扩产期 FCF 天然为负；设计/材料的毛利率高，但研发和应收吃掉现金。质量筛选的正确用法是<strong>同阶段比</strong>：设计的 5/7 和制造的 3/7 不能直接说它「更优秀」，因为两段生意的资本结构不同。</p>
+
+<p>个股层面的胜负手：澜起 7/7 全过（毛利率 54.8%、5 年 FCF +43.6 亿元、OCF/净利 0.93）；韦尔/兆易/圣邦/安集 6/7，唯一没过的是「股本膨胀」——需要公告区分送转和增发，不能直接当稀释；中芯/华虹没过 ROE 和 FCF（制造的重资产属性）；寒武纪 4/7、海光 3/7（成长早期，利润还没变成现金）；沪硅 0/7（周期底部 + 扩产，亏损、负 FCF、低毛利）。<strong>「没过」不是「卖出」，是「需要解释」。</strong></p>
+
+<h3 id="valuation">估值：PE 在半导体里经常是错的尺子</h3>
+
+<p>半导体的估值陷阱比黄金、算力都更隐蔽。周期股的低 PE 是「利润在山上」；成长股的高 PE 是「为渗透率付钱」；重资产制造的 PE 可能因为折旧和亏损完全失真。<strong>同一个 PE，在五段里回答的是五个不同的问题。</strong></p>
+
+<table>
+  <thead>
+    <tr><th>公司</th><th>PE TTM</th><th>正常化 PE</th><th>PB</th><th>市值（亿元）</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>韦尔股份</td><td>30.3x</td><td>40.5x</td><td>2.9x</td><td>949.1</td></tr>
+    <tr><td>兆易创新</td><td>13.7x</td><td>121.4x</td><td>2.1x</td><td>1,598.4</td></tr>
+    <tr><td>澜起科技</td><td>46.9x</td><td>123.6x</td><td>8.1x</td><td>1,799.1</td></tr>
+    <tr><td>寒武纪</td><td>153.8x</td><td>n/a（历史均值为负）</td><td>42.4x</td><td>6,410.5</td></tr>
+    <tr><td>海光信息</td><td>142.8x</td><td>295.9x</td><td>18.6x</td><td>4,898.6</td></tr>
+    <tr><td>中芯国际</td><td>127.4x</td><td>157.3x</td><td>6.3x</td><td>10,874.4</td></tr>
+    <tr><td>华虹公司</td><td>326.7x</td><td>211.6x</td><td>7.9x</td><td>4,269.2</td></tr>
+    <tr><td>长电科技</td><td>46.9x</td><td>52.9x</td><td>3.5x</td><td>1,044.1</td></tr>
+    <tr><td>北方华创</td><td>69.7x</td><td>81.1x</td><td>9.4x</td><td>4,029.2</td></tr>
+    <tr><td>拓荆科技</td><td>68.3x</td><td>253.4x</td><td>13.8x</td><td>1,914.1</td></tr>
+    <tr><td>安集科技</td><td>36.4x</td><td>67.9x</td><td>9.8x</td><td>563.2</td></tr>
+  </tbody>
+</table>
+
+<p><abbr class="rich-term" title="用 2022-2025 年平均 EPS 代替当年 EPS 算出的 PE；本表用于敏感性，不是唯一正确答案">正常化 PE</abbr>把分母换成 2022–2025 年平均 EPS，覆盖一轮小周期。结果很反直觉：<strong>TTM 越便宜的，正常化后往往越贵。</strong>兆易 13.7x → 121.4x，因为 2025 年存储涨价把当期利润推到周期顶；华虹 326.7x → 211.6x，因为当期利润接近盈亏平衡，PE 的分母失真；中芯 127.4x → 157.3x；拓荆 68.3x → 253.4x，因为当前利润还在成长早期，历史平均利润太低。对成长股，正常化 PE 是「压力测试」，不是「真实估值」；对周期股，它才是必要的。</p>
+
+<p>重资产制造的估值，PB 比 PE 更有信息量。中芯 PB 6.3x、华虹 PB 7.9x，放在全球晶圆代工里都不便宜；它们的价值在「产能、牌照、国产替代」，不在「当期 ROE」。设计的 PB 从兆易 2.1x 到寒武纪 42.4x，跨度太大，PB 只能在同一子赛道内比。多数设备/材料的 PB 在 8.5–13.8x（沪硅 4.1x 例外），反映的是「国产化成长溢价」；一旦订单/验证不及预期，PB 的回撤会比 PE 更快。</p>
+
+<p>所以半导体的估值要分三层：<strong>第一层看周期位置</strong>（产能利用率、库存、合约价），<strong>第二层看生意质量</strong>（毛利率、ROE、FCF、客户），<strong>第三层才看倍数</strong>（PE/PB/正常化 PE）。只看第三层，就会在周期顶觉得「便宜」、在周期底觉得「贵」。这也是为什么同一张表里，华虹 +99% 但 PE 326.7x，韦尔 -39.4% 但 PE 30.3x——<strong>价格和估值的方向可以完全相反，因为分母在周期里。</strong></p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>PE 像体温计：发烧时高，不发烧时低；但你不能用体温计判断一个人是不是好员工。半导体要看周期位置、生意质量和现金流，PE 只是其中一格。</p>
+</div>
+
+<h2 id="stages">五、五个阶段，五种答案</h2>
+
+<p>这一节把五个阶段的「2026 事实、判断、证伪条件」放在一起。<strong>判断是作者的研究观点，不是买卖建议</strong>；每条判断都配一个「什么情况下我错了」，触发即认错。</p>
+
+<table>
+  <thead>
+    <tr><th>阶段</th><th>2026 年事实</th><th>判断</th><th>证伪条件</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>设计</td>
+      <td>澜起 +25.2%、寒武纪 +12.2%、兆易 +6.2% vs 韦尔 -39.4%、海光 -5.9%；质量从 7/7 到 3/7</td>
+      <td>不是一个行业，是六个终端市场；选子赛道 + 个股，比选「设计」标签重要；AI/存储接口 > 消费 CIS</td>
+      <td>消费电子复苏超预期；存储价格回落；AI 资本开支下修；国产芯片订单不及预期</td>
+    </tr>
+    <tr>
+      <td>制造</td>
+      <td>华虹 +99.0%、中芯 +3.4%、士兰微 -14.6%；中芯 5 年 FCF -1,157 亿、华虹 -287 亿</td>
+      <td>战略资产，不是质量资产；PB、产能利用率、折旧周期比 PE 有用；华虹的涨幅是修复，不是质量重估</td>
+      <td>产能利用率下滑；晶圆价格战；资本开支回报低于预期；折旧压力超预期</td>
+    </tr>
+    <tr>
+      <td>封测</td>
+      <td>长电 +58.6%、华天 +30.6%、通富 +19.0%；毛利率中位数 14.1%、ROE 5.6%</td>
+      <td>规模生意，先进封装是唯一升级；长电 FCF +60.6 亿 vs 通富 -82.2 亿、华天 -104.7 亿，内部质量差很大</td>
+      <td>先进封装占比不升；毛利率下滑；资本开支失控；大客户砍单</td>
+    </tr>
+    <tr>
+      <td>设备/材料</td>
+      <td>拓荆 +98.5%、中微 +51.9%、安集 +47.1%、北方华创 +20.6%、沪硅 +15.5%；FCF 中位数 -2.1 亿</td>
+      <td>国产化最确定，但估值已计入不少预期；安集质量最好（6/7），北方华创/中微的现金流是硬伤，沪硅是周期底部</td>
+      <td>国内晶圆厂 capex 下修；MATCH Act 导致扩产延迟；订单/验证不及预期；应收/存货恶化</td>
+    </tr>
+    <tr>
+      <td>投资工具</td>
+      <td>半导体 ETF +14.1%、芯片 ETF +5.2%，低于个股中位数 +19.0%</td>
+      <td>β 工具，不是超额工具；适合不想选股的人，不适合想跑赢中位数的人</td>
+      <td>跟踪误差扩大；费率/溢价异常；指数编制变化</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="deep-design">深挖一：设计阶段——六个终端市场，六种命运</h3>
+
+<p>设计是五段里最容易被「一个标签」误导的。同样是「芯片设计」，下游可以差出十万八千里：</p>
+
+<ul>
+  <li><strong>内存接口（澜起）：</strong>DDR5 渗透率 + AI 服务器内存升级；2026 年 +25.2%，7/7 通过，毛利率 62.2%、现金含量 0.90。贵（46.9x/123.6x），但生意质量最好。</li>
+  <li><strong>存储/MCU（兆易）：</strong>存储涨价周期的受益者；2026 年 +6.2%，TTM PE 13.7x 看似便宜，正常化 121.4x——分母是周期顶。存货 +145% 但营收 +197%，卖得比囤得快，质量好于纯模组厂。</li>
+  <li><strong>AI 芯片（寒武纪）：</strong>国产替代 + 政策订单；2026 年 +12.2%，PE 153.8x、PB 42.4x、前五大客户 88.66%；利润在涨，现金在流出（现金含量 0.06）。方向确定，估值也确定地贵。</li>
+  <li><strong>CPU/DCU（海光）：</strong>2026 年 -5.9%，PE 142.8x、正常化 295.9x；第一大客户是关联方（占营收 56.68%），经营现金流 -24.43 亿元。政策逻辑强，财务质量弱。</li>
+  <li><strong>模拟（圣邦）：</strong>2026 年 -0.4%，PE 49.7x、正常化 65.0x，6/7 通过；模拟芯片的复苏比 AI/存储慢，但生意模式稳定。</li>
+  <li><strong>CIS（韦尔）：</strong>2026 年 -39.4%，PE 30.3x、正常化 40.5x，6/7 通过；下游手机/汽车摄像头需求弱，是「好公司、坏周期」的典型。</li>
+</ul>
+
+<p>这张清单的结论是：<strong>设计阶段不能用「设计」一个标签做决策</strong>。如果你看好 AI/存储，澜起/兆易/寒武纪是不同赔率；如果你看好消费复苏，韦尔/圣邦是不同位置；如果你要质量，澜起 7/7、韦尔/兆易/圣邦 6/7 是候选，但估值和周期位置要单独看。</p>
+
+<h3 id="deep-manufacturing">深挖二：制造与设备——重资产与卖铲子的两种活法</h3>
+
+<p>制造和设备/材料是 2026 年最强的两段，但它们的「强」来自不同地方。</p>
+
+<p><strong>制造赚的是「产能的钱」。</strong>中芯/华虹的资本开支以百亿计，折旧吃掉利润，5 年 FCF 深度为负（中芯 -1,157 亿元、华虹 -287 亿元）。它们的估值不能用 PE/FCF，而要用 PB、产能利用率、价格周期。华虹 2026 年 +99.0%，但 PE 326.7x、正常化 211.6x、10 年平均 ROE 6.5%、利息覆盖为负——<strong>这是「周期修复 + 国产替代」的定价，不是「质量重估」。</strong>中芯 +3.4%、PB 6.3x，是「战略资产」的定价：你可以说它贵，但不能说它没有价值。</p>
+
+<p><strong>设备/材料赚的是「资本开支的钱」。</strong>晶圆厂每扩一条线，北方华创/中微/拓荆/沪硅/安集就多一份订单；出口管制越紧，国产化率越往上。2026 年设备/材料 +46.7%，是五段最强。但财务上，设备/材料的 FCF 中位数 -2.1 亿元：北方华创 5 年 FCF -36.3 亿元、OCF/净利 0.25；中微 FCF -2.1 亿元、OCF/净利 0.57；拓荆 FCF +0.75 亿元，正常化 PE 253.4x；沪硅 0/7。<strong>「卖铲子」的好，是订单的好；不是现金流的好。</strong></p>
+
+<p>这两段的共同点是「离国产资本开支近」，不同点是「资产轻重」：制造用自己的资产负债表赌产能，设备/材料用客户的资产负债表赌扩产。前者风险在折旧和价格，后者风险在订单和应收。2026 年的市场同时给了两者高涨幅，但它们的证伪条件完全不同：制造怕产能利用率下滑，设备怕晶圆厂砍 capex。</p>
+
+<h3 id="deep-packaging">深挖三：封测——薄利生意里的先进封装期权</h3>
+
+<p>封测是五段里最「不起眼」的：毛利率中位数 14.1%、ROE 5.6%、5 年 FCF -82.2 亿元。它赚的是「按规模收费」的钱：产能利用率高、良率高、大客户稳定，利润就出来；反之，折旧和人工会把利润吃光。</p>
+
+<p>2026 年封测 +36.1%，长电 +58.6%、华天 +30.6%、通富 +19.0%。长电的 5 年 FCF +60.6 亿元（通过），通富 -82.2 亿元、华天 -104.7 亿元——同一阶段内部，现金流质量差很多。先进封装（Chiplet/2.5D/3D）是封测唯一的「升级期权」：它把封测从「打包快递」变成「高性能计算的一部分」，价值量和毛利率都能往上抬。但先进封装的资本开支也更高，谁能拿到订单、谁能在折旧压力下保持 FCF，是下一阶段的胜负手。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>五个阶段，五种答案：设计看终端，制造看产能，封测看规模，设备材料看资本开支。同一条新闻，对不同阶段是利好还是利空，取决于它赚谁的钱。</p>
+</div>
+
+<h2 id="scenarios">六、三情景：把「如果」摆上桌</h2>
+
+<p>情景不是预测，是把「如果好/中/坏」三张牌摊开，看现价对应哪一种。半导体的变量太多（AI/HBM、成熟制程、资本开支、出口管制），单点预测没有意义；有意义的是<strong>「如果发生 A/B/C，哪段受益、哪段受损、我该看什么信号」</strong>。</p>
+
+<table>
+  <thead>
+    <tr><th>情景</th><th>触发条件</th><th>受益阶段</th><th>受损阶段</th><th>观察信号</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>A. AI/HBM + 国产 capex 延续</strong></td>
+      <td>DRAM/HBM 价格维持高位；国内晶圆厂扩产按计划；设备/材料订单兑现</td>
+      <td>设备/材料、封测（先进封装）、设计（存储/接口/AI 芯片）</td>
+      <td>消费 CIS/功率（终端需求弱）；制造（折旧压力）</td>
+      <td>美光/海力士/三星财报；台积电 capex；国内晶圆厂招标</td>
+    </tr>
+    <tr>
+      <td><strong>B. 全球周期下行 / 消费二次探底</strong></td>
+      <td>存储价格环比转负；消费电子库存回升；晶圆厂砍 capex</td>
+      <td>设计里的高质量资产（澜起/圣邦/安集）；现金充裕的公司</td>
+      <td>制造/封测（利用率下滑）；设备/材料（订单延迟）；韦尔/士兰微</td>
+      <td>TrendForce 合约价；晶圆厂利用率；设备订单/合同负债</td>
+    </tr>
+    <tr>
+      <td><strong>C. 出口管制再收紧</strong></td>
+      <td>MATCH Act 通过（DUV 限制）；BIS 新规扩围；关税/许可加码</td>
+      <td>国产设备/材料/成熟制程（被迫替代加速）</td>
+      <td>先进制程/海外设备/全球供应链；若中美和解则反向</td>
+      <td>MATCH Act 表决；BIS 许可；国产设备中标率</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>当前价格隐含的预期是「A + C 的混合」：设备/材料 +46.7%、制造 +29.3%、封测 +36.1%，已经在相当程度上定价「国产 capex 延续 + 管制长期化」；设计 -0.4%，定价的是「消费电子弱复苏 + AI 结构分化」。<strong>两条方向相反的定价同时存在，意味着无论 A/B/C 哪个发生，都有一段要重定价。</strong>这就是为什么本笔记不给「全仓半导体」的结论：不是不看好，而是五段的赔率方向不同。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>情景不是算命，是看「如果好/中/坏，现价贵不贵」。把三张牌摊开，比押注一张牌更不容易输光。</p>
+</div>
+
+<h2 id="risk">七、风险与证伪：判断可以错，仓位不能错</h2>
+
+<p>研究可以错，仓位不能错。本笔记对「半导体长期国产化」的置信度是「中高」，对「某段明年涨跌」的置信度是「低」。你可以把产业趋势看对，同时承认不知道下个月股价往哪走；既然方向不可知，就不能让一次判断错误变成组合的重伤。</p>
+
+<h3 id="falsifiers">七个证伪信号</h3>
+
+<ol>
+  <li><strong>存储周期：</strong>TrendForce 季度合约价环比转负，或海力士/三星长约出现违约/重谈——「AI/HBM 景气延续」的判断失效。</li>
+  <li><strong>晶圆厂 capex：</strong>台积电/中芯/华虹下修 2027 年资本开支，或国内设备招标金额连续两季下滑——「设备/材料订单」的判断失效。</li>
+  <li><strong>产能利用率：</strong>制造/封测的产能利用率跌回 2025 年低位——「成熟制程修复」的判断失效。</li>
+  <li><strong>政策：</strong>MATCH Act 未通过且中美芯片和解、H200/Blackwell 恢复大规模对华——「国产替代加速」的判断失效（设备/材料/制造会重定价）。</li>
+  <li><strong>消费电子：</strong>手机/汽车销量连续两季低于预期，韦尔/圣邦/士兰微的库存继续上升——「消费弱复苏」的判断失效（向下）。</li>
+  <li><strong>利润质量：</strong>设备/材料的应收/存货增速连续两季超过营收，或 OCF/净利跌破 0.3——「订单兑现」的成色需要下调。</li>
+  <li><strong>估值：</strong>拓荆/华虹/寒武纪的正常化 PE 继续扩张，而订单/利润没有同步上修——「成长溢价」变成「纯估值泡沫」。</li>
+</ol>
+
+<p>为什么仓位这么重要？算一笔简单的账。假设单票占组合的一半，股价跌 40%，组合亏 20%；要从 -20% 回到原点，需要 +25%（因为 0.8 × 1.25 = 1）。如果单票只占十分之一，同样的 -40% 只让组合亏 4%，只需要 +4.2% 就能回本。<strong>判断一样错，仓位不同，结果是「轻伤」和「重伤」；亏 20% 要涨 25%，亏 50% 要涨 100%。</strong></p>
+
+<p>本笔记的教学原则是：把半导体链当<strong>卫星仓位</strong>，按阶段分散（设计/制造/封测/设备材料的驱动不同），不给单票过大权重，分 3 批而不是一次打满，不用杠杆。这些是原则，不是操作指令；每个人的资金、期限和风险承受能力不同。仓位不是对观点的表达，是对「我可能错」的定价。</p>
+
+<div class="rich-callout rich-callout--warn">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">这是个人研究记录，不是操作指令</span>
+    <p>这一节的仓位原则来自研究框架的教学示例，不是给任何人的建议。同一条信息，不同的人会做出不同决定；重要的不是复制别人的仓位，而是知道自己为什么拿、拿多久、什么情况下认错。</p>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>判断是「我认为」，仓位是「我承受得起」。先想错的时候怎么办，再想对的时候赚多少。</p>
+</div>
+
+<h2 id="data-caliber">八、数据与口径：这篇笔记的边界</h2>
+
+<p>最后讲数据。不是给结论背书，而是告诉你这篇笔记的边界在哪里。数据干净只说明「数字没抄错」，不说明「结论一定对」。</p>
+
+<div class="rich-kv">
+  <dt>数据区间</dt><dd>2015-01-01 至 2026-12-10，最后一个完整交易日</dd>
+  <dt>研究标的</dt><dd>19 个：17 只股票 + 2 只 ETF，按 5 个阶段组织；晚上市标的从上市首日起</dd>
+  <dt>价格口径</dt><dd>每个标的存 3 套复权：不复权、前复权、后复权；512480 因份额折算用前复权</dd>
+  <dt>财务数据</dt><dd>东方财富 F10 年报（近 10 年）；新股从上市年起（华虹 7 年、海光 8 年、寒武纪 9 年、拓荆 9 年）</dd>
+  <dt>快照时间</dt><dd>2026-12-11 抓取，价格 = 2026-12-10 收盘</dd>
+  <dt>YTD 基期</dt><dd>2025-12-31 收盘；中微公司因停牌用 2025-12-18 收盘</dd>
+  <dt>双源核验</dt><dd>行情来自腾讯 K 线（主站/镜像），财务来自东财 F10；关键数字与公开公告/媒体交叉核对</dd>
+</div>
+
+<h3 id="three-adjustments">三套复权价格，各回答一个问题</h3>
+
+<p>同一只股票，报告里存了三套价格，因为它们在回答不同问题。<strong>不复权</strong>是当天真实成交价，除权除息日会跳空；用来算当前市值、当前 PE。<strong>前复权</strong>以最新价为基准，把历史价格按分红送转回调；用来看历史位置、回撤、历史 PE 区间。<strong>后复权</strong>以上市首日为基准，把分红继续投资；用来算长期总回报和 CAGR。</p>
+
+<p><abbr class="rich-term" title="把分红、送转造成的价格跳空抹平，分前复权/后复权/不复权">复权</abbr>就是把分红、送转造成的价格跳空抹平。比如 10 送 10，股价从 20 元变 10 元，不复权图看起来像跌了 50%，复权图是平滑的——股东并没有亏一半，只是股数翻倍了。关键纪律是：同一张表不能混用三套口径。本笔记的长期收益、图 1 用后复权；512480 因份额折算用前复权；当前 PE 用不复权/最新价。</p>
+
+<h3 id="caliber-limits">哪些数字不能直接比</h3>
+
+<p><strong>第一，ETF 折算不能和不复权价直接比。</strong>512480 在 2026 年发生份额折算，未复权价会在折算日跳变（约 2.05 → 0.83），直接用未复权价会误算 YTD；本笔记的 512480 用前复权。159995 的 12-10 后复权行由不复权收盘 × 12-09 复权因子（2.000000）补齐，属于临时修复。</p>
+
+<p><strong>第二，新股窗口短。</strong>华虹 2023 年上市（7 年年报）、海光 2022 年（8 年）、寒武纪 2020 年（9 年）、拓荆 2022 年（9 年）、沪硅 2020 年（10 年）。「10 年平均 ROE」对它们其实是 7–9 年平均，且早期亏损会拉低均值——<strong>周期 + 成长早期公司的质量筛选 ❌ 不等于烂公司。</strong></p>
+
+<p><strong>第三，股本膨胀要区分送转和增发。</strong>韦尔/兆易/圣邦/安集/北方华创/拓荆/华虹的 5 年股本膨胀超过 20%，但送转不改变经济权益，增发才是真稀释；本笔记不臆断，需公告区分。质量表里的「股本」❌ 是「需要确认」，不是「已经稀释」。</p>
+
+<p><strong>第四，亏损/周期底部公司 PE 无意义。</strong>沪硅 PE TTM -51.5x（亏损），寒武纪正常化 PE n/a（历史均值为负）；用 PE 排名会把它们排到「最便宜」或「最贵」的极端，都是错的。改用 PB、PS、EV/EBITDA、产能利用率、库存周期。</p>
+
+<p><strong>第五，52 周高点回撤的除权口径。</strong>腾讯 qt 实时接口的「52 周高」是日内高低点、不复权、不做除权调整；本笔记的 `metrics.csv` 用后复权归一化计算，已含校正。华虹 -46.3%、拓荆 -22.9% 是「从 52 周高点回撤」，不是「从历史最高点回撤」。</p>
+
+<p><strong>第六，媒体/研报口径 vs 公告口径。</strong>本笔记把证据分成三级：A 级 = 公司公告/财报（如中芯 5 年 FCF、华虹毛利率）；B 级 = 公司 IR/电话会；C 级 = 媒体/研报（如「先进封装份额」「国产化率」）。C 级数字可以用来提问题，不能用来下结论。</p>
+
+<p><strong>第七，全球部分与部分 9M26 公司级数据来自同一套 LLM Wiki 研究。</strong>DRAM/HBM、BIS、MATCH Act、台积电设备瓶颈等事实来自 AI 算力研究包中的公开来源（TrendForce、SEC、公司财报、Federal Register）；兆易/寒武纪/海光/澜起等公司的 2026 年三季报数据也来自该研究包（已双源核验），不是半导体 pack 独有的数据；引用时保留了原始口径。</p>
+
+<p><strong>第八，AI 整理有边界。</strong>事实点（营收、净利、PE/PB、FCF、质量指标）按公告、财报和本地数据复核；假设点（2027 capex、情景概率、阶段判断）是判断值，不作为事实。报告对事实置信度高，对股价方向和估值修复时点置信度低。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>数据干净，只说明「数字没抄错」，不说明「结论一定对」。口径不同的数字，放在一张表里就是假精确。</p>
+</div>
+
+<h2 id="changelog">九、更新日志与维护方法</h2>
+
+<p>这是一份会继续更新的研究笔记。半导体的财报、价格周期和政策变化很快，v1.0 不是「写完就结束」，而是「下一次财报后继续改」的起点。为了让更新可追溯，本文用固定的 URL、版本号和更新日志：<strong>front matter 的日期不改，正文和日志改。</strong></p>
+
+<table>
+  <thead>
+    <tr><th>版本</th><th>日期</th><th>数据截至</th><th>改了什么</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>v1.0</td><td>2026-12-13</td><td>2026-12-10</td><td>首版：五阶段产业链、阶段体质表、全球三条曲线、2026 分化、质量筛选、估值、三情景、证伪条件。</td></tr>
+  </tbody>
+</table>
+
+<h3 id="update-cadence">更新节奏：什么时候该改</h3>
+
+<ul>
+  <li><strong>财报季：</strong>1–2 月（年报预告/美光/海力士/三星）、4 月（年报/一季报）、8 月（中报）、10 月（三季报）——更新利润、现金流、估值和阶段判断。</li>
+  <li><strong>价格周期：</strong>DRAM/NAND 合约价、晶圆代工价格、产能利用率——更新制造/存储/封测的判断。</li>
+  <li><strong>政策节点：</strong>MATCH Act、BIS 新规、关税、稀土暂停到期——更新设备/材料/制造的国产化判断。</li>
+  <li><strong>资本开支：</strong>台积电/中芯/华虹 capex 指引、国内晶圆厂招标——更新设备/材料的订单判断。</li>
+</ul>
+
+<h3 id="how-to-update">怎么更新：四步</h3>
+
+<ol class="rich-steps" role="list">
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">刷新数据</h3>
+      <p>在 LLM Wiki 更新 `workbench/data/semiconductor`（或运行 `fetch_semiconductor_data.py`），然后重跑本仓库的图表脚本：`~/Documents/GitHub/llm_wiki/.venv/bin/python scripts/build_semiconductor_chart_data.py`。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">重算表格</h3>
+      <p>从 `analysis/metrics.csv`、`company_summary.csv`、`quality_screen.csv`、`normalized_pe.csv` 重新生成正文表格；不要手抄数字，避免版本之间不一致。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">改判断，写日志</h3>
+      <p>只改「事实变了」或「证伪条件触发了」的判断；在更新日志加一行，写清楚日期、数据截至、改了什么。旧判断不复原，方便回看「当时怎么想」。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">验证与发布</h3>
+      <p>`python3 scripts/check_content.py` + `bundle exec jekyll build`，然后在浏览器确认三张图、目录、系列导航正常；推送后看 GitHub Actions 的 Build and deploy。</p>
+    </div>
+  </li>
+</ol>
+
+<div class="rich-callout rich-callout--info">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-compass"></use></svg>
+  <div>
+    <span class="rich-callout__title">下次检查点</span>
+    <p>最近三个硬节点：2026-12-17（美光财报）、2027-01 中旬（台积电 Q4 法说）、2027-02-17（BIS 远程算力存量合规截止）。如果这三个节点出现方向性变化，v1.1 应该重写「全球趋势」和「设备/材料」两节。</p>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>好笔记不是一次写完，是每次财报后改一行；让未来的自己知道「哪句话当时是对的，哪句话后来错了」。</p>
+</div>
+
+<h2 id="glossary">名词小抄</h2>
+
+<div class="rich-glossary">
+  <div class="rich-glossary__group">
+    <h3>半导体制造</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Fabless / 设计</span>
+      <p class="rich-glossary__def">只设计芯片、不建厂，把制造外包给代工厂；轻资产、高毛利。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">晶圆代工 / Foundry</span>
+      <p class="rich-glossary__def">替设计公司生产芯片的工厂；重资产、看产能利用率和制程。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">IDM</span>
+      <p class="rich-glossary__def">设计 + 制造 + 封测一体的模式；资产重、周期性强，士兰微是例子。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">封测 / OSAT</span>
+      <p class="rich-glossary__def">把晶圆切割、封装、测试；规模生意，毛利率薄，先进封装是升级方向。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">先进封装 / Chiplet</span>
+      <p class="rich-glossary__def">把多颗芯片封装在一起，提升性能；AI 时代价值量上升。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">成熟制程 / 先进制程</span>
+      <p class="rich-glossary__def">成熟制程指 28nm 及以上，先进制程指更小的线宽；两者的需求和资本开支不同。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">光刻 / 刻蚀 / 沉积</span>
+      <p class="rich-glossary__def">芯片制造的三大关键工序；对应 ASML（光刻）、中微（刻蚀）、拓荆（沉积）等设备。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">CMP / 硅片</span>
+      <p class="rich-glossary__def">CMP 是化学机械抛光，硅片是制造的基础材料；安集/沪硅是 A 股代表。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">良率 / 产能利用率</span>
+      <p class="rich-glossary__def">良率是合格芯片比例，产能利用率是设备开动比例；制造/封测的核心指标。</p>
+    </div>
+  </div>
+  <div class="rich-glossary__group">
+    <h3>财务与估值</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">ROE</span>
+      <p class="rich-glossary__def">净资产收益率 = 归母净利 ÷ 净资产；用股东的钱赚钱的效率。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">FCF</span>
+      <p class="rich-glossary__def">自由现金流 = 经营现金流 − 资本开支；重资产行业的 FCF 在扩产期常为负。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">毛利率 / 净利率</span>
+      <p class="rich-glossary__def">毛利 ÷ 收入 / 净利 ÷ 收入；设计高、制造/封测低，是商业模式差异。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">正常化 PE</span>
+      <p class="rich-glossary__def">用 2022–2025 年平均 EPS 代替当年 EPS 算出的 PE；用于周期/成长的压力测试。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">PB</span>
+      <p class="rich-glossary__def">市净率 = 股价 ÷ 每股净资产；重资产制造更适合用 PB 而非 PE。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">资本开支 / 折旧</span>
+      <p class="rich-glossary__def">买设备/建厂的支出 / 资产按年摊销的成本；制造/封测的利润被折旧影响很大。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">存货 / 应收</span>
+      <p class="rich-glossary__def">库存和欠条；增速快于营收，说明备货/放宽账期，利润质量要打折。</p>
+    </div>
+  </div>
+  <div class="rich-glossary__group">
+    <h3>全球市场</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">HBM</span>
+      <p class="rich-glossary__def">高带宽内存；AI GPU 的「显存」，2026 年供需最紧的存储品类。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">DRAM / NAND</span>
+      <p class="rich-glossary__def">内存 / 闪存；价格周期决定存储链（兆易/澜起/江波龙）的利润。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">CoWoS</span>
+      <p class="rich-glossary__def">台积电的先进封装平台；AI GPU 的关键产能瓶颈。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">BIS</span>
+      <p class="rich-glossary__def">美国工业与安全局；出口管制的主管机构，远程算力新规由它发布。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">MATCH Act</span>
+      <p class="rich-glossary__def">美国国会拟议法案；把对华限制从 EUV 扩到 DUV 光刻机。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">232 关税 / 实体清单</span>
+      <p class="rich-glossary__def">美国贸易扩展法第 232 条关税 / 出口限制名单；影响设备、芯片和供应链。</p>
+    </div>
+  </div>
+  <div class="rich-glossary__group">
+    <h3>数据口径</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">后复权</span>
+      <p class="rich-glossary__def">以上市首日为基准，把分红继续投资；用来算长期总回报和 CAGR。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">前复权</span>
+      <p class="rich-glossary__def">以最新价为基准，把历史价格按分红送转回调；用来看历史位置、回撤。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">52 周高点</span>
+      <p class="rich-glossary__def">过去 52 周的最高价；本笔记的回撤用后复权归一化计算，避免除权跳空。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">YTD</span>
+      <p class="rich-glossary__def">年初至今（Year-to-Date）；本笔记以上一年最后一个交易日收盘为基期。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">中位数 / 等权</span>
+      <p class="rich-glossary__def">中位数是排队取中间，等权是每个标的权重相同；极端值会拉高等权平均。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">首尾差 / pp</span>
+      <p class="rich-glossary__def">最高收益减最低收益；pp 是百分点，两个百分比直接相减。</p>
+    </div>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>名词小抄不是考试范围，是查字典用的；忘了就回来翻，不用硬背。</p>
+</div>
+
+<hr class="rich-divider">
+
+<h2 id="three-things">如果只记三件事</h2>
+
+<ul>
+  <li><strong>半导体不是一条链，是五段不同的生意。</strong>设计（轻资产、高毛利）、制造（重资产、低 ROE、负 FCF）、封测（规模、薄利）、设备/材料（高毛利、国产化、现金流紧）、工具（β）。用一套指标评价五段，会得出错误的结论。</li>
+  <li><strong>2026 年的收益由位置决定。</strong>设备/材料 +46.7%、封测 +36.1%、制造 +29.3%、设计 -0.4%，首尾差 138pp（华虹 +99.0% vs 韦尔 -39.4%）。同一条「半导体」标签，下面是从 +99% 到 -39% 的不同生意。</li>
+  <li><strong>估值不能用一把尺子。</strong>PE 在周期顶/底会骗人；正常化 PE、PB、FCF、产能利用率要一起看。好生意 ≠ 好价格，好赛道 ≠ 每家公司都好。</li>
+</ul>
+
+<p>下一步：把三张图的图注再看一遍，然后用名词小抄抽查 5 个词；如果都能用自己的话解释，这篇笔记就真正读完了。下次财报季回来时，先看「更新日志」，再看「未来 90 天」。</p>
+
+<div class="rich-callout rich-callout--warn">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">免责声明</span>
+    <p>这是个人学习笔记，不是投资建议，也不是任何证券的买卖推荐。数据截至 2026-12-10，价格、估值、公司基本面都会变化；引用前请回到原始报告、公司公告和交易所数据。投资有风险，决策需谨慎。</p>
+  </div>
+</div>
