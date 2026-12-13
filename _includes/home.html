@@ -1,6 +1,7 @@
 {%- assign lang = include.lang | default: 'en' -%}
 {%- assign t = include.t | default: site.data.i18n.en -%}
 {%- assign active_posts = site.posts | where_exp: "p", "p.archived != true" -%}
+{%- assign active_posts = active_posts | where: "lang", lang -%}
 {%- assign post_count = active_posts | size -%}
 {%- assign active_tag_names = "" | split: "" -%}
 {%- for post in active_posts -%}
@@ -11,8 +12,10 @@
 {%- assign tag_count = active_tag_names | size -%}
 {%- if lang == 'zh' -%}
   {%- assign base = '/' -%}
+  {%- assign row_date_fmt = "%m · %d" -%}
 {%- else -%}
   {%- assign base = '/en/' -%}
+  {%- assign row_date_fmt = "%b %-d" -%}
 {%- endif -%}
 
 <header class="hero">
@@ -26,7 +29,7 @@
     <h1 class="hero__title">{{ hero_parts[0] }}<span class="gradient-text">{{ hero_accent }}</span>{{ hero_parts[1] }}</h1>
     <p class="hero__lede">{{ t.hero.lede }}</p>
     <div class="hero__actions">
-      <a class="btn btn--primary" href="#notes">
+      <a class="btn btn--primary" href="#recent">
         {{ t.hero.browse }}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M12 5v14M6 13l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -48,8 +51,30 @@
 </header>
 
 <div class="wrap">
+  {%- if active_posts.size > 0 %}
+  <section class="section" id="recent" aria-labelledby="recent-title">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">{{ t.sections.recent | default: "Recent" }}</p>
+        <h2 id="recent-title">{{ t.sections.recent_title | default: "Latest notes" }}</h2>
+      </div>
+      <a class="section__link" href="{{ base | append: 'archive/' | prepend: site.baseurl }}">{{ t.sections.open_archive }} →</a>
+    </div>
+    <ul class="rows">
+      {%- for post in active_posts limit: 6 %}
+      {%- assign row_tag = post.tags | first -%}
+      {%- if post.ai_generated and row_tag == "AI" -%}{%- assign row_tag = post.tags[1] -%}{%- endif -%}
+      <li class="row" data-reveal>
+        <span class="row__date">{{ post.date | date: row_date_fmt }}</span>
+        <a class="row__title" href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a>
+        <span class="row__meta">{% if post.ai_generated %}<span class="badge badge--ai">AI</span> {% endif %}{{ row_tag }}{% if post.series %} · {{ post.series }}{% endif %}</span>
+      </li>
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endif %}
+
   {%- assign featured = active_posts | where: "featured", true -%}
-  {%- if lang == 'zh' -%}{%- assign featured = featured | where: "lang", "zh" -%}{%- else -%}{%- assign featured = featured | where: "lang", "en" -%}{%- endif -%}
   {%- if featured.size > 0 %}
   <section class="section" aria-labelledby="featured-title">
     <div class="section__head">
@@ -68,7 +93,7 @@
   {%- endif %}
 
   {%- assign foundation = active_posts | where: "foundation", true -%}
-  {%- if foundation.size > 0 %}
+  {%- if foundation.size > 1 %}
   <section class="section" aria-labelledby="foundation-title">
     <div class="section__head">
       <div>
@@ -120,32 +145,6 @@
     </div>
   </section>
 
-  <section class="section" id="notes" aria-labelledby="notes-title">
-    <div class="section__head">
-      <div>
-        <p class="eyebrow">{{ t.sections.archive }}</p>
-        <h2 id="notes-title">{{ t.sections.all_notes }}</h2>
-      </div>
-      <a class="section__link" href="{{ base | append: 'archive/' | prepend: site.baseurl }}">{{ t.sections.open_archive }} →</a>
-    </div>
-
-    {%- assign years = active_posts | group_by_exp: "post", "post.date | date: '%Y'" %}
-    {%- for year in years limit: 3 %}
-      <p class="year">{{ year.name }}</p>
-      <ul class="rows">
-        {%- for post in year.items %}
-        {%- assign row_tag = post.tags | first -%}
-        {%- if post.ai_generated and row_tag == "AI" -%}{%- assign row_tag = post.tags[1] -%}{%- endif -%}
-        <li class="row" data-reveal>
-          <span class="row__date">{{ post.date | date: "%m · %d" }}</span>
-          <a class="row__title" href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a>
-          <span class="row__meta">{% if post.ai_generated %}<span class="badge badge--ai">AI</span> {% endif %}{{ row_tag }}{% if post.series %} · {{ post.series }}{% endif %}</span>
-        </li>
-        {%- endfor %}
-      </ul>
-    {%- endfor %}
-  </section>
-
   <section class="section" aria-labelledby="tags-title">
     <div class="section__head">
       <div>
@@ -158,7 +157,7 @@
       {%- assign sorted_tags = site.tags | sort %}
       {%- for tag in sorted_tags %}
         {%- assign active_count = 0 -%}
-        {%- for post in tag[1] -%}{%- unless post.archived -%}{%- assign active_count = active_count | plus: 1 -%}{%- endunless -%}{%- endfor -%}
+        {%- for post in tag[1] -%}{%- if post.archived != true and post.lang == lang -%}{%- assign active_count = active_count | plus: 1 -%}{%- endif -%}{%- endfor -%}
         {%- if active_count > 0 %}
       <li>
         <a class="chip" href="{{ base | append: 'tags/' | prepend: site.baseurl }}#{{ tag[0] | slugify }}">

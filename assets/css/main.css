@@ -417,8 +417,8 @@ hr {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-top: calc(var(--nav-h) + clamp(3rem, 8vw, 6rem));
-  padding-bottom: clamp(3.5rem, 9vw, 7rem);
+  padding-top: calc(var(--nav-h) + clamp(2.5rem, 6vw, 4.5rem));
+  padding-bottom: clamp(2.5rem, 6vw, 4.5rem);
   background:
     radial-gradient(120% 90% at 50% -10%, rgba(34, 211, 238, 0.14), transparent 55%),
     radial-gradient(90% 80% at 85% 10%, rgba(139, 92, 246, 0.18), transparent 60%),
@@ -472,7 +472,7 @@ hr {
   font-size: clamp(2.6rem, 1.6rem + 4.6vw, 5.2rem);
   line-height: 1.03;
   letter-spacing: -0.035em;
-  margin: 1.2rem 0 1.4rem;
+  margin: 1rem 0 1.15rem;
   text-wrap: balance;
 }
 .hero__lede {
@@ -492,6 +492,14 @@ hr {
 @media (max-width: 640px) {
   .hero__actions kbd {
     display: none;
+  }
+  .hero__actions {
+    gap: 0.5rem;
+  }
+  .hero__actions .btn {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.88rem;
   }
 }
 .btn {
@@ -533,8 +541,8 @@ hr {
   display: flex;
   flex-wrap: wrap;
   gap: 1.6rem;
-  margin-top: var(--space-6);
-  padding-top: var(--space-4);
+  margin-top: var(--space-5);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--border);
   font-family: var(--font-mono);
   font-size: var(--step--1);
@@ -587,6 +595,9 @@ hr {
 }
 .section + .section {
   border-top: 1px solid var(--border);
+}
+.hero + .wrap > .section:first-child {
+  padding-top: clamp(2rem, 5vw, 3.5rem);
 }
 .section__head {
   display: flex;

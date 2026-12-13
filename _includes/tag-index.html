@@ -2,6 +2,14 @@
 {%- assign t = site.data.i18n[lang] | default: site.data.i18n.en -%}
 {%- assign base = '/' -%}
 {%- if lang == 'en' %}{% assign base = '/en/' %}{% endif %}
+{%- assign lang_posts = site.posts | where: "lang", lang -%}
+{%- assign lang_tags = "" | split: "" -%}
+{%- for post in lang_posts -%}
+  {%- for tag in post.tags -%}
+    {%- unless lang_tags contains tag -%}{%- assign lang_tags = lang_tags | push: tag -%}{%- endunless -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- assign sorted_tags = lang_tags | sort -%}
 
 <header class="page-head">
   <div class="wrap">
@@ -21,22 +29,29 @@
       </div>
 
       <ul class="chips" style="margin-bottom: var(--space-6)">
-        {%- assign sorted_tags = site.tags | sort %}
         {%- for tag in sorted_tags %}
+        {%- assign tag_count = 0 -%}
+        {%- for post in lang_posts -%}
+          {%- if post.tags contains tag -%}{%- assign tag_count = tag_count | plus: 1 -%}{%- endif -%}
+        {%- endfor %}
         <li>
-          <a class="chip" href="#{{ tag[0] | slugify }}">
-            {{ tag[0] }}
-            <span class="chip__count">{{ tag[1].size }}</span>
+          <a class="chip" href="#{{ tag | slugify }}">
+            {{ tag }}
+            <span class="chip__count">{{ tag_count }}</span>
           </a>
         </li>
         {%- endfor %}
       </ul>
 
       {%- for tag in sorted_tags %}
-      <section class="tag-group" id="{{ tag[0] | slugify }}" data-tag-group data-tag-name="{{ tag[0] | downcase }}">
-        <p class="year">{{ tag[0] }} · {{ tag[1].size }}</p>
+      {%- assign tag_posts = "" | split: "" -%}
+      {%- for post in lang_posts -%}
+        {%- if post.tags contains tag -%}{%- assign tag_posts = tag_posts | push: post -%}{%- endif -%}
+      {%- endfor %}
+      <section class="tag-group" id="{{ tag | slugify }}" data-tag-group data-tag-name="{{ tag | downcase }}">
+        <p class="year">{{ tag }} · {{ tag_posts.size }}</p>
         <ul class="rows">
-          {%- for post in tag[1] %}
+          {%- for post in tag_posts %}
           <li class="row" data-tag-row>
             <span class="row__date">{{ post.date | date: "%Y · %m · %d" }}</span>
             <a class="row__title" href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a>

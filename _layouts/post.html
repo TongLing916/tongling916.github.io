@@ -5,6 +5,7 @@ layout: default
 {%- assign t = site.data.i18n[lang] -%}
 {%- if t == nil -%}{%- assign t = site.data.i18n.en -%}{%- endif -%}
 {%- assign active_posts = site.posts | where_exp: "p", "p.archived != true" -%}
+{%- assign active_posts = active_posts | where: "lang", lang -%}
 {%- assign word_source = page.content -%}
 {%- if page.layout == 'html-post' -%}{%- assign word_source = page.content | split: '<script' | first -%}{%- endif -%}
 {%- if lang == 'zh' -%}
@@ -80,19 +81,28 @@ layout: default
 
       {% include series-nav.html t=t lang=lang %}
 
+      {%- assign pager_posts = site.posts | where: "lang", lang -%}
+      {%- assign pager_index = 0 -%}
+      {%- for p in pager_posts -%}
+        {%- if p.url == page.url -%}{%- assign pager_index = forloop.index -%}{%- break -%}{%- endif -%}
+      {%- endfor -%}
+      {%- assign newer_index = pager_index | minus: 1 -%}
+      {%- assign older_index = pager_index | plus: 1 -%}
       <nav class="pager" aria-label="Post navigation">
-        {%- if page.previous.url %}
-        <a class="pager__link" href="{{ page.previous.url | prepend: site.baseurl }}">
+        {%- for p in pager_posts %}
+          {%- if forloop.index == newer_index %}
+        <a class="pager__link" href="{{ p.url | prepend: site.baseurl }}">
           <span>{{ t.post.newer }}</span>
-          <strong>{{ page.previous.title }}</strong>
+          <strong>{{ p.title }}</strong>
         </a>
-        {%- endif %}
-        {%- if page.next.url %}
-        <a class="pager__link pager__link--next" href="{{ page.next.url | prepend: site.baseurl }}">
+          {%- endif %}
+          {%- if forloop.index == older_index %}
+        <a class="pager__link pager__link--next" href="{{ p.url | prepend: site.baseurl }}">
           <span>{{ t.post.older }}</span>
-          <strong>{{ page.next.title }}</strong>
+          <strong>{{ p.title }}</strong>
         </a>
-        {%- endif %}
+          {%- endif %}
+        {%- endfor %}
       </nav>
 
       {%- if page.tags.size > 0 %}

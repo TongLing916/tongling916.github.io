@@ -1,7 +1,8 @@
 {%- assign t = include.t | default: site.data.i18n.en -%}
 {%- assign lang = include.lang | default: 'en' -%}
 {%- if page.series -%}
-{%- assign series_posts = site.posts | where: "series", page.series | sort: "series_order" -%}
+{%- assign series_posts = site.posts | where: "series", page.series -%}
+{%- assign series_posts = series_posts | where: "lang", lang | sort: "series_order" -%}
 {%- assign total = series_posts | size -%}
 {%- assign index = 0 -%}
 {%- for p in series_posts -%}
