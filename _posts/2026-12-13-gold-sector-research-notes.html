@@ -10,6 +10,7 @@ series: 投研笔记
 series_order: 1
 featured: true
 catalog: true
+charts: true
 ai_generated: true
 ai_note: "本文由 AI（Claude）根据 LLM Wiki 的黄金板块研究笔记整理，经作者编辑；数据截至 2026-12-10，仅供个人学习，不构成任何投资建议。关键来源见文末。"
 ---
@@ -79,9 +80,18 @@ ai_note: "本文由 AI（Claude）根据 LLM Wiki 的黄金板块研究笔记整
 
 <p>那为什么差这么多？因为金价只是金矿股的一个变量。另外三个变量是<strong>产量、成本、控制权/估值</strong>：山东是产量失速加成本上升，赤峰是控制权变更带来事件溢价，紫金量利齐升但股价仍随金价回撤，老凤祥则面对高金价、税政和需求收缩。后面几节展开。</p>
 
-<figure class="rich-figure">
-  <img src="/img/2026/gold/sector_returns.png" alt="黄金产业链 16 个标的从 2015 年起的复权净值曲线，终点为 2026-12-10" width="1400" height="700" loading="lazy" decoding="async">
-  <figcaption>黄金产业链 16 个标的的复权净值（2015=100）。来源：本地研究数据，数据截至 2026-12-10。</figcaption>
+<figure class="rich-figure rich-figure--wide">
+  <div class="rich-chart" data-chart data-chart-src="/assets/data/gold/sector-returns.json" aria-label="黄金产业链 16 个标的的复权净值交互图，2015=100，数据截至 2026-12-10">
+    <div class="rich-chart__bar">
+      <span class="rich-chart__title">黄金产业链：复权净值</span>
+      <span class="rich-chart__actions"><button type="button" class="rich-chart__btn" data-chart-reset>重置缩放</button></span>
+    </div>
+    <div class="rich-chart__canvas" role="img" aria-label="16 条时间序列，横轴为 2015 至 2026 年，纵轴为以 2015 年为 100 的复权净值；可拖动、缩放并点按查看数值"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">拖动查看 · 双指缩放 · 点按数据点</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；关键数字见正文表格。</p></noscript>
+  </div>
+  <figcaption>黄金产业链 16 个标的的复权净值（2015=100）。数据截至 2026-12-10；图例可点选隐藏/显示，底部滑块可缩放时间范围。</figcaption>
 </figure>
 
 <div class="rich-eli15">
@@ -252,9 +262,18 @@ ai_note: "本文由 AI（Claude）根据 LLM Wiki 的黄金板块研究笔记整
   <p>2022-2025 覆盖了一轮小周期：2022 年金价相对低迷，2024-2025 年处于高位，能同时看到低谷和高峰。十年平均会被 2016-2020 年的低利润拉低，对已经扩产、资产结构变化的公司不公平。两种口径都看，作为敏感性，比只用一个数字更诚实。周期股的正常化没有唯一正确答案，重要的是知道自己在用什么假设。</p>
 </details>
 
-<figure class="rich-figure">
-  <img src="/img/2026/gold/drawdowns.png" alt="黄金产业链 16 个标的从各自历史高点的回撤柱状图，数据截至 2026-12-10" width="1400" height="700" loading="lazy" decoding="async">
-  <figcaption>16 个标的从各自高点的回撤（%）。回撤大不代表便宜，也不代表会反弹。</figcaption>
+<figure class="rich-figure rich-figure--wide">
+  <div class="rich-chart" data-chart data-chart-src="/assets/data/gold/drawdowns.json" aria-label="黄金产业链 16 个标的从各自历史高点回撤的交互图，数据截至 2026-12-10">
+    <div class="rich-chart__bar">
+      <span class="rich-chart__title">黄金产业链：从各自高点的回撤</span>
+      <span class="rich-chart__actions"><button type="button" class="rich-chart__btn" data-chart-reset>重置缩放</button></span>
+    </div>
+    <div class="rich-chart__canvas" role="img" aria-label="16 条回撤曲线，横轴为 2015 至 2026 年，纵轴为负百分比；可拖动、缩放并点按查看数值"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">拖动查看 · 双指缩放 · 点按数据点</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；关键数字见正文表格。</p></noscript>
+  </div>
+  <figcaption>16 个标的从各自高点的回撤（%）。回撤大不代表便宜，也不代表会反弹；可缩放查看某一段的回撤路径。</figcaption>
 </figure>
 
 <p>顺便看一眼回撤图。回撤只说明价格离过去的高点有多远，不说明利润和资产值多少钱；它是情绪指标，不是估值指标。</p>
@@ -357,9 +376,18 @@ ai_note: "本文由 AI（Claude）根据 LLM Wiki 的黄金板块研究笔记整
   <p>t 值 38.2 表示「斜率不等于零」这件事在统计上非常确定，不是偶然；R² 0.377 表示模型只能解释约 38% 的波动，剩下 62% 来自汇率、国内溢价、节假日、央行购金、ETF 资金等。两个数字一起看：关系是真的，但不是全部。也不能把它当成无风险套利——上海金开盘的跳空已经反映了隔夜信息，等你能交易时，价格已经动了。</p>
 </details>
 
-<figure class="rich-figure">
-  <img src="/img/2026/gold/gold_vs_miners.png" alt="上海金 Au99.99 与 A 股金矿等权组合从 2017 年起的净值对比曲线，矿企波动更大" width="1400" height="700" loading="lazy" decoding="async">
-  <figcaption>上海金 Au99.99 与 A 股金矿等权组合（2017=100）。矿企的波动通常比金价更大。</figcaption>
+<figure class="rich-figure rich-figure--wide">
+  <div class="rich-chart" data-chart data-chart-src="/assets/data/gold/gold-vs-miners.json" aria-label="上海金 Au99.99 与 A 股金矿等权组合的交互对比图，2017=100，数据截至 2026-12-10">
+    <div class="rich-chart__bar">
+      <span class="rich-chart__title">上海金 vs A 股金矿等权组合</span>
+      <span class="rich-chart__actions"><button type="button" class="rich-chart__btn" data-chart-reset>重置缩放</button></span>
+    </div>
+    <div class="rich-chart__canvas" role="img" aria-label="两条时间序列：上海金 Au99.99 与 A 股金矿等权组合，2017 年为 100；可拖动、缩放并点按查看数值"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">拖动查看 · 双指缩放 · 点按数据点</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；关键数字见正文表格。</p></noscript>
+  </div>
+  <figcaption>上海金 Au99.99 与 A 股金矿等权组合（2017=100）。矿企的波动通常比金价更大；可缩放查看背离和回撤。</figcaption>
 </figure>
 
 <div class="rich-eli15">

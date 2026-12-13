@@ -93,6 +93,10 @@
   {%- if page.rich or page.layout == 'html-post' %}
   <link rel="stylesheet" href="{{ '/assets/css/rich.css' | prepend: site.baseurl }}?v={{ asset_v }}">
   {%- endif %}
+  {%- if page.charts %}
+  <script src="{{ '/assets/vendor/echarts/echarts.min.js' | prepend: site.baseurl }}?v={{ asset_v }}" defer></script>
+  <script src="{{ '/assets/js/charts.js' | prepend: site.baseurl }}?v={{ asset_v }}" defer></script>
+  {%- endif %}
 
   {%- assign needs_math = false -%}
   {%- if page.layout == 'post' and content contains 'kdmath' -%}

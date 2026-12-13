@@ -110,7 +110,7 @@ provides: `.rich-hero`/`.rich-stat`, `.rich-grid`/`.rich-card`,
 `.rich-callout--info|warn|ok|danger`, `.rich-steps`/`.rich-step`,
 `.rich-compare`, `.rich-figure`, `.rich-cta`, `.rich-kv`, `.rich-pill`,
 `.rich-eli15`, `.rich-glossary`, `.rich-term`, `.rich-details`, `.rich-quote`,
-`.rich-divider` and `.rich-calc`.
+`.rich-divider`, `.rich-calc` and `.rich-chart`.
 
 Icons are a hidden SVG sprite in `_includes/rich-icons.html`; use them with:
 
@@ -121,6 +121,64 @@ Icons are a hidden SVG sprite in `_includes/rich-icons.html`; use them with:
 Available ids: `ri-sparkle`, `ri-gold`, `ri-chart`, `ri-scale`, `ri-shield`,
 `ri-warning`, `ri-check`, `ri-book`, `ri-compass`, `ri-flame`, `ri-calculator`,
 `ri-arrow-up-right`, `ri-info`, `ri-coins`, `ri-clock`, `ri-play`, `ri-x`.
+
+## Interactive charts
+
+Charts are ECharts, drawn client-side from JSON. Nothing loads on other pages:
+add `charts: true` to the front matter and `_includes/head.html` pulls in
+`assets/vendor/echarts/echarts.min.js` (6.1.0, Apache-2.0) plus
+`assets/js/charts.js`.
+
+```html
+<figure class="rich-figure rich-figure--wide">
+  <div class="rich-chart" data-chart
+       data-chart-src="/assets/data/gold/gold-vs-miners.json"
+       aria-label="上海金与 A 股金矿等权组合走势">
+    <div class="rich-chart__bar">
+      <span class="rich-chart__title">上海金 vs A 股金矿</span>
+      <span class="rich-chart__actions">
+        <button type="button" class="rich-chart__btn" data-chart-reset>重置缩放</button>
+      </span>
+    </div>
+    <div class="rich-chart__canvas" role="img" aria-label="上海金与 A 股金矿等权组合走势"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">拖动查看 · 双指缩放 · 点按数据点</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；关键数字见正文表格。</p></noscript>
+  </div>
+  <figcaption>…</figcaption>
+</figure>
+```
+
+One JSON object per chart:
+
+```json
+{
+  "title": "上海金 vs A 股金矿等权组合",
+  "subtitle": "2017=100；周采样",
+  "type": "line",
+  "yFormat": "index",
+  "source": "SGE Au99.99 与 8 只 A 股金矿等权组合",
+  "series": [{ "name": "上海金 Au99.99", "data": [["2017-01-03", 100], ["2017-01-10", 101.69]] }]
+}
+```
+
+- Line: `data` is `[date, value]` pairs; `yFormat` is `index`, `percent` or
+  `money`.
+- Bar: add `categories` and give each series a flat number array;
+  `yFormat: "wan"` prints `12.6 万`. On narrow screens the axis drops the
+  trailing code (`锡 SN` → `锡`) so all labels stay visible.
+- Every chart gets tooltip, scrollable legend, dark/light re-render, resize and
+  an accessible status line. Line charts also get wheel/pinch zoom, drag-to-pan
+  and a reset button. The canvas uses `touch-action: pan-y`, so vertical page
+  scrolling still works.
+- Gold data comes from the `llm_wiki` CSVs. Refresh it with
+  `python3 scripts/build_gold_chart_data.py --source ~/path/to/llm_wiki/14-量化交易入门`
+  (use the `llm_wiki` venv if system Python has no pandas). It writes weekly
+  JSON to `assets/data/gold/`; edit `UNIVERSE`/`MINERS` and `START`/`END` at the
+  top of the script rather than hand-editing the JSON.
+- Prefer a chart over a static PNG when there are more than a few numbers; keep
+  the key takeaways in a short table or caption so the article still reads
+  without JavaScript.
 
 ## AI disclosure
 

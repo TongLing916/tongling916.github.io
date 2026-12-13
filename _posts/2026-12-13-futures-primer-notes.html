@@ -10,6 +10,7 @@ series: 投研笔记
 series_order: 2
 featured: true
 catalog: true
+charts: true
 ai_generated: true
 ai_note: "本文由 AI（Claude）根据 LLM Wiki 的期货学习笔记整理，经作者编辑；规则与保证金数据截至 2026-12-11，仅供个人学习，不构成任何投资建议。"
 ---
@@ -557,6 +558,19 @@ ai_note: "本文由 AI（Claude）根据 LLM Wiki 的期货学习笔记整理，
 </table>
 
 <p>这张表在说什么：同样叫「一手」，黄金要 12.6 万保证金，工业硅只要约 2,100 元，差了 60 倍。门槛由价格、合约单位、保证金率共同决定。价格为 2026-12-11 附近行情，保证金率为交易所口径，期货公司会加收；工业硅/多晶硅的 5% 是最低值，交易所可上调。</p>
+
+<figure class="rich-figure">
+  <div class="rich-chart" data-chart data-chart-src="/assets/data/futures/metal-margins.json" aria-label="六种金属期货一手合约价值与交易所保证金的交互柱状图">
+    <div class="rich-chart__bar">
+      <span class="rich-chart__title">六种金属期货：合约价值 vs 保证金</span>
+    </div>
+    <div class="rich-chart__canvas" role="img" aria-label="六组柱状图，对比黄金、白银、铜、锡、工业硅、多晶硅的一手合约价值与交易所保证金，单位为万元；点按柱子查看数值"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">点按柱子查看数值 · 图例可切换系列</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；精确数字见上方表格。</p></noscript>
+  </div>
+  <figcaption>六种金属期货：一手合约价值 vs 交易所保证金（万元）。数据为 2026-12-11 附近行情；期货公司会加收，实际以 App 为准。</figcaption>
+</figure>
 
 <h3 id="calculator">保证金计算器</h3>
 

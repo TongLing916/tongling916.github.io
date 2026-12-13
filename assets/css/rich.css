@@ -669,6 +669,92 @@
   color: var(--muted);
 }
 
+/* ---------- Interactive charts ---------- */
+.prose--rich .rich-chart {
+  margin: 0;
+  padding: 0.85rem 0.9rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.prose--rich .rich-chart__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.45rem;
+}
+.prose--rich .rich-chart__title {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+}
+.prose--rich .rich-chart__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+}
+.prose--rich .rich-chart__btn {
+  padding: 0.28rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.prose--rich .rich-chart__btn:hover,
+.prose--rich .rich-chart__btn:focus-visible {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+.prose--rich .rich-chart__canvas {
+  width: 100%;
+  height: clamp(320px, 46vw, 460px);
+  touch-action: pan-y;
+}
+.prose--rich .rich-chart__status {
+  margin: 0.55rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.prose--rich .rich-chart__status.is-error {
+  color: var(--danger);
+}
+.prose--rich .rich-chart__hint {
+  margin: 0.45rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.prose--rich .rich-chart[data-chart-type="bar"] [data-chart-reset] {
+  display: none;
+}
+.prose--rich .rich-chart__canvas canvas {
+  border-radius: var(--radius-sm);
+}
+@media (max-width: 600px) {
+  .prose--rich .rich-chart {
+    padding: 0.7rem 0.65rem 0.55rem;
+  }
+  .prose--rich .rich-chart__canvas {
+    height: 340px;
+  }
+  .prose--rich .rich-chart__title {
+    font-size: 0.84rem;
+  }
+}
+
 /* ---------- Motion / print ---------- */
 @media (prefers-reduced-motion: reduce) {
   .prose--rich .rich-card,
@@ -683,7 +769,8 @@
 @media print {
   .prose--rich .rich-cta,
   .prose--rich .rich-embed,
-  .prose--rich .rich-calc {
+  .prose--rich .rich-calc,
+  .prose--rich .rich-chart {
     display: none !important;
   }
   .prose--rich .rich-card,
