@@ -1095,6 +1095,23 @@ hr {
   background: var(--surface-2);
 }
 
+/* On phones, let ordinary (<=4 column) tables fit the viewport instead of
+   forcing a 32rem horizontal scroll. Tables with many columns keep the
+   scrollable layout by adding class="table-wide". */
+@media (max-width: 640px) {
+  .table-wrap table:not(.table-wide) {
+    min-width: 100%;
+    font-size: 0.84rem;
+  }
+  .table-wrap table:not(.table-wide) th,
+  .table-wrap table:not(.table-wide) td {
+    padding: 0.55rem 0.6rem;
+  }
+  .table-wrap table:not(.table-wide) th {
+    white-space: normal;
+  }
+}
+
 /* ---------- Math ---------- */
 /* kramdown leaves the source in .kdmath; hide it until KaTeX has rendered it. */
 .kdmath {
