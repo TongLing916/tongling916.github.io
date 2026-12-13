@@ -1,0 +1,759 @@
+---
+layout: html-post
+title: "恒指跌了 12.5%，奶茶咖啡股为什么能差 89 个百分点？——奶茶与咖啡板块研究笔记"
+date: 2026-12-13 15:50:00 +0800
+author: Tong
+description: "从 16 个标的、2026 年行情与 2025-2026 年财报出发，把奶茶咖啡拆成加盟茶饮、直营咖啡、上游供应链、瓶装饮料四种生意：7 条硬指标、TTM/正常化 PE、三情景与 10 年 IRR，附茶百道停牌、霸王茶姬特别股息、蜜雪失速的案例。数据截至 2026-12-10，AI 整理，仅供学习，不构成投资建议。"
+lang: zh
+tags: [投资, 奶茶, 咖啡, 消费]
+series: 投研笔记
+series_order: 7
+featured: true
+catalog: true
+charts: true
+ai_generated: true
+ai_note: "本文由 AI（Claude）根据公开财报、港交所/香港证监会公告、SEC 文件、卖方研究与行情数据整理，经作者编辑；数据截至 2026-12-10（部分估值与卖方数据为 2026-12-11 口径）。仅供个人学习，不构成任何投资建议。关键来源见文末。"
+---
+
+<div class="rich-callout rich-callout--info">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-info"></use></svg>
+  <div>
+    <span class="rich-callout__title">读前 30 秒</span>
+    <p><strong>这篇是什么：</strong>一份奶茶与咖啡板块研究笔记的整理版。它把 16 个上市标的、2026 年行情和 2025-2026 年财报放在一起，看看「奶茶咖啡」四个字下面到底有几种生意。</p>
+    <p><strong>你会学到：</strong>为什么同是奶茶股，2026 年首尾能差 89 个百分点；茶百道 6 倍 PE 为什么不是「便宜」；霸王茶姬 +33% 里有多少是特别股息；蜜雪为什么从 409 港元跌到 179 港元；古茗为什么最抗跌；7 条质量指标怎么用；三情景和 10 年 IRR 在说什么。</p>
+    <p><strong>需要什么前置知识：</strong>没有。遇到缩写会解释，文末有「名词小抄」。</p>
+    <p><strong>可以跳过：</strong>具体的公司数字、估值假设。先看每节末尾的「一句话人话」，也能拿到主线。</p>
+  </div>
+</div>
+
+<div class="rich-hero">
+  <p class="rich-hero__eyebrow">奶茶与咖啡板块研究笔记 · 数据截至 2026-12-10</p>
+  <div class="rich-hero__stats">
+    <div class="rich-stat">
+      <span class="rich-stat__value">89.2pp</span>
+      <span class="rich-stat__label">2026 年 16 个标的首尾含息收益差</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">16 个</span>
+      <span class="rich-stat__label">研究标的：6 茶饮 + 3 咖啡 + 4 供应链 + 3 瓶装</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">6.3x</span>
+      <span class="rich-stat__label">茶百道停牌前 <abbr class="rich-term" title="滚动十二个月市盈率：股价 ÷ 最近四个季度每股收益">TTM PE</abbr>（治理折价，不是安全边际）</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">-56.0%</span>
+      <span class="rich-stat__label">蜜雪集团 2026 年含息总回报（2025-03 上市）</span>
+    </div>
+  </div>
+</div>
+
+<h2 id="divergence-2026">一、恒指跌 12.5%，奶茶咖啡股首尾差 89 个百分点</h2>
+
+<p>先做一个思想实验。2026 年第一个交易日，你拿 100 块钱，等额买入奶茶咖啡板块里的任意一只股票，到 12 月 10 日收盘，结果可能从 44 块到 133 块不等。这不是杠杆，也不是期权，就是同一句「看好奶茶咖啡」下的不同选择。</p>
+
+<table>
+  <thead>
+    <tr><th>标的</th><th>环节</th><th>2026 含息总回报</th><th>2026 股价涨跌</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>霸王茶姬 CHA</td><td>加盟茶饮</td><td>+33.3%</td><td>+10.9%</td></tr>
+    <tr><td>星巴克 SBUX</td><td>咖啡（全球对照）</td><td>+27.5%</td><td>+23.7%</td></tr>
+    <tr><td>康师傅 00322</td><td>瓶装饮料</td><td>+25.7%</td><td>+15.9%</td></tr>
+    <tr><td>瑞幸咖啡 LKNCY</td><td>咖啡</td><td>+9.5%</td><td>+9.5%</td></tr>
+    <tr><td>农夫山泉 09633</td><td>瓶装饮料</td><td>+7.3%</td><td>+4.7%</td></tr>
+    <tr><td>古茗 01364</td><td>加盟茶饮</td><td>-0.7%</td><td>-2.7%</td></tr>
+    <tr><td>海融科技 300915</td><td>上游供应链</td><td>-6.8%</td><td>-8.4%</td></tr>
+    <tr><td>佳禾食品 605300</td><td>上游供应链</td><td>-19.2%</td><td>-20.0%</td></tr>
+    <tr><td>熊猫乳品 300898</td><td>上游供应链</td><td>-27.6%</td><td>-29.3%</td></tr>
+    <tr><td>奈雪的茶 02150</td><td>直营茶饮</td><td>-29.2%</td><td>-29.2%</td></tr>
+    <tr><td>沪上阿姨 02589</td><td>加盟茶饮</td><td>-34.7%</td><td>-37.4%</td></tr>
+    <tr><td>茶百道 02555</td><td>加盟茶饮</td><td>-37.7%</td><td>-38.7%</td></tr>
+    <tr><td>东鹏饮料 605499</td><td>瓶装饮料</td><td>-38.7%</td><td>-54.0%</td></tr>
+    <tr><td>恒鑫生活 301501</td><td>上游供应链</td><td>-48.8%</td><td>-49.2%</td></tr>
+    <tr><td>Tims 中国 THCH</td><td>咖啡</td><td>-54.0%</td><td>-54.0%</td></tr>
+    <tr><td>蜜雪集团 02097</td><td>加盟茶饮</td><td>-56.0%</td><td>-56.3%</td></tr>
+    <tr><td>恒生指数</td><td>基准</td><td>-12.5%</td><td>-12.5%</td></tr>
+    <tr><td>沪深 300</td><td>基准</td><td>-13.2%</td><td>-13.2%</td></tr>
+  </tbody>
+</table>
+
+<p>先解释三个词。<abbr class="rich-term" title="年初至今（Year-to-Date），以上一年最后一个交易日收盘为基期">YTD</abbr>（年初至今）本笔记统一以 2025-12-31 收盘为基期；pp 是百分点（percentage point），两个百分比直接相减，不是「涨了 89%」；<strong>含息总回报</strong>用前复权收盘价计算，假设分红再投资，<strong>股价涨跌</strong>用不复权收盘价，两者差在分红和送转。</p>
+
+<p>89.2 个百分点是「最高减最低」：霸王茶姬 +33.3% 减蜜雪 -56.0%，等于 89.3，约 89 个百分点。它描述的是选择的极端差，不是典型体验。16 个标的的<strong>中位数是 -23.4%，均值是 -15.6%</strong>。中位数是把 16 个收益从低到高排队、取中间两个的平均；均值是加起来除以 16。中位数比恒指 -12.5% 还低约 11 个百分点，说明「随便买一只」的典型结果跑输指数；均值比中位数好，是因为霸王茶姬 +33.3%、星巴克 +27.5%、康师傅 +25.7% 三个大正数把平均数拉高了。</p>
+
+<p>用 100 块来想：霸王茶姬年末约 133 块，蜜雪约 44 块，差 89 块；而中位数那只约 77 块。<strong>89 个百分点是「选对和选错」的差距，不是「板块整体」的涨跌。</strong>只看首尾，很容易得出相反结论；把中位数和均值放在一起，才知道大多数在中间，而且大多数跑输了指数。</p>
+
+<p>那为什么差这么多？因为「奶茶咖啡」只是入口，真正决定收益的是四件事：<strong>生意模式、同店销售、加盟商回报、估值起点</strong>。霸王茶姬有特别股息和海外故事，古茗同店还在正增长，蜜雪门店最多但单店在下滑，茶百道则被香港证监会停牌。后面几节展开。</p>
+
+<figure class="rich-figure rich-figure--wide">
+  <div class="rich-chart" data-chart data-chart-src="/assets/data/beverage/sector-returns.json" aria-label="奶茶咖啡产业链 16 个标的的复权净值交互图，2025-12-31=100，数据截至 2026-12-10">
+    <div class="rich-chart__bar">
+      <span class="rich-chart__title">奶茶咖啡产业链：复权净值</span>
+      <span class="rich-chart__actions"><button type="button" class="rich-chart__btn" data-chart-reset>重置缩放</button></span>
+    </div>
+    <div class="rich-chart__canvas" role="img" aria-label="16 条 2026 年时间序列，横轴为 2025 年 12 月至 2026 年 12 月，纵轴为以 2025-12-31 为 100 的复权净值；可拖动、缩放并点按查看数值"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">拖动查看 · 双指缩放 · 点按数据点</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；关键数字见正文表格。</p></noscript>
+  </div>
+  <figcaption>奶茶咖啡产业链 16 个标的的复权净值（2025-12-31=100）。含分红再投资，数据截至 2026-12-10；茶百道自 2026-10-13 停牌，曲线止于 10-12。图例可点选隐藏/显示，底部滑块可缩放时间范围。</figcaption>
+</figure>
+
+<p>这张图的起点是 100，终点就是上表的「含息总回报」。霸王茶姬在 11 月除息后曲线有一个下折，但前复权把分红加了回去，所以终点仍是 +33.3%；这不是画错，是「含息」的意思。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>同一个班，有人考 133，有人考 44，中间那位 77。89 分是第一名和最后一名的差距，不是这个班的平均水平；这个班的中位数比恒指还差，平均分是被几个高分拉上去的。</p>
+</div>
+
+<h2 id="four-businesses">二、把奶茶咖啡拆成四种生意</h2>
+
+<p>把「奶茶咖啡」四个字拆开，你会看到四种完全不同的生意。它们都跟一杯饮料有关，但赚钱方式、对门店数的敏感度、该看的指标都不一样。用同一个 PE 去比，就像用体重去评价一个篮球运动员和一个相扑选手。</p>
+
+<div class="rich-grid rich-grid--2">
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-cup"></use></svg></span>
+    <h3 class="rich-card__title">加盟制茶饮品牌</h3>
+    <p>赚的不是「一杯杯卖茶」的钱，而是向加盟商卖原料、设备、包材和服务的钱。收入 ≈ 门店数 × 单店进货额；毛利高、资本开支轻，但增长取决于开店速度和加盟商能不能回本。蜜雪、古茗、茶百道、沪上阿姨、霸王茶姬都是这一类。</p>
+    <span class="rich-card__meta">看门店净增、闭店率、单店 GMV、加盟商回报</span>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-cafe"></use></svg></span>
+    <h3 class="rich-card__title">直营 / 混合咖啡与茶</h3>
+    <p>收入 ≈ 门店数 × 单店日销；租金、人工、折旧都在自己账上，经营杠杆更大。瑞幸是「直营 + 联营」，星巴克中国是直营（2026 年转合资），奈雪以直营为主，Tims 是混合。看单店日销、门店利润率、同店。</p>
+    <span class="rich-card__meta">看同店、单店日销、门店层面利润率</span>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-box"></use></svg></span>
+    <h3 class="rich-card__title">上游供应链</h3>
+    <p>卖植脂末、奶基底、糖浆、果酱、纸杯/塑料杯。收入跟着下游门店总数走，但客户集中、议价权弱；下游打价格战时，供应商往往先被压价。佳禾、熊猫乳品、恒鑫生活、海融科技是代表。</p>
+    <span class="rich-card__meta">看客户集中度、单一大客户、产能利用率、毛利率</span>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-bottle"></use></svg></span>
+    <h3 class="rich-card__title">瓶装饮料对照</h3>
+    <p>农夫山泉、东鹏、康师傅、统一。它们不做现制门店，赚的是品牌、渠道和货架的钱；和现制饮品是替代关系，也是估值锚。用它们的 PE 去套奶茶股，会高估或低估，因为生意节奏不同。</p>
+    <span class="rich-card__meta">看渠道库存、吨价、新品、分红</span>
+  </div>
+</div>
+
+<p>四种生意最容易被忽略的差别，是「谁在承担单店风险」。加盟品牌把开店成本交给加盟商，自己赚供应链的钱；直营品牌自己承担租金和人工；供应商把产能押在下游客户身上；瓶装饮料则把货压给经销商。2026 年外卖补贴退潮后，这四种生意的报表反应完全不同：加盟品牌的单店 GMV 先掉，直营品牌的同店先掉，供应商的订单滞后一两个季度，瓶装饮料最稳但增长也最慢。</p>
+
+<h3 id="demand-chain">一杯 15 块的奶茶，钱怎么分</h3>
+
+<p>以一杯终端价 15 元的奶茶为例（示意，不是某家公司的精确成本）：原料约 5-6 元，包材约 1 元，加盟商拿走门店租金、人工和利润，品牌方从原料/设备/服务里赚 2-4 元，上游供应商从原料里赚几毛钱。终端价降 2 元，最先被压的是加盟商的利润，然后是供应商的报价，最后才是品牌方的出厂价——这就是为什么「价格战」里，上游小票往往跌得比品牌还惨。</p>
+
+<details class="rich-details">
+  <summary>展开：为什么加盟品牌的收入能比终端零售额还「稳」？</summary>
+  <p>加盟品牌的收入是「向加盟商卖货」，不是「消费者买单」。只要加盟商还在补货，品牌方的收入就确认了；但加盟商的补货意愿取决于单店能不能赚钱。所以加盟品牌的报表会滞后于终端 1-2 个季度：先看到单店 GMV 下滑，再看到加盟商减少补货，最后才看到品牌方收入下滑。2026 年蜜雪收入还能微增、利润却下滑，就是这个时滞的体现。</p>
+</details>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>加盟品牌像「卖面粉的」：不负责包子好不好卖，只负责把面粉卖给包子铺；直营品牌像「自己开包子铺的」：房租人工都自己扛；供应商像「种麦子的」：包子铺开得多就多卖，开得少就少卖；瓶装饮料像「超市货架上的矿泉水」：不跟包子铺抢生意，但也不是同一门生意。</p>
+</div>
+
+<h2 id="quality-screen">三、7 条硬指标：先体检，再深研</h2>
+
+<p>看公司最容易犯的错，是先听故事再找数字。研究报告的做法反过来：先用 7 条硬指标做一次「体检」，把明显不健康的公司标出来，再决定要不要深研。这 7 条不是估值模型，而是过滤噪音的筛子。</p>
+
+<h3 id="seven-thresholds">七条门槛（奶茶咖啡版）</h3>
+
+<table>
+  <thead>
+    <tr><th>#</th><th>指标</th><th>门槛</th><th>人话</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>上市以来平均 <abbr class="rich-term" title="净资产收益率 = 归母净利 ÷ 净资产">ROE</abbr></td><td>≥ 8%</td><td>用股东的钱赚钱的效率。新股只有 2-3 年数据，不假装有 10 年。</td></tr>
+    <tr><td>2</td><td>5 年累计 <abbr class="rich-term" title="自由现金流 = 经营现金流 − 资本开支">FCF</abbr></td><td>≥ 0</td><td>五年下来，真正能拿走的现金不能是负的；港股用「经营现金流 + 投资现金流」近似。</td></tr>
+    <tr><td>3</td><td>利息覆盖</td><td>≥ 2x</td><td>经营利润至少是利息的两倍；净现金公司不适用，A 股用东财口径。</td></tr>
+    <tr><td>4</td><td>5 年平均毛利率</td><td>≥ 15%</td><td>卖东西的毛利不能太薄；太低说明没有定价权或成本优势。</td></tr>
+    <tr><td>5</td><td>5 年 <abbr class="rich-term" title="经营现金流：主营业务实际收到的现金">OCF</abbr> / 净利</td><td>≥ 0.7</td><td>账上利润要有七成以上变成现金。</td></tr>
+    <tr><td>6</td><td>5 年平均净利率</td><td>≥ 5%</td><td>最后落到口袋里的利润不能太少。</td></tr>
+    <tr><td>7</td><td>5 年股本膨胀</td><td>≤ 20%</td><td>别老增发稀释老股东；IPO 摊薄和送转要单独看。</td></tr>
+  </tbody>
+</table>
+
+<h3 id="screen-matrix">八行筛选结果</h3>
+
+<p>完整表是 16 个标的 × 7 条，这里只留 8 行有代表性的结果。标签是「严格口径」：新股上市不足 5 年、优先股/负权益扭曲 ROE、2025 年一次性股权激励，都会影响结果，所以结果要配合商业模式解释。</p>
+
+<table>
+  <thead>
+    <tr><th>公司</th><th>严格结果</th><th>没过的项目</th><th>一个记忆点</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>蜜雪集团</td><td><span class="rich-pill rich-pill--ok">全过</span></td><td>—</td><td>5 年平均 ROE 33.0%，5 年 FCF +17.2 亿元，OCF/净利 1.15</td></tr>
+    <tr><td>古茗</td><td><span class="rich-pill rich-pill--ok">全过</span></td><td>—</td><td>2025 年 ROE 78.8%，5 年 FCF +36.4 亿元；2023 年 ROE 为负是优先股/负权益，不是经营亏损</td></tr>
+    <tr><td>茶百道</td><td><span class="rich-pill rich-pill--warn">财务过，治理否决</span></td><td>治理/停牌</td><td>5 年 FCF +31.1 亿元，毛利率 34.2%；但 2026-10-13 被香港证监会停牌</td></tr>
+    <tr><td>沪上阿姨</td><td><span class="rich-pill rich-pill--ok">全过</span></td><td>—</td><td>5 年平均 ROE 44.2%，5 年 FCF +11.1 亿元，OCF/净利 1.52</td></tr>
+    <tr><td>奈雪的茶</td><td><span class="rich-pill rich-pill--danger">3 项未过</span></td><td>FCF、净利率、OCF/净利</td><td>5 年 FCF -12.5 亿元，5 年净利率 -19.4%，OCF/净利 -0.34</td></tr>
+    <tr><td>农夫山泉</td><td><span class="rich-pill rich-pill--ok">全过</span></td><td>—</td><td>9 年平均 ROE 38.7%，5 年 FCF +278.9 亿元，毛利率 57.7%</td></tr>
+    <tr><td>东鹏饮料</td><td><span class="rich-pill rich-pill--warn">6/7</span></td><td>股本 +27%</td><td>5 年 FCF +130.7 亿元，ROE 39.6%；2025 年股本 +27%（送转），2026 年 2 月还有 H 股 IPO，口径要单独看</td></tr>
+    <tr><td>佳禾食品</td><td><span class="rich-pill rich-pill--danger">2 项未过</span></td><td>2025 年 ROE、净利率</td><td>2025 年归母净利 0.31 亿元，ROE 1.2%；前五大客户只占 22.0%，客户集中度不算高</td></tr>
+  </tbody>
+</table>
+
+<p>这里最重要的纪律是：<strong>7 条指标是「评价」，不是「入选门槛」。</strong>奈雪 3 项未过，仍然留在样本里，因为它是「直营模式在需求下行时有多难看」的对照组；茶百道财务全过，却因为治理被一票否决，说明<strong>财务指标看不到治理风险</strong>。如果只留优等生，就看不到差生为什么差，也无法判断「生意好」和「股票能买」是两回事。</p>
+
+<p>几个口径要说明。古茗 2023 年 ROE 是 -865%，不是经营亏了 8 倍，而是上市前优先股计入金融负债、净资产很小；2024 年转股后 ROE 才回到 111.6%。茶百道 2020-2023 年 ROE 在 144%-347%，也是因为净资产薄；2025 年降到 20.4% 才是常态。霸王茶姬只有 2023-2025 三年数据，5 年 FCF 只能用「2023-2025 累计」，不能和蜜雪比。星巴克净资产为负（回购把权益买成负数），ROE 没有意义，只能看 ROIC 和 FCF。东鹏 2025 年股本 +27%（送转），2026 年 2 月还有 H 股 IPO；第 7 条未过，但这不等于「老股东被同比例稀释」，要拆开送转、IPO 和回购看。</p>
+
+<details class="rich-details">
+  <summary>展开：为什么奶茶公司的 ROE 普遍很高？</summary>
+  <p>因为它们是「轻资产 + 预收款」生意：加盟商先打款、品牌方后发货，营运资本是负的；门店、装修由加盟商出，品牌方的固定资产主要是工厂和仓库。净资产小、利润稳，ROE 自然高。高 ROE 不一定是护城河，也可能是「净资产薄」；要看高 ROE 能不能持续，以及背后有没有加盟商在承担风险。</p>
+</details>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>7 条指标像体检：血压、血糖、血脂。指标不好不代表这个人一定不能共事，但你知道该盯哪里。茶百道是「体检全过、但被警察带走」的例子——财务指标看不到治理。</p>
+</div>
+
+<h2 id="pe-two-faces">四、低 PE 的三张脸：停牌、失速与一次性分红</h2>
+
+<p><abbr class="rich-term" title="市盈率 = 股价 ÷ 每股收益">PE</abbr>（市盈率，Price-to-Earnings）等于股价除以每股收益（<abbr class="rich-term" title="每股收益 = 归母净利 ÷ 股本">EPS</abbr>）。直觉是：按现在的利润，多少年回本。TTM 是滚动十二个月，用最近四个季度代替年度数据，避免季节性和披露时滞。</p>
+
+<p>奶茶咖啡股的 PE 看起来都很「便宜」：茶百道 6.3 倍、沪上阿姨 7.9 倍、蜜雪 11.2 倍、霸王茶姬 12.8 倍。但低 PE 不是一类东西。下面这张表把「便宜」拆开看。</p>
+
+<table>
+  <thead>
+    <tr><th>标的</th><th>现价</th><th>TTM PE</th><th><abbr class="rich-term" title="市净率 = 股价 ÷ 每股净资产">PB</abbr></th><th>股息率</th><th>一句话</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>蜜雪集团</td><td>179.1 港元</td><td>11.2x</td><td>2.3x</td><td>1.65%</td><td>增长失速的低 PE</td></tr>
+    <tr><td>古茗</td><td>24.12 港元</td><td>16.6x</td><td>7.9x</td><td>2.03%</td><td>质量溢价</td></tr>
+    <tr><td>茶百道</td><td>4.035 港元（停牌）</td><td>约 6.3x</td><td>1.3x</td><td>9.16%</td><td>治理/流动性折价</td></tr>
+    <tr><td>沪上阿姨</td><td>53.60 港元</td><td>7.9x</td><td>2.3x</td><td>8.58%</td><td>高增长 + 高分红，但股价先跌</td></tr>
+    <tr><td>霸王茶姬</td><td>12.90 美元</td><td>12.8x</td><td>2.0x</td><td>14.78%</td><td>一次性特别股息拉高股息率</td></tr>
+    <tr><td>奈雪的茶</td><td>0.75 港元</td><td>n/a（亏损）</td><td>0.31x</td><td>0%</td><td>PB 便宜，但还在亏钱</td></tr>
+    <tr><td>瑞幸咖啡</td><td>36.67 美元</td><td>18.4x</td><td>4.65x</td><td>0%</td><td>规模盈利，OTC 流动性折价</td></tr>
+    <tr><td>星巴克</td><td>104.19 美元</td><td>46.5x</td><td>n/a（负权益）</td><td>2.45%</td><td>全球对照，估值最贵</td></tr>
+    <tr><td>农夫山泉</td><td>49.06 港元</td><td>27.8x</td><td>12.8x</td><td>2.37%</td><td>质量锚，PB 最高</td></tr>
+    <tr><td>东鹏饮料</td><td>123.06 元</td><td>18.3x</td><td>4.8x</td><td>4.77%</td><td>送转后，PE 比股价「好看」</td></tr>
+  </tbody>
+</table>
+
+<p>PE 是 2026-12-11 数据商 TTM 口径，价格用 2026-12-10 收盘；两边差一天，会有微小差异。表里最重要的不是数字本身，而是<strong>三种「便宜」</strong>：</p>
+
+<div class="rich-compare">
+  <div class="rich-compare__item">
+    <h3 class="rich-compare__title">第一张脸：治理/流动性折价</h3>
+    <ul>
+      <li>茶百道 6.3x、9.16% 股息率，看起来最便宜。</li>
+      <li>但它 2026-10-13 被香港证监会停牌，10-23 被剔除恒生综合指数和港股通；停牌价不是可交易价。</li>
+      <li>奈雪 PB 0.31x，便宜是因为还在亏钱，PB 低不代表能分红。</li>
+      <li>「便宜」可能是「买不到」或「不能买」。</li>
+    </ul>
+  </div>
+  <div class="rich-compare__item">
+    <h3 class="rich-compare__title">第二张脸：增长失速折价</h3>
+    <ul>
+      <li>蜜雪 11.2x，TTM 净利 63.4 亿元，但 2026H1 净利 -14.7%，单店收入双位数下滑。</li>
+      <li>霸王茶姬 12.8x，2025 年净利 -52.4%；2026Q3 才恢复正增长。</li>
+      <li>低 PE 是因为「利润可能往下走」，不是「市场送钱」。</li>
+      <li>先问：这个利润能持续吗？</li>
+    </ul>
+  </div>
+</div>
+
+<p>还有第三张脸：<strong>一次性分红/送转把「收益率」和「股价」拉开了。</strong>霸王茶姬 2026 年含息总回报 +33.3%，但股价只涨 +10.9%；差的 22 个百分点，主要是 2026-11 每股 1.95 美元的特别股息（按 11-11 收盘价算，股息率约 15.8%）。2025 年也派过每股 0.92 美元，但那是 2025 年的事，不计入 2026 年收益。康师傅含息 +25.7%、股价 +15.9%，差的是约 7% 的股息。东鹏含息 -38.7%、股价 -54.0%，差的是 2026 年的送转——不复权价格被「砍了一半」，但股东并没有亏那么多。</p>
+
+<div class="rich-callout rich-callout--warn">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">茶百道：6 倍 PE 的极端案例</span>
+    <p>茶百道 2024-04-23 以 17.5 港元上市，2026-10-12 停牌前最后收盘 4.035 港元，较发行价跌约 77%。停牌原因是香港证监会依据《证券及期货（在证券市场上市）规则》第 8(1) 条，对其涉嫌 IPO 操纵采取行动；恒指公司 10-23 起将其剔除，沪深交易所同日调出港股通，约 43.79 亿港元资产被冻结，截至 12 月初仍未复牌。公司说业务正常并成立独立特别委员会，但<strong>停牌意味着你卖不掉</strong>。6 倍多 PE、9.16% 股息率，在「不能交易」面前都没有意义。这不是「低估值买入机会」，是「治理风险一票否决」。</p>
+  </div>
+</div>
+
+<p>再看蜜雪。它的 PE 从 2025 年上市初期的 27.5 倍（2025 年中报口径）降到 11.2 倍，股价从 2026 年 1 月的 443.5 港元跌到 179.1 港元。这不是「市场错杀」这么简单：2026H1 收入只增 2.3%，净利 -14.7%，门店 63,987 家（+20.7%）但单店收入双位数下滑。<strong>门店还在开，钱却没那么好赚了</strong>——这是「增长失速的低 PE」，和茶百道的「治理折价」是两张不同的脸。</p>
+
+<p>古茗相反：16.6 倍 PE、7.9 倍 PB，是表里最贵的茶饮股之一；但 2026H1 收入 +31.9%、经调整净利 +44.4%、同店 GMV +3.4%，是六家茶饮里少数同店还在正增长的。市场给的是「质量溢价」，不是「错杀」。贵不贵，要看你信不信它能继续正增长。</p>
+
+<figure class="rich-figure rich-figure--wide">
+  <div class="rich-chart" data-chart data-chart-src="/assets/data/beverage/drawdowns.json" aria-label="奶茶咖啡产业链 16 个标的从 2026 年内高点回撤的交互图，数据截至 2026-12-10">
+    <div class="rich-chart__bar">
+      <span class="rich-chart__title">奶茶咖啡产业链：从 2026 年高点的回撤</span>
+      <span class="rich-chart__actions"><button type="button" class="rich-chart__btn" data-chart-reset>重置缩放</button></span>
+    </div>
+    <div class="rich-chart__canvas" role="img" aria-label="16 条 2026 年回撤曲线，横轴为 2026 年 1 月至 12 月，纵轴为负百分比；可拖动、缩放并点按查看数值"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">拖动查看 · 双指缩放 · 点按数据点</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；关键数字见正文表格。</p></noscript>
+  </div>
+  <figcaption>16 个标的从 2026 年内高点的回撤（%）。回撤大不代表便宜，也不代表会反弹；沪上阿姨从 6 月高点回撤 68%，蜜雪从 1 月高点回撤 60%，霸王茶姬距高点只有 3%。</figcaption>
+</figure>
+
+<p>回撤图只说明价格离 2026 年高点有多远，不说明利润和资产值多少钱。沪上阿姨 -68% 的回撤最吓人，但它 2026H1 收入 +42.4%、净利 +58.3%；跌的是 2025 年 IPO 后的估值泡沫，不是当期业绩。蜜雪 -60% 的回撤，则同时有估值和业绩两重压力。把回撤和基本面放在一起看，才知道是「杀估值」还是「杀逻辑」。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>低 PE 有三种：一种是你买不到（茶百道停牌），一种是利润在往下走（蜜雪失速），一种是分红/送转把数字弄花了（霸王、东鹏）。看到低 PE，先问「为什么低」。</p>
+</div>
+
+<h2 id="four-companies">五、四家公司，四种答案</h2>
+
+<p>下面四家公司，不是四个买入候选，而是四种题型。每家只留 2-3 个数字和一句「它在报告里扮演什么角色」；细节留在原始财报里。</p>
+
+<div class="rich-grid rich-grid--2">
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-snow"></use></svg></span>
+    <h3 class="rich-card__title">蜜雪集团：规模王，但规模不再自动等于利润</h3>
+    <p>2026H1 收入 152.2 亿元（+2.3%）、归母净利 22.96 亿元（-14.7%），门店 63,987 家（+20.7%），海外 4,378 家，加盟商 29,775 名；单店收入双位数下滑。它扮演「门店最多、但增长失速」的样本。</p>
+    <span class="rich-card__meta">TTM PE 11.2x · PB 2.3x · 较 IPO 发行价 202.5 港元低 11.6%（破发）· 2026 特别股息每股 2.65 元 + 回购不超过 2.52% H 股 · 高盛中性 178.2 港元 / 中金 270 港元</span>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-leaf"></use></svg></span>
+    <h3 class="rich-card__title">古茗：同店还在正增长的质量样本</h3>
+    <p>2026H1 收入 74.7 亿元（+31.9%）、归母净利 15.71 亿元（-3.4%，但经调整净利 +44.4%）；门店 14,351 家，上半年开 1,318 家、关 521 家，净增 797 家；同店 GMV +3.4%，单店日均 GMV 7,800 元。它扮演「同店、加盟商回报都还健康」的对照组。</p>
+    <span class="rich-card__meta">TTM PE 16.6x · PB 7.9x · 较 IPO 发行价 9.94 港元高 142.7% · 高盛买入 33 港元 / 华兴买入 28.2 港元 · 2026 净开店指引下调至 1,100-1,200 家</span>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-globe"></use></svg></span>
+    <h3 class="rich-card__title">霸王茶姬：全球化故事 + 一次性现金回报</h3>
+    <p>2025 年收入 129.1 亿元（+4%）、净利 11.71 亿元（-52.4%）；2025 年大中华区单店月均 GMV 33.74 万元（-26%）。2026Q3 收入 40.13 亿元（+25.1%）、营业利润 6.06 亿元（+33.3%）、同店 +1.9%，是 2024Q4 以来第一个正增长季度；门店 7,639 家，创始人卸任 CEO，改为「按门店销售额抽成」的新加盟模式。</p>
+    <span class="rich-card__meta">TTM PE 12.8x · forward PE 7.25x · 2026 特别股息每股 1.95 美元（股息率约 15.8%）· 摩根士丹利买入 19.8 美元</span>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-coffee"></use></svg></span>
+    <h3 class="rich-card__title">瑞幸咖啡：咖啡规模盈利，但同店在高基数下负增长</h3>
+    <p>2026Q3 收入 178.91 亿元（+17.0%）、GAAP 净利 18.59 亿元（+45.4%）、营业利润率 15.4%；自营同店 -11.1%（上年外卖补贴高基数），7 月以来跌幅逐月收窄；门店 38,909 家，月均交易客户 1.23 亿。它扮演「咖啡规模化盈利」的样本。</p>
+    <span class="rich-card__meta">TTM PE 18.4x · forward PE 13.4x · OTC 市场（LKNCY）流动性折价 · 17 家覆盖全部买入，一致目标价 49.58 美元</span>
+  </div>
+</div>
+
+<p>四家公司都卖饮料，但权重完全不同：蜜雪的核心变量是「门店增长能不能转化为单店利润」；古茗是「同店和新品类能不能继续正增长」；霸王茶姬是「中国同店刚转正、海外能不能接棒」；瑞幸是「咖啡价格战和补贴退潮后，单店利润能不能守住」。放在一张表里比 PE，很容易得出错误结论。</p>
+
+<p>这里顺便解释几个词。<abbr class="rich-term" title="同店销售：开业满一年以上的门店，本期与上期销售额的对比">同店销售</abbr>（same-store sales）只算开业满一年的门店，剔除新开店的影响，是判断「老店还卖不卖得动」的核心指标。<abbr class="rich-term" title="商品交易总额：所有门店的终端销售额之和，不等于品牌方收入">GMV</abbr>（商品交易总额）是门店终端卖出的总额，不是品牌方确认的收入；加盟品牌的收入通常远小于 GMV。单店模型是把「单店日销 × 毛利率 − 租金 − 人工」算一遍，看加盟商多久回本；加盟商不赚钱，品牌方的增长就不可持续。</p>
+
+<div class="rich-callout rich-callout--warn">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">茶百道：6 倍 PE 的「不能买」样本</span>
+    <p>茶百道 2026H1 收入 26.55 亿元（+6.2%）、归母净利 3.36 亿元（+3.2%）、门店 8,863 家；财务上不算差。但 2026-10-13 被香港证监会停牌，涉及 IPO 操纵调查；停牌前市值约 57 亿港元，PE 6.1 倍、股息率 9.16%。它扮演「财务指标全过、治理一票否决」的样本：<strong>低 PE 只有在「能交易、治理可信」的前提下才是估值问题。</strong></p>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>四张卡片不是四个答案，是四种题型：规模失速题、同店质量题、全球化转型题、咖啡规模题；茶百道是「考卷被收走」的治理题。</p>
+</div>
+
+<h2 id="industry-2026">六、行业环境：补贴退潮、万店失效与咖啡价格战</h2>
+
+<p>2026 年奶茶咖啡行业的主线，不是「消费升级」或「消费降级」，而是<strong>补贴退潮后的裸泳</strong>。2025 年外卖平台（京东、美团、淘宝闪购）用补贴把现制饮品订单推高，淘宝闪购的茶饮订单峰值占比一度约 40%；2026 年补贴逐步退出，9 月外卖日均单量同比 -4% 到 -5%、实付客单价 +6% 到 +7%，单店 GMV 回到真实水平。谁在补贴期靠低价冲量、谁有真实复购，一眼就能看出来。</p>
+
+<p>行业大盘也进入了存量博弈。红餐大数据口径下，2025 年现制茶饮市场规模 1,957 亿元（+11.4%），2026 年预计 2,100 亿元（+7.3%）；窄门餐眼口径下，2026 年上半年门店存量降至 38.31 万家，过去 12 个月净减 4.32 万家，闭店率 16.2%。六家上市茶饮公司 2026H1 合计营收 367.83 亿元（约 +9%）、净利润超过 53 亿元，只有奈雪亏损。规模还在，但「开一家赚一家」的时代结束了：加盟商回本周期从 5.5 个月拉长到 18-24 个月，71% 的品牌在 2026 年停止了拓店。</p>
+
+<h3 id="store-counts">门店数：万店不再是护城河</h3>
+
+<table>
+  <thead>
+    <tr><th>品牌</th><th>门店数（最新）</th><th>2026 年变化</th><th>备注</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>蜜雪冰城</td><td>63,987</td><td>同比 +20.7%</td><td>海外 4,378 家；单店收入双位数下滑</td></tr>
+    <tr><td>瑞幸咖啡</td><td>38,909</td><td>Q3 净增 2,599 家</td><td>中国 38,630 家；月均客户 1.23 亿</td></tr>
+    <tr><td>库迪咖啡</td><td>15,609</td><td>—</td><td>窄门餐眼 2026-10 口径</td></tr>
+    <tr><td>古茗</td><td>14,351</td><td>H1 净增 797 家</td><td>开 1,318 / 关 521；同店 +3.4%</td></tr>
+    <tr><td>沪上阿姨</td><td>13,155</td><td>加盟店净增 1,697 家</td><td>开 2,253 / 关 556；三线及以下 53.4%</td></tr>
+    <tr><td>星巴克中国</td><td>9,026</td><td>—</td><td>窄门餐眼 2026-10；2026-03 起 60% 股权归博裕</td></tr>
+    <tr><td>茶百道</td><td>8,863</td><td>+4.7%</td><td>海外 72 家；已停牌</td></tr>
+    <tr><td>幸运咖</td><td>8,022</td><td>—</td><td>蜜雪旗下咖啡品牌</td></tr>
+    <tr><td>霸王茶姬</td><td>7,639</td><td>+8.5%</td><td>大中华区 7,240 家</td></tr>
+    <tr><td>奈雪的茶</td><td>1,685</td><td>净增 39 家</td><td>直营 1,315 / 加盟 370；日均销售 7,000 元</td></tr>
+  </tbody>
+</table>
+
+<p>门店数不再是「越多越好」。蜜雪 63,987 家、瑞幸 38,909 家、库迪 15,609 家，行业前三是「万店俱乐部」，但 2026 年股价表现最好的是古茗（-0.7%）和霸王茶姬（+33.3%），不是门店最多的蜜雪（-56.0%）。原因很简单：<strong>门店数只说明过去开了多少店，同店和单店利润才说明未来还能不能赚钱。</strong></p>
+
+<h3 id="same-store">同店：谁在裸泳</h3>
+
+<table>
+  <thead>
+    <tr><th>品牌</th><th>同店/单店指标</th><th>读数</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>古茗</td><td>同店 GMV</td><td>+3.4%（2026H1；单店日均 GMV 7,800 元，+2.6%）</td></tr>
+    <tr><td>霸王茶姬</td><td>大中华区同店 GMV</td><td>2026Q2 -16.1%；2026Q3 +1.9%（首个转正季度）</td></tr>
+    <tr><td>瑞幸</td><td>自营同店销售</td><td>2026Q3 -11.1%（高基数；7 月以来跌幅收窄）</td></tr>
+    <tr><td>奈雪</td><td>直营单店日均销售额</td><td>7,000 元（2025 年同期 7,600 元，-7.9%）</td></tr>
+    <tr><td>蜜雪</td><td>单店收入</td><td>2026H1 双位数下滑（媒体口径）</td></tr>
+  </tbody>
+</table>
+
+<p>同店分化，是 2026 年最重要的行业事实。古茗是唯一明确正增长的茶饮品牌，靠的是咖啡、早餐、冰淇淋、鲜啤等新品类，以及「区域加密」而不是全国铺开；霸王茶姬在 2026Q2 还是 -16.1%，Q3 才靠新加盟模式和海外回到 +1.9%；瑞幸的自营同店 -11.1%，主要是 2025 年外卖补贴造成的高基数，门店层面利润率反而恢复到 23.3%；奈雪的直营单店日销从 7,600 元降到 7,000 元，客单价从 25.7 元降到 24.3 元；蜜雪的单店收入约 -14% 到 -15%，但门店还在净增，说明「以量补价」还能撑一段时间。加盟商的实收率也在下降：古茗加盟商实收率从 75% 以上降到约 70%，沪上阿姨的闭店率约 12.1%，古茗约 4.8%-6.6%——同样是「万店」，加盟商的体感差很多。</p>
+
+<h3 id="coffee-war">咖啡：9.9 元价格战与星巴克中国变局</h3>
+
+<p>咖啡是 2026 年竞争最激烈的子行业。瑞幸 38,909 家、库迪约 1.58 万家、幸运咖约 7,400 家、星巴克中国约 9,000 家，四家加起来超过 7 万家；9.9 元/8.8 元的价格战从 2023 年打到 2026 年，库迪 2026-01-31 才终止「全场 9.9 元不限量」，价格战开始退潮。咖啡豆价格则从 2025 年的历史高点回落：ICE 阿拉比卡 2025 年最高 437.95 美分/磅，2026-06-09 跌到 238.85 美分/磅（最大跌幅 37.8%），但 ICO 综合指标 2026 年 11 月仍在 246 美分/磅，成本压力缓解但没有消失。瑞幸 2026Q3 的自营同店 -11.1%，就是「补贴退潮 + 价格战」的结果；但它的门店层面利润率 23.3%（+5.8pct），说明规模效应和供应链还在起作用。</p>
+
+<p>更大的变量是星巴克中国。2025-11-04，星巴克宣布与博裕投资成立合资企业：博裕持有 60% 股权，星巴克保留 40% 并继续持有品牌和知识产权；2026-03-30 交易完成，合资公司接管约 8,300 家门店，按无现金无负债口径的企业价值约 40 亿美元，星巴克收到总对价 31 亿美元，FY2026 Q3 起中国业务不再并表。这不是「星巴克退出中国」，而是「把直营重资产交给本土资本，自己收品牌授权费」。对瑞幸、库迪、幸运咖来说，竞争不会因为这笔交易减少，反而可能更本土化、更灵活。</p>
+
+<h3 id="capital-cycle">资本周期：IPO、解禁、南向与回购</h3>
+
+<p>2025 年是茶饮 IPO 大年：古茗 2 月、蜜雪 3 月、霸王茶姬 4 月、沪上阿姨 5 月，四家都在 2025 年上半年上市。2026 年是它们上市后的第一个完整年度，也是「解禁 + 业绩证伪」的一年：古茗、蜜雪的 6 个月禁售期在 2025 年 8-9 月届满，霸王茶姬 180 天锁定期在 2025-10-14 届满，沪上阿姨控股股东把限售期延长到 2026-11-07。供给增加、业绩分化，估值自然往下走。到 2026-12-10，蜜雪较 IPO 发行价 202.5 港元低 11.6%（破发），古茗较 9.94 港元仍高 142.7%，霸王茶姬较 28 美元发行价跌约 54%，沪上阿姨较 113.12 港元跌约 53%——同一个 IPO 批次，四种命运。</p>
+
+<p>另一边，南向资金和公司回购在托底。2026 年 6 月，蜜雪、古茗的港股通持股占自由流通股本约 54.71%、26.91%；蜜雪 2026-11 宣布回购不超过 2.52% 的 H 股，并派每股 2.65 元特别股息；古茗 2026-07 完成 3,400 万股回购注销，派末期股息合计 0.50 港元（分两期，各 0.25 港元）；霸王茶姬派每股 1.95 美元特别股息；沪上阿姨 2026 中期派每股 2.00 元。<strong>当增长放缓时，公司开始用分红和回购来「证明自己」</strong>——这对股东是好事，但也说明它们找不到更高回报的再投资机会。</p>
+
+<figure class="rich-figure rich-figure--wide">
+  <div class="rich-chart" data-chart data-chart-src="/assets/data/beverage/brand-vs-supply.json" aria-label="加盟茶饮、咖啡与直营、上游供应链三个等权组合与恒生指数的交互对比图，2025-12-31=100，数据截至 2026-12-10">
+    <div class="rich-chart__bar">
+      <span class="rich-chart__title">三种生意：加盟茶饮 vs 咖啡与直营 vs 上游供应链</span>
+      <span class="rich-chart__actions"><button type="button" class="rich-chart__btn" data-chart-reset>重置缩放</button></span>
+    </div>
+    <div class="rich-chart__canvas" role="img" aria-label="四条 2026 年时间序列：加盟茶饮等权、咖啡与直营等权、上游供应链等权、恒生指数，2025-12-31 为 100；可拖动、缩放并点按查看数值"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">拖动查看 · 双指缩放 · 点按数据点</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；关键数字见正文表格。</p></noscript>
+  </div>
+  <figcaption>三种生意的 2026 年等权净值（2025-12-31=100）。加盟茶饮 -19.2%、咖啡与直营 -11.6%（含星巴克全球对照）、上游供应链 -25.6%、恒生指数 -12.5%；上游「卖铲子」跌得比品牌还惨，客户集中度是原因之一。</figcaption>
+</figure>
+
+<p>这张图把「四种生意」压缩成三条线。最扎眼的是上游供应链：-25.6%，比加盟茶饮（-19.2%）和咖啡与直营（-11.6%）都惨。原因不是「饮料卖不动」，而是上游更依赖单一大客户、议价权更弱：恒鑫生活 2025 年前五大客户占比约 59%（另一口径 46%），其中蜜雪约 17%、香飘飘约 24%；下游打价格战，供应商先被压价。佳禾食品前五大客户只占 22.03%，客户集中度低，但 2025 年净利只有 0.31 亿元，ROE 1.2%——「不依赖大客户」不等于「赚钱」。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>补贴退潮后，门店多不等于赚钱多；同店才是「老店还卖不卖得动」的体温计。卖铲子的上游，跌得比开店的还惨，因为它们更依赖大客户。</p>
+</div>
+
+<h2 id="scenarios-irr">七、三情景与 10 年 IRR：现价预支了什么</h2>
+
+<p>三情景不是预测，是把「如果」摆上桌：乐观、中性、悲观各一套假设，看现价对应哪一种。<abbr class="rich-term" title="情景假设：乐观/中性/悲观三套假设，不是预测，也不是目标价">情景假设</abbr>的价值不在「算得准」，而在「逼你把乐观和悲观都写下来」，避免只拿一个故事做决定。</p>
+
+<h3 id="three-year">3 年情景：中性只有个位数回报</h3>
+
+<table>
+  <thead>
+    <tr><th>标的</th><th>现价</th><th>3 年中性</th><th>3 年乐观</th><th>3 年悲观</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>蜜雪集团</td><td>179.1 港元</td><td>200（+12%）</td><td>240（+34%）</td><td>160（-11%）</td></tr>
+    <tr><td>古茗</td><td>24.12 港元</td><td>25.2（+4%）</td><td>30.2（+25%）</td><td>20.2（-16%）</td></tr>
+    <tr><td>霸王茶姬</td><td>12.90 美元</td><td>14.2（+10%）</td><td>17.7（+37%）</td><td>10.6（-18%）</td></tr>
+    <tr><td>瑞幸咖啡</td><td>36.67 美元</td><td>40.3（+10%）</td><td>50.6（+38%）</td><td>30.4（-17%）</td></tr>
+  </tbody>
+</table>
+
+<p>3 年情景用的是 2026E 净利和 2029E 净利增速：蜜雪 3%、古茗 3%、霸王 5%、瑞幸 5%（中性），中性/乐观/悲观目标 PE 分别为 10/12/8、15/18/12、12/15/9、16/20/12 倍。现价对应中性情景，只有个位数到低双位数回报；乐观情景才好看。这不是「不能涨」，而是「现价已经把比较温和的复苏预支了」。<strong>这些数是情景假设，不是目标价，也不是买卖建议。</strong></p>
+
+<h3 id="ten-year-irr">10 年 IRR：只有蜜雪接近 8% 的门槛</h3>
+
+<table>
+  <thead>
+    <tr><th>标的</th><th>现价对应市值</th><th>2026E 净利</th><th>10 年期望 <abbr class="rich-term" title="内部收益率：把未来现金流折现后，让现值等于投入成本的年化回报">IRR</abbr> @8%</th><th>中性 / 乐观 / 悲观</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>蜜雪集团</td><td>约 626 亿元</td><td>约 64 亿元</td><td><strong>约 6.0%</strong></td><td>约 5.9% / 11.2% / -1.6%</td></tr>
+    <tr><td>古茗</td><td>约 530 亿元</td><td>约 33 亿元</td><td>约 2.1%</td><td>约 2.1% / 7.9% / -6.4%</td></tr>
+    <tr><td>霸王茶姬</td><td>约 181 亿元</td><td>约 14 亿元</td><td>约 5.3%</td><td>约 5.1% / 12.7% / -5.2%</td></tr>
+    <tr><td>瑞幸咖啡</td><td>约 790 亿元</td><td>约 47 亿元</td><td>约 3.8%</td><td>约 3.9% / 10.5% / -6.5%</td></tr>
+  </tbody>
+</table>
+
+<p><abbr class="rich-term" title="内部收益率：把未来现金流折现后，让现值等于投入成本的年化回报">IRR</abbr>（内部收益率）是把未来现金流折现后，让现值等于投入成本的年化回报；10 年 IRR 是压力测试，不是预测：它假设 2036 年的利润和退出 PE，再倒推今天买入能拿到多少年化回报。表里的假设是：蜜雪 2036 年净利 95/70/45 亿元、退出 PE 13/10/7；古茗 55/38/22 亿元、15/12/8；霸王 28/18/9 亿元、15/11/7；瑞幸 100/68/35 亿元、18/14/9。分红率分别按 50%/50%/50%/30% 估算，未计稀释和汇率。</p>
+
+<p>结论很清楚：<strong>只有蜜雪的期望 IRR 约 6.0%，是四家里最接近 8% 的；古茗、霸王、瑞幸都在 2%-5% 之间。</strong>这不是说后三家不是好公司，而是说现价已经把「同店恢复、海外扩张、利润率提升」这些好故事定价了。蜜雪便宜，但它的假设是「利润能重新回到中速增长」；如果 2036 年净利只有 45 亿元，IRR 就是 -1.6%。</p>
+
+<p>反过来问：现价隐含了什么？蜜雪当前市值约 626 亿元，如果要求 8% 年化、退出 PE 10 倍，2036 年净利要做到约 135 亿元，是 2026E 64 亿元的两倍多；古茗要做到约 88 亿元，是 33 亿元的 2.7 倍；霸王茶姬要做到约 33 亿元，是 14 亿元的 2.3 倍；瑞幸要做到约 114 亿元，是 47 亿元的 2.4 倍。<strong>现价不是「白送」，而是「要求你相信一个不算低的增长故事」。</strong></p>
+
+<details class="rich-details">
+  <summary>展开：为什么用 2026E 净利，而不是 TTM？</summary>
+  <p>因为 2026 年是 2025 年 IPO 后的第一个完整年度，也是补贴退潮后的第一个「正常年」。TTM 里还混着 2025 年的高补贴季度，用 2026E 更能反映「新常态」。2026E 净利是研究判断：蜜雪 64 亿元、古茗 33 亿元、霸王 14 亿元、瑞幸 47 亿元；其中霸王和瑞幸参考了 2026Q3 已披露数据，蜜雪和古茗参考了 2026H1 和卖方一致预期。不是公司指引。</p>
+</details>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>情景不是算命，是看「如果好/中/坏，现价贵不贵」。现价对应中性情景只有个位数回报，说明安全垫不厚；这不是说一定跌，而是说犯错的空间不大。</p>
+</div>
+
+<h2 id="position-falsification">八、仓位与证伪：判断可以错，仓位不能错</h2>
+
+<p>研究可以错，仓位不能错。报告对「下个季度同店往哪走」的置信度是「低」，对「估值算术」是「高」。你可以把数字算得很准，同时承认不知道补贴退潮后消费者会不会回来；既然方向不可知，就不能让一次判断错误变成组合的重伤。</p>
+
+<p>报告里的教学原则是：把奶茶咖啡当<strong>卫星仓位</strong>，不给单票过大的权重，分 3 批而不是一次打满，不用杠杆。这些是原则，不是操作指令；每个人的资金、期限和风险承受能力不同。</p>
+
+<p>为什么仓位这么重要？算一笔简单的账。假设单票占组合的一半，股价跌 40%，组合亏 20%；要从 -20% 回到原点，需要 +25%（因为 0.8 × 1.25 = 1）。如果单票只占十分之一，同样的 -40% 只让组合亏 4%，只需要 +4.2% 就能回本。判断一样错，仓位不同，结果是「轻伤」和「重伤」；亏 20% 要涨 25%，亏 50% 要涨 100%。</p>
+
+<h3 id="five-falsifiers">六个证伪信号</h3>
+
+<p>判断要有被推翻的条件，否则就变成信仰。报告写下六个「如果发生，我可能错了」的信号：</p>
+
+<ol>
+  <li><strong>同店：</strong>古茗同店 GMV 连续两个季度转负；霸王茶姬大中华区同店再次转负；瑞幸自营同店在 2027 年仍维持 -10% 以上——「同店恢复」的判断失效。</li>
+  <li><strong>门店：</strong>蜜雪、古茗的净开店低于指引，闭店率上升，加盟商数量下降——「以量补价」的模式走不通。</li>
+  <li><strong>补贴：</strong>外卖平台补贴重新加码，或退得比预期更快，导致单店 GMV 大幅波动——「补贴退潮后真实需求仍在」的判断失效。</li>
+  <li><strong>治理：</strong>茶百道的 SFC 调查扩大、出现处罚或复牌后暴跌，或其它 2025 年 IPO 被曝出类似问题——「治理风险是个案」的判断失效。</li>
+  <li><strong>成本/价格：</strong>咖啡豆、糖、奶、包材价格继续上涨，或 9.9 元价格战重新升级，毛利率下降超过 2 个百分点——「利润率修复」的判断失效。</li>
+  <li><strong>海外：</strong>蜜雪、霸王茶姬的海外门店增速或同店低于预期，汇率大幅波动——「海外是第二曲线」的判断失效。</li>
+</ol>
+
+<div class="rich-callout rich-callout--info">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-info"></use></svg>
+  <div>
+    <span class="rich-callout__title">这是个人研究记录，不是操作指令</span>
+    <p>这一节的仓位原则来自报告当时的教学示例，不是给任何人的建议。同一条信息，不同的人会做出不同决定；重要的不是复制别人的仓位，而是知道自己为什么拿、拿多久、什么情况下认错。</p>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>判断是「我认为」，仓位是「我承受得起」。先想错的时候怎么办，再想对的时候赚多少。</p>
+</div>
+
+<h2 id="data-caliber">九、数据与口径：这篇笔记的可信度边界</h2>
+
+<p>最后讲数据。不是给结论背书，而是告诉你这篇笔记的边界在哪里。数据干净只说明「数字没抄错」，不说明「结论一定对」。</p>
+
+<div class="rich-kv">
+  <dt>行情区间</dt><dd>2026-01-01 至 2026-12-10；茶百道截至停牌前 2026-10-12</dd>
+  <dt>研究标的</dt><dd>16 个：6 茶饮 + 3 咖啡 + 4 供应链 + 3 瓶装；另用恒指、沪深 300 做基准</dd>
+  <dt>价格口径</dt><dd>行情用东财/腾讯前复权收盘；估值表用 2026-12-10 收盘 + 2026-12-11 TTM PE</dd>
+  <dt>财务口径</dt><dd>港股东财 F10 主要指标；A 股东财 F10；美股 SEC 20-F/10-K</dd>
+  <dt>公司事件</dt><dd>港交所公告、香港证监会新闻稿、公司 IR、SEC 文件</dd>
+  <dt>数据检查</dt><dd>16 个标的逐日对齐；茶百道停牌日与 SFC 公告一致；抽 3 个标的与东财行情核对</dd>
+  <dt>报告性质</dt><dd>个人学习笔记；事实点按公告/财报复核，假设点是判断值，不作为事实</dd>
+</div>
+
+<h3 id="three-adjustments">三套价格，各回答一个问题</h3>
+
+<p>同一只股票，报告里存了三套价格，因为它们在回答不同问题。<strong>不复权</strong>是当天真实成交价，除权除息日会跳空；用来算当前市值、当前 PE。<strong>前复权</strong>以最新价为基准，把历史价格按分红送转回调；用来看历史位置、回撤、YTD 收益。<strong>后复权</strong>以上市首日为基准，把分红继续投资；用来算长期总回报和 CAGR（年化复合增长率）。</p>
+
+<p><abbr class="rich-term" title="把分红、送转造成的价格跳空抹平，分前复权/后复权/不复权">复权</abbr>就是把分红、送转造成的价格跳空抹平。比如 10 送 10，股价从 20 元变 10 元，不复权图看起来像跌了 50%，复权图是平滑的——股东并没有亏一半，只是股数翻倍了。本笔记的 2026 年收益用前复权，当前 PE 用不复权，回撤用前复权；同一张表不混用三套口径。</p>
+
+<p>三个具体例子。<strong>霸王茶姬：</strong>股价 +10.9%，含息 +33.3%，差在 2025-11 每股 0.92 美元和 2026-11 每股 1.95 美元的特别股息。<strong>康师傅：</strong>股价 +15.9%，含息 +25.7%，差在约 7% 的股息。<strong>东鹏：</strong>股价 -54.0%，含息 -38.7%，差在 2026 年的送转——不复权价格不能直接算收益。看到「股价跌了一半」先别慌，问一句「是不是送转/分红」。</p>
+
+<h3 id="caliber-limits">哪些数字不能直接比</h3>
+
+<p><strong>第一，停牌价不是可交易价。</strong>茶百道 2026-10-12 最后收盘 4.035 港元，之后停牌；约 6.3 倍 PE、9.16% 股息率都是「停牌前的快照」。你不能按这个价格买入，也不能假设复牌后还是这个价。本文估值表用 4.035 港元，图表用前复权序列（端点约 3.86 港元），差在复权/数据源口径。SFC 的调查结论还没出来，「涉嫌」不是「定罪」；但投资不需要等法院判决，治理风险可以先一票否决。</p>
+
+<p><strong>第二，美股 20-F/10-K 的财年不同。</strong>星巴克财年 9 月底结束，2026 财年是 2025-09-29 至 2026-09-27；霸王茶姬、瑞幸是 12 月 31 日。把星巴克的 FY2026 和霸王茶姬的 FY2025 放在一张表里，时间差一年。瑞幸是 OTC（LKNCY），不同数据商的市值口径差 15%（stockanalysis 约 121 亿美元 vs Yahoo 约 105 亿美元），因为 ADS/普通股换算不同；本笔记用区间，不假装精确。</p>
+
+<p><strong>第三，新股的「10 年 ROE」是伪命题。</strong>蜜雪 2025-03 上市、古茗 2025-02、霸王茶姬 2025-04、沪上阿姨 2025-05，上市前只有招股书里的 2-3 年数据。用「10 年平均 ROE」排名，对它们不公平；本笔记用「上市以来」并把年份标出来。同理，5 年 FCF 对 2025 年上市的公司只有 2-3 年，不能和农夫山泉的 9 年比。</p>
+
+<p><strong>第四，港股、A 股、美股的 PE 不能直接比。</strong>港股有流动性折价/溢价，A 股有散户溢价，美股有 ADR/OTC 折价；币种也不同（港元/人民币/美元）。本笔记的 PE 用各地数据商口径，只用于「同一市场内的相对比较」，不跨市场排名。比如星巴克 46.5 倍 PE 和农夫山泉 27.8 倍，不是「星巴克更贵所以更差」，而是两个市场的增长、利率、回购政策不同。</p>
+
+<p><strong>第五，16 个标的是研究样本，不是推荐列表。</strong>它没有覆盖未上市公司（库迪、喜茶、Manner 等），也没有覆盖所有 A 股供应链公司：田野股份（832023）2025 年报被出具无法表示意见、已被 *ST，德馨食品和鲜活饮品的 IPO 在 2023 年底撤回，都没有纳入样本。范围外的结论不能外推。报告也没有做完整的分部估值、全量敏感性矩阵。</p>
+
+<p><strong>第六，AI 整理有边界。</strong>事实点（收入、净利、门店、PE/PB、停牌）按财报、公告和本地数据复核；假设点（2026E 净利、3 年增速、退出 PE、10 年利润）是判断值，不作为事实。数据商的口径差异（TTM PE、市值、ADS 换算）已在文中标注。报告对事实置信度高，对同店方向和 10 年回报置信度低。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>数据干净，只说明「数字没抄错」，不说明「结论一定对」。口径不同的数字，放在一张表里就是假精确。</p>
+</div>
+
+<h2 id="checklist">十、把方法带走：七步检查清单</h2>
+
+<p>以后再看别的消费行业，可以把这七步当模板。每一步只问一个问题，答案用一句话写下来；写不出来，说明还没想清楚。</p>
+
+<ol class="rich-steps" role="list">
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">环境：补贴在加码还是退潮？</h3>
+      <p>同店在涨还是在跌？外卖平台补贴、咖啡豆价格、消费信心在往哪走？先判断背景，不预测点位。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">分类：它到底是哪种生意？</h3>
+      <p>加盟、直营、供应链还是瓶装？四种生意四套语言，别用一个 PE 比到底。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">质量：7 条硬指标过几条？</h3>
+      <p>先体检，再听故事；没过的项目要能解释，而不是忽略。新股标注「上市时间不足」。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">估值：PE 的分母是什么？</h3>
+      <p>TTM 利润是不是补贴期的高点？含不含一次性分红？PB、FCF、股息率一起看。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">情景：现价对应哪一档？</h3>
+      <p>把乐观、中性、悲观写下来，看风险收益是否不对称。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">信号：什么情况说明我错了？</h3>
+      <p>提前写证伪条件，别等亏钱以后才找理由。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3 class="rich-step__title">仓位：错了会有多疼？</h3>
+      <p>先算最大回撤对组合的影响，再决定拿多少；仓位是最后一道风控。</p>
+    </div>
+  </li>
+</ol>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>七步不是七道公式，是把「感觉便宜」拆成可以复查的问题。</p>
+</div>
+
+<div class="rich-callout rich-callout--info">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-compass"></use></svg>
+  <div>
+    <span class="rich-callout__title">下一步可以看什么</span>
+    <p>如果只想复习，先看三张图的图注，再翻文末的名词小抄。想深研，按「同店—门店—加盟商回报—现金流—估值」的顺序看公司财报；不要从 PE 开始。本文没有外链，所有数字都能在原始财报和公告里找到对应表。</p>
+  </div>
+</div>
+
+<h2 id="glossary">名词小抄</h2>
+
+<div class="rich-glossary">
+  <div class="rich-glossary__group">
+    <h3>商业模式</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">加盟制</span>
+      <p class="rich-glossary__def">品牌方把门店交给加盟商开，赚原料、设备、包材和服务的钱；门店租金和人工由加盟商承担。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">直营</span>
+      <p class="rich-glossary__def">品牌方自己开店、自己承担租金和人工，赚门店零售利润。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">同店销售</span>
+      <p class="rich-glossary__def">只算开业满一年的门店，本期与上期销售额的对比；剔除新开店的影响。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">GMV</span>
+      <p class="rich-glossary__def">商品交易总额，所有门店终端销售额之和；不等于品牌方确认的收入。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">单店模型</span>
+      <p class="rich-glossary__def">把单店日销、毛利率、租金、人工算一遍，看加盟商多久回本。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">客户集中度</span>
+      <p class="rich-glossary__def">前五大客户占收入的比例；越高，越依赖少数大客户，议价权越弱。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">渗透率</span>
+      <p class="rich-glossary__def">喝咖啡/奶茶的人占总人口的比例，或人均杯数与成熟市场的差距。</p>
+    </div>
+  </div>
+  <div class="rich-glossary__group">
+    <h3>估值</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">PE</span>
+      <p class="rich-glossary__def">市盈率 = 股价 ÷ 每股收益；直觉是「按现在的利润几年回本」。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">TTM PE</span>
+      <p class="rich-glossary__def">滚动十二个月市盈率；用最近四个季度利润，避免季节性和披露时滞。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">PB</span>
+      <p class="rich-glossary__def">市净率 = 股价 ÷ 每股净资产；花多少钱买公司账面上的净资产。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">股息率</span>
+      <p class="rich-glossary__def">每股股息 ÷ 股价；一次性特别股息会把股息率短期拉高，不能年化。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">IRR</span>
+      <p class="rich-glossary__def">内部收益率；把未来现金流折现后，让现值等于投入成本的年化回报。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">情景假设</span>
+      <p class="rich-glossary__def">乐观/中性/悲观三套假设，不是预测，也不是目标价。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">正常化 PE</span>
+      <p class="rich-glossary__def">用几年平均利润代替当年利润算出的 PE；本文用于识别补贴期/一次性利润。</p>
+    </div>
+  </div>
+  <div class="rich-glossary__group">
+    <h3>财务</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">ROE</span>
+      <p class="rich-glossary__def">净资产收益率 = 归母净利 ÷ 净资产；用股东的钱赚钱的效率。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">FCF</span>
+      <p class="rich-glossary__def">自由现金流 = 经营现金流 − 资本开支；真正能拿走的现金。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">OCF</span>
+      <p class="rich-glossary__def">经营现金流；主营业务实际收到的现金。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">经营杠杆</span>
+      <p class="rich-glossary__def">成本相对固定时，收入小幅变化会让利润大幅变化。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">经调整净利</span>
+      <p class="rich-glossary__def">剔除股权激励、上市费用、优先股公允价值变动等一次性项目后的净利。</p>
+    </div>
+  </div>
+  <div class="rich-glossary__group">
+    <h3>数据口径</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">复权</span>
+      <p class="rich-glossary__def">把分红、送转造成的价格跳空抹平；分前复权、后复权、不复权。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">前复权 / 后复权</span>
+      <p class="rich-glossary__def">前复权以最新价为基准回调历史；后复权以上市首日为基准，把分红继续投资。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">停牌</span>
+      <p class="rich-glossary__def">股票暂时不能交易；停牌价不是可交易价，复牌后可能补跌或补涨。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">特别股息</span>
+      <p class="rich-glossary__def">一次性分红，通常来自累计留存收益或资产处置；不能当作每年都有的股息。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">ADR / ADS</span>
+      <p class="rich-glossary__def">美国存托凭证/存托股份；外国公司在美国上市的凭证，和普通股有换算比例。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">解禁</span>
+      <p class="rich-glossary__def">IPO 前的股东锁定期结束，股份可以卖出；会增加市场供给。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">南向资金</span>
+      <p class="rich-glossary__def">通过港股通买港股的内地资金；持股比例高，说明内地投资者定价权大。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">中位数/均值</span>
+      <p class="rich-glossary__def">中位数是排队取中间，均值是总和除以个数；极端值会拉高均值。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">首尾收益差/pp</span>
+      <p class="rich-glossary__def">最高收益减最低收益；pp 是百分点，两个百分比直接相减。</p>
+    </div>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>名词小抄不是考试范围，是查字典用的；忘了就回来翻，不用硬背。</p>
+</div>
+
+<hr class="rich-divider">
+
+<h2 id="three-things">如果只记三件事</h2>
+
+<ul>
+  <li><strong>奶茶咖啡不是一条赛道，是四种生意。</strong>加盟品牌看门店和加盟商回报，直营看同店和单店利润，供应链看客户集中度，瓶装饮料看渠道和品牌；用同一个 PE 比到底，一定会错。</li>
+  <li><strong>低 PE 不等于便宜。</strong>茶百道 6.1 倍是停牌/治理折价，蜜雪 11.2 倍是增长失速，霸王茶姬 12.8 倍含一次性特别股息；先问「为什么低、分母是什么、能不能交易」。</li>
+  <li><strong>同店和加盟商回报是先行指标，仓位和证伪条件比预测更重要。</strong>补贴退潮后，门店多不等于赚钱多；先写清楚「什么情况说明我错了」，再决定拿多少仓位。</li>
+</ul>
+
+<p>下一步：把三张图的图注再看一遍，然后用名词小抄抽查 5 个词；如果都能用自己的话解释，这篇笔记就真正读完了。</p>
+
+<div class="rich-callout rich-callout--warn">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">免责声明</span>
+    <p>这是个人学习笔记，不是投资建议，也不是任何证券的买卖推荐。数据截至 2026-12-10，价格、估值、公司基本面都会变化；茶百道停牌、SFC 调查等事件仍在进展中。引用前请回到原始财报、公司公告和交易所数据。投资有风险，决策需谨慎。</p>
+  </div>
+</div>
