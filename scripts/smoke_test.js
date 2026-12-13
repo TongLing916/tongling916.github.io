@@ -93,7 +93,7 @@ function check(name, ok, detail = '') {
   const copyLabel = await page.locator('.copy-btn').first().textContent();
   check('post: copy button present', copyLabel.trim() === 'copy');
 
-  // AI compute article: rich post, three charts, series 3/3
+  // AI compute article: rich post, three charts, series 3/4
   const compute = '/2026/12/13/ai-compute-chain-research-notes/';
   await page.goto(BASE + compute, { waitUntil: 'networkidle' });
   check('compute: title', (await page.locator('h1').innerText()).includes('AI 算力'));
@@ -102,8 +102,20 @@ function check(name, ok, detail = '') {
   check('compute: chart status clean', (await page.locator('[data-chart-status].is-error').count()) === 0);
   check('compute: TOC built', (await page.locator('[data-toc] a').count()) > 8,
     String(await page.locator('[data-toc] a').count()));
-  check('compute: series nav 3/3', (await page.locator('.series-nav__count').innerText()).trim() === '3 / 3');
+  check('compute: series nav 3/4', (await page.locator('.series-nav__count').innerText()).trim() === '3 / 4');
   check('compute: AI badge', (await page.locator('.badge--ai').count()) >= 1);
+
+  // Semiconductor article: rich post, three charts, series 4/4
+  const semi = '/2026/12/13/semiconductor-chain-research-notes/';
+  await page.goto(BASE + semi, { waitUntil: 'networkidle' });
+  check('semi: title', (await page.locator('h1').innerText()).includes('半导体'));
+  check('semi: three charts ready', (await page.locator('[data-chart-ready="true"]').count()) === 3,
+    String(await page.locator('[data-chart-ready="true"]').count()));
+  check('semi: chart status clean', (await page.locator('[data-chart-status].is-error').count()) === 0);
+  check('semi: TOC built', (await page.locator('[data-toc] a').count()) > 8,
+    String(await page.locator('[data-toc] a').count()));
+  check('semi: series nav 4/4', (await page.locator('.series-nav__count').innerText()).trim() === '4 / 4');
+  check('semi: AI badge', (await page.locator('.badge--ai').count()) >= 1);
 
   // mobile
   const mob = await ctx.newPage();
@@ -125,6 +137,12 @@ function check(name, ok, detail = '') {
     document.documentElement.scrollWidth <= window.innerWidth + 1),
     await mob.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
   check('mobile compute: charts ready', (await mob.locator('[data-chart-ready="true"]').count()) === 3,
+    String(await mob.locator('[data-chart-ready="true"]').count()));
+  await mob.goto(BASE + semi, { waitUntil: 'networkidle' });
+  check('mobile semi: no horizontal overflow', await mob.evaluate(() =>
+    document.documentElement.scrollWidth <= window.innerWidth + 1),
+    await mob.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
+  check('mobile semi: charts ready', (await mob.locator('[data-chart-ready="true"]').count()) === 3,
     String(await mob.locator('[data-chart-ready="true"]').count()));
 
   // tags

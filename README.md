@@ -182,6 +182,10 @@ One JSON object per chart:
   (again, use the `llm_wiki` venv if needed). It writes weekly JSON to
   `assets/data/ai-compute/`; edit `UNIVERSE`/`REPS` and `START`/`END` at the top
   of the script rather than hand-editing the JSON.
+- Semiconductor data comes from `workbench/data/semiconductor`; refresh it with
+  `python3 scripts/build_semiconductor_chart_data.py --source ~/Documents/GitHub/llm_wiki/workbench/data/semiconductor`.
+  It writes `assets/data/semiconductor/`; edit `UNIVERSE`/`STAGE_ORDER` and
+  `START`/`END` at the top of the script.
 - Prefer a chart over a static PNG when there are more than a few numbers; keep
   the key takeaways in a short table or caption so the article still reads
   without JavaScript.
