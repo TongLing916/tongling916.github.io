@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 
-const BASE = 'http://127.0.0.1:8080';
+const BASE = process.env.SMOKE_BASE || 'http://127.0.0.1:8080';
 const results = [];
 function check(name, ok, detail = '') {
   results.push(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`);
@@ -102,7 +102,7 @@ function check(name, ok, detail = '') {
   check('compute: chart status clean', (await page.locator('[data-chart-status].is-error').count()) === 0);
   check('compute: TOC built', (await page.locator('[data-toc] a').count()) > 8,
     String(await page.locator('[data-toc] a').count()));
-  check('compute: series nav 3/6', (await page.locator('.series-nav__count').innerText()).trim() === '3 / 6');
+  check('compute: series nav 3/7', (await page.locator('.series-nav__count').innerText()).trim() === '3 / 7');
   check('compute: AI badge', (await page.locator('.badge--ai').count()) >= 1);
 
   // Semiconductor article: rich post, three charts, series 4/6
@@ -114,7 +114,7 @@ function check(name, ok, detail = '') {
   check('semi: chart status clean', (await page.locator('[data-chart-status].is-error').count()) === 0);
   check('semi: TOC built', (await page.locator('[data-toc] a').count()) > 8,
     String(await page.locator('[data-toc] a').count()));
-  check('semi: series nav 4/6', (await page.locator('.series-nav__count').innerText()).trim() === '4 / 6');
+  check('semi: series nav 4/7', (await page.locator('.series-nav__count').innerText()).trim() === '4 / 7');
 
   // AI Berkshire checklist article: no charts, five gates, series 5/6
   const berkshire = '/2026/12/13/ai-berkshire-compute-semi-checklist/';
@@ -122,7 +122,7 @@ function check(name, ok, detail = '') {
   check('berkshire: title', (await page.locator('h1').innerText()).includes('AI Berkshire'));
   check('berkshire: TOC built', (await page.locator('[data-toc] a').count()) > 10,
     String(await page.locator('[data-toc] a').count()));
-  check('berkshire: series nav 5/6', (await page.locator('.series-nav__count').innerText()).trim() === '5 / 6');
+  check('berkshire: series nav 5/7', (await page.locator('.series-nav__count').innerText()).trim() === '5 / 7');
   check('berkshire: AI badge', (await page.locator('.badge--ai').count()) >= 1);
   check('berkshire: no chart markup', (await page.locator('[data-chart]').count()) === 0);
   check('semi: AI badge', (await page.locator('.badge--ai').count()) >= 1);
@@ -136,8 +136,20 @@ function check(name, ok, detail = '') {
   check('phone: chart status clean', (await page.locator('[data-chart-status].is-error').count()) === 0);
   check('phone: TOC built', (await page.locator('[data-toc] a').count()) > 10,
     String(await page.locator('[data-toc] a').count()));
-  check('phone: series nav 6/6', (await page.locator('.series-nav__count').innerText()).trim() === '6 / 6');
+  check('phone: series nav 6/7', (await page.locator('.series-nav__count').innerText()).trim() === '6 / 7');
   check('phone: AI badge', (await page.locator('.badge--ai').count()) >= 1);
+
+  // Beverage article: rich post, three charts, series 7/7
+  const beverage = '/2026/12/13/milk-tea-coffee-sector-research-notes/';
+  await page.goto(BASE + beverage, { waitUntil: 'networkidle' });
+  check('beverage: title', (await page.locator('h1').innerText()).includes('奶茶'));
+  check('beverage: three charts ready', (await page.locator('[data-chart-ready="true"]').count()) === 3,
+    String(await page.locator('[data-chart-ready="true"]').count()));
+  check('beverage: chart status clean', (await page.locator('[data-chart-status].is-error').count()) === 0);
+  check('beverage: TOC built', (await page.locator('[data-toc] a').count()) > 8,
+    String(await page.locator('[data-toc] a').count()));
+  check('beverage: series nav 7/7', (await page.locator('.series-nav__count').innerText()).trim() === '7 / 7');
+  check('beverage: AI badge', (await page.locator('.badge--ai').count()) >= 1);
 
   // mobile
   const mob = await ctx.newPage();
@@ -175,6 +187,12 @@ function check(name, ok, detail = '') {
     document.documentElement.scrollWidth <= window.innerWidth + 1),
     await mob.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
   check('mobile phone: charts ready', (await mob.locator('[data-chart-ready="true"]').count()) === 4,
+    String(await mob.locator('[data-chart-ready="true"]').count()));
+  await mob.goto(BASE + beverage, { waitUntil: 'networkidle' });
+  check('mobile beverage: no horizontal overflow', await mob.evaluate(() =>
+    document.documentElement.scrollWidth <= window.innerWidth + 1),
+    await mob.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
+  check('mobile beverage: charts ready', (await mob.locator('[data-chart-ready="true"]').count()) === 3,
     String(await mob.locator('[data-chart-ready="true"]').count()));
 
   // tags
