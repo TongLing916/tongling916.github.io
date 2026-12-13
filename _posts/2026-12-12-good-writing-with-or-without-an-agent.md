@@ -11,11 +11,8 @@ description: "读 Addy Osmani《Good writing, with or without an agent》的笔�
 lang: zh
 featured: true
 ai_generated: true
+ai_note: "本文由 AI（Claude）生成，经作者编辑后发布。观点和例子来自 Addy Osmani 的原文，原文链接见文末。"
 ---
-
-> **AI 标识**：本文由 AI（Claude）生成，经作者编辑后发布。观点和例子来自 Addy Osmani 的原文。
->
-> 原文：[x.com/addyosmani/status/2130198795678015606](https://x.com/addyosmani/status/2130198795678015606)
 
 ## 最扎人的一句
 

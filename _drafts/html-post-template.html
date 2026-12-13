@@ -1,0 +1,103 @@
+---
+layout: html-post
+title: "HTML 文章模板 / HTML post template"
+date: 2026-12-13
+description: "一个用于 smoke test 的 HTML 文章模板：rich 组件、目录 id、AI 标识、名词小抄。"
+lang: zh
+tags: [HTML, Notes]
+catalog: true
+ai_generated: true
+ai_note: "这是模板草稿，不会发布；用来验证 `layout: html-post`、rich 组件和 AI 披露框。"
+---
+
+<div class="rich-callout rich-callout--info">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-info"></use></svg>
+  <div>
+    <span class="rich-callout__title">读前 30 秒</span>
+    <p>这是一篇 HTML 文章的模板。正文不经过 Markdown，直接用 HTML + <code>.rich-*</code> 组件。</p>
+  </div>
+</div>
+
+<div class="rich-hero">
+  <p class="rich-hero__eyebrow">模板 · smoke test</p>
+  <div class="rich-hero__stats">
+    <div class="rich-stat">
+      <span class="rich-stat__value">100%</span>
+      <span class="rich-stat__label">HTML 正文</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">0</span>
+      <span class="rich-stat__label">第三方依赖</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">2</span>
+      <span class="rich-stat__label">主题（深/浅）</span>
+    </div>
+  </div>
+</div>
+
+<h2 id="why-html">为什么用 HTML 文章</h2>
+<p>HTML 文章适合需要精确布局、图标、卡片和小组件的长文。标题要写 <code>id</code>，自动目录才能抓到。</p>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">15 岁版</span>
+  <p>Markdown 像写作文；HTML 像自己搭乐高。内容复杂时，乐高更自由。</p>
+</div>
+
+<h2 id="components">组件示例</h2>
+
+<div class="rich-grid rich-grid--2">
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-chart"></use></svg></span>
+    <h3 class="rich-card__title">统计卡</h3>
+    <p>开头放 2–4 个关键数字，让读者先看到重点。</p>
+    <span class="rich-card__meta">rich-stat</span>
+  </div>
+  <div class="rich-card">
+    <span class="rich-card__icon"><svg class="rich-icon" aria-hidden="true"><use href="#ri-shield"></use></svg></span>
+    <h3 class="rich-card__title">提示框</h3>
+    <p>免责声明、关键结论、坑，都可以用 info/warn/ok/danger 四种语气。</p>
+    <span class="rich-card__meta">rich-callout</span>
+  </div>
+</div>
+
+<ol class="rich-steps" role="list">
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>写 front matter</h3>
+      <p><code>layout: html-post</code>、<code>title</code>、<code>description</code>、<code>lang</code>、<code>tags</code>。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>写 HTML 正文</h3>
+      <p>用 <code>&lt;h2 id="..."&gt;</code> 组织章节，用 rich 组件做视觉。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>构建检查</h3>
+      <p><code>bundle exec jekyll build --drafts</code>，然后看页面和目录。</p>
+    </div>
+  </li>
+</ol>
+
+<h2 id="glossary">名词小抄</h2>
+<div class="rich-glossary">
+  <div class="rich-glossary__group">
+    <h3>HTML</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">rich</span>
+      <p class="rich-glossary__def">这套组件库的开关；<code>html-post</code> 会自动启用。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">TOC</span>
+      <p class="rich-glossary__def">目录。HTML 标题要写 <code>id</code> 才会被自动目录抓到。</p>
+    </div>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">如果只记三件事</span>
+  <p>1. HTML 文章用 <code>layout: html-post</code>；2. 标题写 <code>id</code>；3. 复杂组件用 <code>.rich-*</code>。</p>
+</div>

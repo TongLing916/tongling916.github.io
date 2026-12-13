@@ -12,9 +12,8 @@ tags:
 description: "多 Agent 之间的语义层怎么做？Ontology 本体工程在 2026 年到底有没有用？从 MCP/A2A、Palantir、dbt、GraphRAG 到最小落地配方。"
 lang: zh
 ai_generated: true
+ai_note: "本文由 AI（Claude）基于公开资料整理生成，仅供个人阅读、学习。关键来源见文末。"
 ---
-
-> **AI 标识**：本文由 AI（Claude）基于公开资料整理生成，仅供个人阅读、学习。关键来源见文末。
 
 ## 引子：多 Agent 的瓶颈不是智能，而是「你说的客户和我说的客户是不是同一个」
 

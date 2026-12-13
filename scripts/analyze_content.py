@@ -21,6 +21,9 @@ FENCE = re.compile(r"^(?P<indent>\s*)(?P<fence>`{3,}|~{3,})(?P<info>.*)$")
 HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
 IMG_MD = re.compile(r"!\[(?P<alt>[^\]]*)\]\((?P<src>[^)\s]+)(?:\s+\"[^\"]*\")?\)")
 IMG_HTML = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
+IMG_SRC = re.compile(r'\bsrc="([^"]*)"', re.IGNORECASE)
+IMG_ALT = re.compile(r'\balt="([^"]*)"', re.IGNORECASE)
+HTML_HEADING = re.compile(r"<h([1-6])\b[^>]*>(.*?)</h\1>", re.IGNORECASE | re.DOTALL)
 REMOTE = re.compile(r"https?://")
 BAD_TITLES = {
     "CoarseInitializer": "CoraseInitializer",
@@ -128,21 +131,38 @@ def main() -> int:
         "h1_in_body": 0,
         "starts_with_h3": 0,
     }
-    for path in sorted(POSTS.glob("*.md")):
+    paths = sorted(POSTS.glob("*.md")) + sorted(POSTS.glob("*.html"))
+    for path in paths:
         totals["posts"] += 1
         text = path.read_text(encoding="utf-8")
         meta, body = split_front_matter(text)
-        body_nofence, fences = strip_fences(body)
-        heading_lines = [
-            (no, len(m.group(1)), m.group(2))
-            for no, line in enumerate(body_nofence.split("\n"), 1)
-            if (m := HEADING.match(line))
-        ]
-        dollars = find_single_dollar(body_nofence)
-        images = list(IMG_MD.finditer(body_nofence))
-        html_imgs = IMG_HTML.findall(body_nofence)
-        remote = [m.group("src") for m in images if REMOTE.search(m.group("src"))]
-        empty_alt = [m.group(0) for m in images if not m.group("alt").strip()]
+        if path.suffix == ".html":
+            fences = []
+            body_nofence = body
+            heading_lines = [
+                (m.start(), int(m.group(1)), re.sub(r"<[^>]+>", "", m.group(2)).strip()[:80])
+                for m in HTML_HEADING.finditer(body)
+            ]
+            dollars = []
+            images = []
+            html_imgs = IMG_HTML.findall(body)
+            remote = [src for tag in html_imgs for src in IMG_SRC.findall(tag) if REMOTE.search(src)]
+            empty_alt = [
+                tag for tag in html_imgs
+                if not (IMG_ALT.search(tag) and IMG_ALT.search(tag).group(1).strip())
+            ]
+        else:
+            body_nofence, fences = strip_fences(body)
+            heading_lines = [
+                (no, len(m.group(1)), m.group(2))
+                for no, line in enumerate(body_nofence.split("\n"), 1)
+                if (m := HEADING.match(line))
+            ]
+            dollars = find_single_dollar(body_nofence)
+            images = list(IMG_MD.finditer(body_nofence))
+            html_imgs = IMG_HTML.findall(body_nofence)
+            remote = [m.group("src") for m in images if REMOTE.search(m.group("src"))]
+            empty_alt = [m.group(0) for m in images if not m.group("alt").strip()]
         nolang = [f for f in fences if not f[0]]
         h1 = [h for h in heading_lines if h[1] == 1]
         starts_h3 = heading_lines and heading_lines[0][1] == 3
@@ -157,6 +177,7 @@ def main() -> int:
 
         if verbose or dollars or remote or empty_alt or nolang or h1:
             print(f"\n== {path.name}")
+            print(f"   kind: {'HTML' if path.suffix == '.html' else 'Markdown'}")
             print(f"   title: {meta.get('title')!r}  desc: {bool(meta.get('description'))}")
             print(f"   headings: {[(h[1], h[2][:40]) for h in heading_lines][:8]}")
             print(f"   fences: {len(fences)} (no-lang {len(nolang)})  images: {len(images)} html:{len(html_imgs)}")

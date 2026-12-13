@@ -42,6 +42,7 @@
             <a class="row__title" href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a>
             <span class="row__meta">
               {%- if post.archived %}<span class="badge">{{ t.legacy.badge | default: "Archive" }}</span>{% endif %}
+              {%- if post.ai_generated %}<span class="badge badge--ai">AI</span>{% endif %}
               {{ post.tags | first }}
             </span>
           </li>

@@ -22,7 +22,7 @@
     {%- assign hero_accent = t.hero.accent -%}
     {%- assign hero_title = t.hero.title -%}
     {%- assign hero_parts = hero_title | split: hero_accent -%}
-    <p class="eyebrow">{{ t.hero.kicker }} / {{ post_count }} {{ t.hero.stat_notes }}</p>
+    <p class="eyebrow">{{ t.hero.kicker }}</p>
     <h1 class="hero__title">{{ hero_parts[0] }}<span class="gradient-text">{{ hero_accent }}</span>{{ hero_parts[1] }}</h1>
     <p class="hero__lede">{{ t.hero.lede }}</p>
     <div class="hero__actions">
@@ -104,8 +104,7 @@
         {%- assign series_shown = shown %}
         <a class="card series" href="{{ base | append: 'series/' | prepend: site.baseurl }}#{{ group.name | slugify }}" data-reveal>
           <div class="card__kicker">
-            <span>{{ t.sections.series }}</span><span>·</span>
-            <span>{{ parts.size }} {% if lang == 'zh' %}篇{% else %}part{% if parts.size != 1 %}s{% endif %}{% endif %}</span>
+            <span>{{ t.sections.series }}</span>
           </div>
           <div class="series__count">{{ parts.size }}</div>
           <h3 class="card__title">{{ group.name }}</h3>
@@ -135,10 +134,12 @@
       <p class="year">{{ year.name }}</p>
       <ul class="rows">
         {%- for post in year.items %}
+        {%- assign row_tag = post.tags | first -%}
+        {%- if post.ai_generated and row_tag == "AI" -%}{%- assign row_tag = post.tags[1] -%}{%- endif -%}
         <li class="row" data-reveal>
           <span class="row__date">{{ post.date | date: "%m · %d" }}</span>
           <a class="row__title" href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a>
-          <span class="row__meta">{{ post.tags | first }}{% if post.series %} · {{ post.series }}{% endif %}</span>
+          <span class="row__meta">{% if post.ai_generated %}<span class="badge badge--ai">AI</span> {% endif %}{{ row_tag }}{% if post.series %} · {{ post.series }}{% endif %}</span>
         </li>
         {%- endfor %}
       </ul>

@@ -157,11 +157,18 @@
 
   /* ---------- Table of contents ---------- */
   var toc = doc.querySelector("[data-toc]");
+  var tocToggle = doc.querySelector("[data-toc-toggle]");
+  var tocBackdrop = doc.querySelector("[data-toc-backdrop]");
+  var removeTocChrome = function () {
+    if (tocToggle) tocToggle.remove();
+    if (tocBackdrop) tocBackdrop.remove();
+  };
   if (toc) {
     var headings = Array.prototype.slice.call(doc.querySelectorAll(".prose h2[id], .prose h3[id]"));
     if (headings.length < 3) {
       var aside = toc.closest("aside");
       if (aside) aside.remove();
+      removeTocChrome();
       toc = null;
     } else {
       var list = doc.createElement("ol");
@@ -182,24 +189,106 @@
           a.classList.toggle("is-active", a.getAttribute("href") === "#" + id);
         });
       };
-      if ("IntersectionObserver" in window) {
-        var seen = new Map();
-        var observer = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            seen.set(entry.target.id, entry.isIntersecting);
-          });
-          for (var i = 0; i < headings.length; i++) {
-            if (seen.get(headings[i].id)) {
-              setActive(headings[i].id);
-              break;
-            }
+      var syncActive = function () {
+        var line = (window.innerHeight || doc.documentElement.clientHeight) * 0.32;
+        var current = headings[0];
+        for (var i = 0; i < headings.length; i++) {
+          if (headings[i].getBoundingClientRect().top <= line) current = headings[i];
+          else break;
+        }
+        setActive(current.id);
+      };
+      syncActive();
+      var activeTicking = false;
+      window.addEventListener("scroll", function () {
+        if (activeTicking) return;
+        activeTicking = true;
+        requestAnimationFrame(function () {
+          syncActive();
+          activeTicking = false;
+        });
+      }, { passive: true });
+      window.addEventListener("resize", syncActive);
+
+      /* Drawer: the same toc becomes a bottom sheet under 1080px */
+      var tocAside = toc.closest("aside");
+      var tocClose = tocAside ? tocAside.querySelector("[data-toc-close]") : null;
+      var tocOpen = false;
+      var setTocOpen = function (open) {
+        tocOpen = open;
+        if (tocAside) {
+          tocAside.classList.toggle("is-open", open);
+          if (open) {
+            tocAside.setAttribute("role", "dialog");
+            tocAside.setAttribute("aria-modal", "true");
+          } else {
+            tocAside.removeAttribute("role");
+            tocAside.removeAttribute("aria-modal");
           }
-        }, { rootMargin: "-20% 0px -70% 0px", threshold: [0, 1] });
-        headings.forEach(function (h) {
-          observer.observe(h);
+        }
+        if (tocToggle) tocToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        if (tocBackdrop) tocBackdrop.hidden = !open;
+        doc.documentElement.classList.toggle("toc-open", open);
+        if (open) {
+          var active = toc.querySelector("a.is-active");
+          if (active) active.scrollIntoView({ block: "nearest" });
+          if (tocClose) {
+            requestAnimationFrame(function () {
+              tocClose.focus({ preventScroll: true });
+            });
+          }
+        } else if (tocToggle && tocToggle.getClientRects().length) {
+          tocToggle.focus({ preventScroll: true });
+        }
+      };
+      if (tocToggle && tocAside) {
+        tocToggle.addEventListener("click", function () {
+          setTocOpen(!tocOpen);
         });
       }
+      if (tocClose) {
+        tocClose.addEventListener("click", function () {
+          setTocOpen(false);
+        });
+      }
+      if (tocBackdrop) {
+        tocBackdrop.addEventListener("click", function () {
+          setTocOpen(false);
+        });
+      }
+      if (tocAside) {
+        tocAside.addEventListener("click", function (e) {
+          if (e.target.closest("a")) setTocOpen(false);
+        });
+      }
+      doc.addEventListener("keydown", function (e) {
+        if (!tocOpen) return;
+        if (e.key === "Escape") {
+          setTocOpen(false);
+          return;
+        }
+        if (e.key !== "Tab") return;
+        var focusables = (tocClose ? [tocClose] : []).concat(links);
+        if (!focusables.length) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
+      var tocMq = window.matchMedia("(min-width: 1080px)");
+      var onTocMq = function () {
+        if (tocMq.matches) setTocOpen(false);
+      };
+      if (tocMq.addEventListener) tocMq.addEventListener("change", onTocMq);
+      else if (tocMq.addListener) tocMq.addListener(onTocMq);
     }
+  } else {
+    removeTocChrome();
   }
 
   /* ---------- Reveal ---------- */
@@ -454,4 +543,75 @@
   markScrollables();
   window.addEventListener("load", markScrollables);
   window.addEventListener("resize", markScrollables);
+
+  /* ---------- Restore reading position ---------- */
+  if (doc.querySelector("[data-content]")) {
+    var scrollKey = "scroll:" + location.pathname + location.search;
+    var scrollTarget = 0;
+    var userMoved = false;
+    var canRestore = !location.hash;
+    var lastScrollSave = 0;
+    var saveScroll = function () {
+      var y = window.scrollY || window.pageYOffset || 0;
+      lastScrollSave = Date.now();
+      try {
+        sessionStorage.setItem(scrollKey, String(y));
+        localStorage.setItem(scrollKey, JSON.stringify({ y: y, t: lastScrollSave }));
+      } catch (e) {}
+    };
+    var readScroll = function () {
+      try {
+        var raw = sessionStorage.getItem(scrollKey);
+        if (raw !== null) {
+          var n = parseInt(raw, 10);
+          if (!isNaN(n)) return n;
+        }
+        var stored = JSON.parse(localStorage.getItem(scrollKey) || "null");
+        if (stored && typeof stored.y === "number" && Date.now() - stored.t < 7 * 864e5) {
+          return stored.y;
+        }
+      } catch (e) {}
+      return 0;
+    };
+    var maxScroll = function () {
+      return Math.max(0, doc.documentElement.scrollHeight - window.innerHeight);
+    };
+    var applyScroll = function () {
+      if (!canRestore || userMoved || scrollTarget < 40) return;
+      var top = Math.min(scrollTarget, maxScroll());
+      if (Math.abs((window.scrollY || 0) - top) > 4) window.scrollTo(0, top);
+    };
+    if (canRestore) {
+      scrollTarget = readScroll();
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      if (doc.readyState === "loading") {
+        doc.addEventListener("DOMContentLoaded", applyScroll);
+      } else {
+        applyScroll();
+      }
+      window.addEventListener("load", applyScroll, { once: true });
+      window.setTimeout(applyScroll, 350);
+      window.setTimeout(applyScroll, 1200);
+      ["wheel", "touchstart", "keydown"].forEach(function (evt) {
+        window.addEventListener(evt, function () {
+          userMoved = true;
+        }, { once: true, passive: true });
+      });
+    }
+    var scrollTicking = false;
+    window.addEventListener("scroll", function () {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(function () {
+        scrollTicking = false;
+        if (Date.now() - lastScrollSave < 250) return;
+        saveScroll();
+      });
+    }, { passive: true });
+    doc.addEventListener("visibilitychange", function () {
+      if (doc.visibilityState === "hidden") saveScroll();
+    });
+    window.addEventListener("pagehide", saveScroll);
+    window.addEventListener("beforeunload", saveScroll);
+  }
 })();

@@ -12,9 +12,8 @@ tags:
 description: "从 Kimi、Anthropic、OpenAI、Google 的 2025–2026 一手材料出发，回答 multi-agent 是否必要、是否该做 Personal Agent，以及两者如何分层结合。"
 lang: zh
 ai_generated: true
+ai_note: "本文由 AI（Claude）基于公开资料整理生成，仅供个人阅读、学习。关键来源见文末。"
 ---
-
-> **AI 标识**：本文由 AI（Claude）基于公开资料整理生成，仅供个人阅读、学习。关键来源见文末。
 
 ## 引子：年末的三段话
 

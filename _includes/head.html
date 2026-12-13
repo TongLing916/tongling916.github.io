@@ -28,6 +28,9 @@
   {%- endif %}
   <meta name="keywords" content="{{ site.keyword }}">
   <meta name="author" content="{{ page.author | default: site.author }}">
+  {%- if page.ai_generated %}
+  <meta name="ai-generated" content="true">
+  {%- endif %}
   <meta name="theme-color" content="#05070f" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
   <link rel="canonical" href="{{ canonical }}">
@@ -38,13 +41,13 @@
   {%- endif %}
 
   <!-- Open Graph / Twitter -->
-  <meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
+  <meta property="og:type" content="{% if page.layout == 'post' or page.layout == 'html-post' %}article{% else %}website{% endif %}">
   <meta property="og:site_name" content="{{ site.title }}">
   <meta property="og:title" content="{{ page_title | escape }}">
   <meta property="og:description" content="{{ page_desc | strip_html | normalize_whitespace | escape }}">
   <meta property="og:url" content="{{ canonical }}">
   <meta property="og:image" content="{{ og_image }}">
-  {%- if page.layout == 'post' %}
+  {%- if page.layout == 'post' or page.layout == 'html-post' %}
   <meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
   {%- for tag in page.tags %}
   <meta property="article:tag" content="{{ tag }}">
@@ -87,6 +90,9 @@
 
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | prepend: site.baseurl }}?v={{ asset_v }}">
   <link rel="stylesheet" href="{{ '/assets/css/syntax.css' | prepend: site.baseurl }}?v={{ asset_v }}">
+  {%- if page.rich or page.layout == 'html-post' %}
+  <link rel="stylesheet" href="{{ '/assets/css/rich.css' | prepend: site.baseurl }}?v={{ asset_v }}">
+  {%- endif %}
 
   {%- assign needs_math = false -%}
   {%- if page.layout == 'post' and content contains 'kdmath' -%}
@@ -96,7 +102,7 @@
   <link rel="stylesheet" href="{{ '/assets/vendor/katex/katex.min.css' | prepend: site.baseurl }}?v={{ asset_v }}">
   {%- endif %}
 
-  {%- if page.layout == 'post' %}
+  {%- if page.layout == 'post' or page.layout == 'html-post' %}
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",

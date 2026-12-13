@@ -13,7 +13,7 @@ layout: default
 
 <div class="article">
   <div class="wrap">
-    <main id="main" class="prose">
+    <main id="main" class="prose{% if page.rich %} prose--rich{% endif %}">
       {{ content }}
     </main>
   </div>
