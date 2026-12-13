@@ -176,6 +176,12 @@ One JSON object per chart:
   (use the `llm_wiki` venv if system Python has no pandas). It writes weekly
   JSON to `assets/data/gold/`; edit `UNIVERSE`/`MINERS` and `START`/`END` at the
   top of the script rather than hand-editing the JSON.
+- AI-compute data comes from the same wiki at
+  `workbench/data/ai_compute`. Refresh it with
+  `python3 scripts/build_ai_compute_chart_data.py --source ~/Documents/GitHub/llm_wiki/workbench/data/ai_compute`
+  (again, use the `llm_wiki` venv if needed). It writes weekly JSON to
+  `assets/data/ai-compute/`; edit `UNIVERSE`/`REPS` and `START`/`END` at the top
+  of the script rather than hand-editing the JSON.
 - Prefer a chart over a static PNG when there are more than a few numbers; keep
   the key takeaways in a short table or caption so the article still reads
   without JavaScript.
