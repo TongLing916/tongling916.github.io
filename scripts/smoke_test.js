@@ -102,7 +102,7 @@ function check(name, ok, detail = '') {
   check('compute: chart status clean', (await page.locator('[data-chart-status].is-error').count()) === 0);
   check('compute: TOC built', (await page.locator('[data-toc] a').count()) > 8,
     String(await page.locator('[data-toc] a').count()));
-  check('compute: series nav 3/4', (await page.locator('.series-nav__count').innerText()).trim() === '3 / 4');
+  check('compute: series nav 3/5', (await page.locator('.series-nav__count').innerText()).trim() === '3 / 5');
   check('compute: AI badge', (await page.locator('.badge--ai').count()) >= 1);
 
   // Semiconductor article: rich post, three charts, series 4/4
@@ -114,7 +114,17 @@ function check(name, ok, detail = '') {
   check('semi: chart status clean', (await page.locator('[data-chart-status].is-error').count()) === 0);
   check('semi: TOC built', (await page.locator('[data-toc] a').count()) > 8,
     String(await page.locator('[data-toc] a').count()));
-  check('semi: series nav 4/4', (await page.locator('.series-nav__count').innerText()).trim() === '4 / 4');
+  check('semi: series nav 4/5', (await page.locator('.series-nav__count').innerText()).trim() === '4 / 5');
+
+  // AI Berkshire checklist article: no charts, five gates, series 5/5
+  const berkshire = '/2026/12/13/ai-berkshire-compute-semi-checklist/';
+  await page.goto(BASE + berkshire, { waitUntil: 'networkidle' });
+  check('berkshire: title', (await page.locator('h1').innerText()).includes('AI Berkshire'));
+  check('berkshire: TOC built', (await page.locator('[data-toc] a').count()) > 10,
+    String(await page.locator('[data-toc] a').count()));
+  check('berkshire: series nav 5/5', (await page.locator('.series-nav__count').innerText()).trim() === '5 / 5');
+  check('berkshire: AI badge', (await page.locator('.badge--ai').count()) >= 1);
+  check('berkshire: no chart markup', (await page.locator('[data-chart]').count()) === 0);
   check('semi: AI badge', (await page.locator('.badge--ai').count()) >= 1);
 
   // mobile
@@ -144,6 +154,10 @@ function check(name, ok, detail = '') {
     await mob.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
   check('mobile semi: charts ready', (await mob.locator('[data-chart-ready="true"]').count()) === 3,
     String(await mob.locator('[data-chart-ready="true"]').count()));
+  await mob.goto(BASE + berkshire, { waitUntil: 'networkidle' });
+  check('mobile berkshire: no horizontal overflow', await mob.evaluate(() =>
+    document.documentElement.scrollWidth <= window.innerWidth + 1),
+    await mob.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
 
   // tags
   await page.goto(BASE + '/tags/', { waitUntil: 'networkidle' });
