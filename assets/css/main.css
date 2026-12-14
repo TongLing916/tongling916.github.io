@@ -1095,20 +1095,24 @@ hr {
   background: var(--surface-2);
 }
 
-/* On phones, let ordinary (<=4 column) tables fit the viewport instead of
-   forcing a 32rem horizontal scroll. Tables with many columns keep the
-   scrollable layout by adding class="table-wide". */
+/* Phones: 1-3 column tables fit the viewport. Tables with 4+ columns are
+   marked .table-wide by site.js and get a readable minimum width, scrolling
+   inside .table-wrap instead of squeezing cells. class="table-wide" can still
+   force the scrollable layout for unusual narrow tables. */
 @media (max-width: 640px) {
-  .table-wrap table:not(.table-wide) {
+  .table-wrap table {
     min-width: 100%;
     font-size: 0.84rem;
   }
-  .table-wrap table:not(.table-wide) th,
-  .table-wrap table:not(.table-wide) td {
+  .table-wrap th,
+  .table-wrap td {
     padding: 0.55rem 0.6rem;
   }
-  .table-wrap table:not(.table-wide) th {
+  .table-wrap th {
     white-space: normal;
+  }
+  .table-wrap table.table-wide {
+    min-width: max(100%, 32rem, calc(var(--table-cols, 4) * 8rem));
   }
 }
 

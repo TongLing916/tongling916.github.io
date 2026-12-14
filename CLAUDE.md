@@ -6,8 +6,9 @@
 
 - **页面**：`document.documentElement.scrollWidth <= window.innerWidth + 1`；正文不小于 16px；标题、代码、公式不能撑破容器。
 - **表格**：
-  - 默认：≤4 列的 `<table>` 在 `@media (max-width: 640px)` 下自动适配屏宽（`assets/css/main.css`），不再强制 32rem 横向滚动。
-  - ≥5 列的宽表：给 `<table>` 加 `class="table-wide"`，保留 `.table-wrap` 内部横向滚动；页面本身仍然不能横滚。列数能减就减，能拆成两张表就拆。
+  - 手机端：≤3 列的 `<table>` 在 `@media (max-width: 640px)` 下自动适配屏宽（`assets/css/main.css`）。
+  - ≥4 列：`assets/js/site.js` 自动统计列数（含 colspan）并加 `class="table-wide"`，按 `8rem × 列数` 保证可读列宽（4 列 32rem，8 列 64rem），在 `.table-wrap` 内部横向滚动；页面本身仍然不能横滚。
+  - ≤3 列但内容很长、需要更宽的表格，仍可手动加 `class="table-wide"` 强制最小 32rem。列数能减就减，能拆成两张表就拆。
 - **图表**：ECharts 必须 responsive；手机宽度下每张图都要 `data-chart-ready="true"`，图例/坐标轴字号可读，支持触摸拖动/双指缩放；关键数字不要只放在 hover tooltip 里，正文或图注要能直接看到。
 - **TOC**：手机端 TOC 浮动按钮可打开、可跳转、可关闭；锚点 id 不重复。
 - **代码 / 公式**：代码块内部横滚，不撑破页面；KaTeX 无 error、无未渲染的 `.kdmath`。
@@ -15,7 +16,7 @@
   ```bash
   SMOKE_BASE=http://127.0.0.1:8081 node scripts/smoke_test.js
   ```
-  重点看 `mobile ... no horizontal overflow`、`mobile ... charts ready`、`all notes: no mobile overflow`、`all notes: no KaTeX errors`。
+  重点看 `mobile ... no horizontal overflow`、`mobile ... charts ready`、`all notes: no mobile overflow`、`all notes: 4+ col tables classified wide`、`all notes: no KaTeX errors`。
 - **发布后**：用 Playwright 以 390×844 打开线上文章，确认 `scrollWidth == innerWidth`、所有图表 ready、无 console error。
 - 移动端不是“缩小版桌面”：窄屏优先单列、短段落、少列宽表；能拆的表就拆，能放正文的数字不要只放图里。
 

@@ -138,11 +138,24 @@
 
   /* ---------- Tables ---------- */
   doc.querySelectorAll(".prose table").forEach(function (table) {
-    if (table.parentElement.classList.contains("table-wrap")) return;
-    var wrap = doc.createElement("div");
-    wrap.className = "table-wrap";
-    table.parentNode.insertBefore(wrap, table);
-    wrap.appendChild(table);
+    if (!table.parentElement.classList.contains("table-wrap")) {
+      var wrap = doc.createElement("div");
+      wrap.className = "table-wrap";
+      table.parentNode.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    }
+    // Count columns (colspan-aware) so CSS can give wide tables a readable
+    // minimum width instead of squeezing every cell into the phone viewport.
+    var cols = 0;
+    Array.prototype.forEach.call(table.rows, function (row) {
+      var n = 0;
+      Array.prototype.forEach.call(row.cells, function (cell) {
+        n += cell.colSpan || 1;
+      });
+      if (n > cols) cols = n;
+    });
+    table.style.setProperty("--table-cols", String(cols));
+    if (cols >= 4) table.classList.add("table-wide");
   });
 
   /* ---------- Heading anchors ---------- */

@@ -224,6 +224,23 @@ function check(name, ok, detail = '') {
     await mob.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
   check('mobile agent-eval: charts ready', (await mob.locator('[data-chart-ready="true"]').count()) === 3,
     String(await mob.locator('[data-chart-ready="true"]').count()));
+  const evalTables = await mob.evaluate(() => [...document.querySelectorAll('.prose .table-wrap')].map((wrap) => {
+    const table = wrap.querySelector('table');
+    const cols = Math.max(...[...table.rows].map((row) =>
+      [...row.cells].reduce((n, cell) => n + (cell.colSpan || 1), 0)));
+    return {
+      cols,
+      wide: table.classList.contains('table-wide'),
+      scrollable: wrap.scrollWidth > wrap.clientWidth + 2
+    };
+  }));
+  const wideEvalTables = evalTables.filter((t) => t.cols >= 4);
+  const narrowEvalTables = evalTables.filter((t) => t.cols <= 3);
+  check('mobile agent-eval: 4+ col tables wide and scrollable',
+    wideEvalTables.length > 0 && wideEvalTables.every((t) => t.wide && t.scrollable),
+    JSON.stringify(evalTables));
+  check('mobile agent-eval: <=3 col tables fit',
+    narrowEvalTables.every((t) => !t.scrollable), JSON.stringify(narrowEvalTables));
   await mob.goto(BASE + agentMemory, { waitUntil: 'networkidle' });
   check('mobile agent-memory: no horizontal overflow', await mob.evaluate(() =>
     document.documentElement.scrollWidth <= window.innerWidth + 1),
@@ -257,6 +274,7 @@ function check(name, ok, detail = '') {
   const notes = await page.evaluate(async () => (await (await fetch('/search.json')).json()).notes);
   const bad = [];
   const mathErrors = [];
+  const wideBad = [];
   const crawl = await ctx.newPage();
   crawl.on('pageerror', (e) => errors.push('crawl: ' + e.message));
   for (const note of notes) {
@@ -267,13 +285,20 @@ function check(name, ok, detail = '') {
       iw: window.innerWidth,
       kerr: document.querySelectorAll('.katex-error').length,
       pending: document.querySelectorAll('.kdmath:not(.is-rendered)').length,
-      rendered: document.querySelectorAll('.katex').length
+      rendered: document.querySelectorAll('.katex').length,
+      wideMisses: [...document.querySelectorAll('.prose table')].filter((t) => {
+        const cols = Math.max(...[...t.rows].map((r) =>
+          [...r.cells].reduce((n, c) => n + (c.colSpan || 1), 0)));
+        return cols >= 4 && !t.classList.contains('table-wide');
+      }).length
     }));
     if (row.sw > row.iw + 1) bad.push(note.url + ' ' + row.sw + '>' + row.iw);
     if (row.kerr || row.pending) mathErrors.push(note.url + ' err=' + row.kerr + ' pending=' + row.pending);
+    if (row.wideMisses) wideBad.push(note.url + ' ' + row.wideMisses);
   }
   check('all notes: no mobile overflow', bad.length === 0, bad.slice(0, 4).join(' | '));
   check('all notes: no KaTeX errors', mathErrors.length === 0, mathErrors.slice(0, 4).join(' | '));
+  check('all notes: 4+ col tables classified wide', wideBad.length === 0, wideBad.slice(0, 4).join(' | '));
 
   // Chinese edition
   const zh = await ctx.newPage();
