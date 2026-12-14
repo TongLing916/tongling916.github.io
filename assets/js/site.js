@@ -172,9 +172,12 @@
   var toc = doc.querySelector("[data-toc]");
   var tocToggle = doc.querySelector("[data-toc-toggle]");
   var tocBackdrop = doc.querySelector("[data-toc-backdrop]");
+  var tocPill = doc.querySelector("[data-toc-pill]");
   var removeTocChrome = function () {
     if (tocToggle) tocToggle.remove();
     if (tocBackdrop) tocBackdrop.remove();
+    if (tocPill) tocPill.remove();
+    root.classList.remove("toc-open");
   };
   if (toc) {
     var headings = Array.prototype.slice.call(doc.querySelectorAll(".prose h2[id], .prose h3[id]"));
@@ -184,6 +187,15 @@
       removeTocChrome();
       toc = null;
     } else {
+      var tocMq = window.matchMedia("(min-width: 1080px)");
+      var labelsById = {};
+      var labelNodes = Array.prototype.slice.call(doc.querySelectorAll("[data-toc-label]"));
+      var fallbackLabel = labelNodes.length ? labelNodes[0].textContent.trim() : "";
+      var openLabel = tocToggle ? tocToggle.getAttribute("data-toc-open-label") || "" : "";
+      var jumpLabel = tocPill ? tocPill.getAttribute("data-toc-jump-label") || "" : "";
+      var navEl = doc.querySelector(".nav");
+      var navH = navEl ? navEl.getBoundingClientRect().height : 64;
+      var postHead = doc.querySelector(".post-head");
       var list = doc.createElement("ol");
       headings.forEach(function (heading) {
         var li = doc.createElement("li");
@@ -191,25 +203,61 @@
         var a = doc.createElement("a");
         a.href = "#" + heading.id;
         a.textContent = heading.textContent.replace(/#\s*$/, "").trim();
+        labelsById[heading.id] = a.textContent;
         li.appendChild(a);
         list.appendChild(li);
       });
       toc.appendChild(list);
+      if (tocToggle) tocToggle.hidden = false;
+      if (tocPill) tocPill.hidden = false;
 
       var links = Array.prototype.slice.call(list.querySelectorAll("a"));
+      var lastActiveId;
+      var keepLinkVisible = function (a) {
+        if (!tocMq.matches) return;
+        var box = toc.getBoundingClientRect();
+        var rect = a.getBoundingClientRect();
+        if (rect.top < box.top + 8) toc.scrollTop += rect.top - box.top - 8;
+        else if (rect.bottom > box.bottom - 8) toc.scrollTop += rect.bottom - box.bottom + 8;
+      };
       var setActive = function (id) {
+        if (id === lastActiveId) return;
+        lastActiveId = id;
+        var activeLink = null;
         links.forEach(function (a) {
-          a.classList.toggle("is-active", a.getAttribute("href") === "#" + id);
+          var on = id !== null && a.getAttribute("href") === "#" + id;
+          a.classList.toggle("is-active", on);
+          if (on) {
+            activeLink = a;
+            a.setAttribute("aria-current", "location");
+          } else {
+            a.removeAttribute("aria-current");
+          }
         });
+        var label = (id && labelsById[id]) || fallbackLabel;
+        labelNodes.forEach(function (node) {
+          node.textContent = label;
+        });
+        if (tocToggle) {
+          tocToggle.setAttribute("aria-label", openLabel ? label + " · " + openLabel : label);
+        }
+        if (tocPill) {
+          tocPill.setAttribute("aria-label", jumpLabel ? label + " · " + jumpLabel : label);
+        }
+        if (activeLink) keepLinkVisible(activeLink);
       };
       var syncActive = function () {
         var line = (window.innerHeight || doc.documentElement.clientHeight) * 0.32;
-        var current = headings[0];
+        var current = null;
         for (var i = 0; i < headings.length; i++) {
           if (headings[i].getBoundingClientRect().top <= line) current = headings[i];
           else break;
         }
-        setActive(current.id);
+        var showPill = !postHead || postHead.getBoundingClientRect().bottom <= navH;
+        setActive(current ? current.id : null);
+        if (tocPill) {
+          tocPill.classList.toggle("is-on", showPill || doc.activeElement === tocPill);
+        }
       };
       syncActive();
       var activeTicking = false;
@@ -222,6 +270,20 @@
         });
       }, { passive: true });
       window.addEventListener("resize", syncActive);
+
+      /* Desktop inline title: jumps to the always-visible sidebar TOC */
+      if (tocPill) {
+        tocPill.addEventListener("click", function () {
+          var target = toc.querySelector("a.is-active") || links[0];
+          if (!target) return;
+          keepLinkVisible(target);
+          target.focus({ preventScroll: true });
+          target.classList.add("is-flash");
+          setTimeout(function () {
+            target.classList.remove("is-flash");
+          }, 1200);
+        });
+      }
 
       /* Drawer: the same toc becomes a bottom sheet under 1080px */
       var tocAside = toc.closest("aside");
@@ -293,7 +355,6 @@
           first.focus();
         }
       });
-      var tocMq = window.matchMedia("(min-width: 1080px)");
       var onTocMq = function () {
         if (tocMq.matches) setTocOpen(false);
       };

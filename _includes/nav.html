@@ -16,6 +16,15 @@
       <span>{{ site.title }}</span>
     </a>
 
+    {%- if page.catalog %}
+    <button class="nav__section" type="button" data-toc-pill aria-controls="post-toc" aria-label="{{ t.ui.toc_jump | default: t.ui.toc }}" title="{{ t.ui.toc }}" data-toc-jump-label="{{ t.ui.toc_jump | default: t.ui.toc }}" hidden>
+      <svg class="nav__section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" stroke-linecap="round"></path>
+      </svg>
+      <span class="nav__section-label" data-toc-label>{{ t.ui.toc }}</span>
+    </button>
+    {%- endif %}
+
     {%- assign current = page.url | default: '/' -%}
     {%- if lang == 'zh' -%}
       {%- assign items = "/,/series/,/archive/,/legacy/,/about/" | split: "," -%}

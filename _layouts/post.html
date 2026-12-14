@@ -55,9 +55,13 @@ layout: default
   <div class="wrap article__layout">
     <main id="main">
       {%- if page.catalog %}
-      <button class="toc-fab" type="button" data-toc-toggle aria-expanded="false" aria-controls="post-toc" aria-label="{{ t.ui.toc }}" title="{{ t.ui.toc }}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <button class="toc-fab" type="button" data-toc-toggle aria-expanded="false" aria-controls="post-toc" aria-haspopup="dialog" aria-label="{{ t.ui.toc }}" title="{{ t.ui.toc }}" data-toc-open-label="{{ t.ui.toc_open | default: t.ui.toc }}" hidden>
+        <svg class="toc-fab__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"></path>
+        </svg>
+        <span class="toc-fab__label" data-toc-label>{{ t.ui.toc }}</span>
+        <svg class="toc-fab__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="m6 15 6-6 6 6" stroke-linecap="round" stroke-linejoin="round"></path>
         </svg>
       </button>
       {%- endif %}

@@ -88,6 +88,28 @@ function check(name, ok, detail = '') {
   check('post: TOC scroll spy active', (await page.locator('[data-toc] a.is-active').count()) > 0);
   check('post: progress bar moved', await page.evaluate(() =>
     parseFloat(getComputedStyle(document.querySelector('.progress')).transform.split(',')[0].replace(/[^0-9.]/g, '')) > 0.1));
+  const pill = await page.evaluate(() => {
+    const el = document.querySelector('[data-toc-pill]');
+    const active = document.querySelector('[data-toc] a.is-active');
+    if (!el) return null;
+    return {
+      on: el.classList.contains('is-on'),
+      visibility: getComputedStyle(el).visibility,
+      label: el.querySelector('[data-toc-label]').textContent.trim(),
+      active: active ? active.textContent.trim() : '',
+    };
+  });
+  check('post: section pill visible after header',
+    !!pill && pill.on && pill.visibility === 'visible', JSON.stringify(pill));
+  check('post: section pill tracks active heading',
+    !!pill && !!pill.active && pill.label === pill.active, JSON.stringify(pill));
+  check('post: sidebar toc stays in view', await page.evaluate(() => {
+    const r = document.querySelector('aside#post-toc .toc').getBoundingClientRect();
+    return r.top >= 0 && r.top < window.innerHeight && r.bottom > 0;
+  }));
+  await page.click('[data-toc-pill]');
+  check('post: section pill focuses the sidebar toc',
+    await page.evaluate(() => !!document.activeElement.closest('[data-toc]')));
 
   // copy button
   const copyLabel = await page.locator('.copy-btn').first().textContent();
@@ -190,6 +212,33 @@ function check(name, ok, detail = '') {
   check('mobile post: no horizontal overflow', await mob.evaluate(() =>
     document.documentElement.scrollWidth <= window.innerWidth + 1),
     await mob.evaluate(() => `${document.documentElement.scrollWidth} vs ${window.innerWidth}`));
+  await mob.evaluate(() => window.scrollTo({ top: document.body.scrollHeight * 0.5, behavior: 'instant' }));
+  await mob.waitForTimeout(350);
+  const capsule = await mob.evaluate(() => {
+    const b = document.querySelector('[data-toc-toggle]');
+    if (!b) return null;
+    const r = b.getBoundingClientRect();
+    const active = document.querySelector('[data-toc] a.is-active');
+    return {
+      visible: !b.hidden && getComputedStyle(b).visibility === 'visible',
+      inside: r.left >= 0 && r.right <= window.innerWidth + 1,
+      label: b.querySelector('[data-toc-label]').textContent.trim(),
+      active: active ? active.textContent.trim() : '',
+    };
+  });
+  check('mobile post: capsule visible and inside viewport',
+    !!capsule && capsule.visible && capsule.inside, JSON.stringify(capsule));
+  check('mobile post: capsule tracks active section',
+    !!capsule && !!capsule.active && capsule.label === capsule.active, JSON.stringify(capsule));
+  await mob.click('[data-toc-toggle]');
+  await mob.waitForTimeout(350);
+  check('mobile post: sheet opens and capsule hides', await mob.evaluate(() =>
+    document.querySelector('#post-toc').classList.contains('is-open') &&
+    getComputedStyle(document.querySelector('[data-toc-toggle]')).visibility === 'hidden'));
+  await mob.keyboard.press('Escape');
+  await mob.waitForTimeout(350);
+  check('mobile post: Escape returns focus to capsule', await mob.evaluate(() =>
+    document.activeElement === document.querySelector('[data-toc-toggle]')));
   await mob.goto(BASE + compute, { waitUntil: 'networkidle' });
   check('mobile compute: no horizontal overflow', await mob.evaluate(() =>
     document.documentElement.scrollWidth <= window.innerWidth + 1),

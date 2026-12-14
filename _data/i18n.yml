@@ -29,6 +29,8 @@ en:
     menu_close: Close menu
     toc: On this page
     toc_close: Close table of contents
+    toc_open: Open table of contents
+    toc_jump: Jump to contents
     copy: copy
     copied: copied
     reading_time: min
@@ -134,6 +136,8 @@ zh:
     menu_close: 关闭菜单
     toc: 本页目录
     toc_close: 关闭目录
+    toc_open: 打开目录
+    toc_jump: 跳到目录
     copy: 复制
     copied: 已复制
     reading_time: 分钟
