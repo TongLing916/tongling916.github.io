@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>three.js deterministic demo</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+  #stage { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<script type="module">
+import * as THREE from './vendor/three.module.js';
+
+const WIDTH = 1920;
+const HEIGHT = 1080;
+const DURATION = 5.5;
+const FPS = 60;
+
+// ---------- deterministic PRNG ----------
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ---------- renderer ----------
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  preserveDrawingBuffer: true,
+  powerPreference: 'high-performance'
+});
+renderer.setPixelRatio(1);
+renderer.setSize(WIDTH, HEIGHT, false);
+renderer.autoClear = false;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.setClearColor(0x000000, 1);
+
+const gl = renderer.getContext();
+const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+window.WEBGL_INFO = {
+  vendor: dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : '',
+  renderer: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : ''
+};
+
+// ---------- static camera / targets ----------
+const camera = new THREE.PerspectiveCamera(32, WIDTH / HEIGHT, 0.1, 120);
+const rt = new THREE.WebGLRenderTarget(WIDTH, HEIGHT, {
+  samples: 4,
+  type: THREE.UnsignedByteType
+});
+
+// ---------- shared radial glow texture ----------
+function makeRadialTexture(size) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  g.addColorStop(0.0, 'rgba(255,255,255,1.0)');
+  g.addColorStop(0.12, 'rgba(255,255,255,0.72)');
+  g.addColorStop(0.32, 'rgba(255,255,255,0.24)');
+  g.addColorStop(0.62, 'rgba(255,255,255,0.055)');
+  g.addColorStop(1.0, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+const glowTex = makeRadialTexture(256);
+
+// ---------- background scene ----------
+const bgScene = new THREE.Scene();
+const bgCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 2);
+bgCamera.position.z = 1;
+const bgUniforms = {
+  uTime: { value: 0 }
+};
+const bgMat = new THREE.ShaderMaterial({
+  uniforms: bgUniforms,
+  depthTest: false,
+  depthWrite: false,
+  vertexShader: /* glsl */`
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = vec4(position.xy, 0.0, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */`
+    uniform float uTime;
+    varying vec2 vUv;
+
+    float hash21(vec2 p) {
+      vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.x + p3.y) * p3.z);
+    }
+
+    void main() {
+      vec2 uv = vUv;
+
+      // deep vertical gradient
+      vec3 col = mix(vec3(0.003, 0.004, 0.012), vec3(0.007, 0.009, 0.022), uv.y);
+
+      // teal nebula glow, drifting
+      vec2 p1 = vec2(0.63 + 0.055 * sin(uTime * 0.24), 0.60 + 0.045 * cos(uTime * 0.19));
+      float d1 = length((uv - p1) * vec2(1.65, 1.0));
+      col += vec3(0.012, 0.048, 0.062) * exp(-d1 * d1 * 5.5);
+
+      // violet glow, lower left
+      vec2 p2 = vec2(0.29 + 0.05 * cos(uTime * 0.16), 0.30 + 0.04 * sin(uTime * 0.21));
+      float d2 = length((uv - p2) * vec2(1.45, 1.0));
+      col += vec3(0.042, 0.014, 0.078) * exp(-d2 * d2 * 6.5);
+
+      // faint cold band near the top
+      col += vec3(0.005, 0.010, 0.022)
+        * smoothstep(0.55, 1.0, uv.y)
+        * (0.55 + 0.45 * sin(uv.x * 3.2 + uTime * 0.22));
+
+      // static dither to kill banding (cheap to encode)
+      col += (hash21(gl_FragCoord.xy) - 0.5) * 0.0025;
+
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `
+});
+bgScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat));
+
+// ---------- main scene ----------
+const scene = new THREE.Scene();
+
+// ---- particle sphere ----
+const SPHERE_COUNT = 24000;
+const sphereGeo = new THREE.BufferGeometry();
+{
+  const rng = mulberry32(0x5EEAD4);
+  const positions = new Float32Array(SPHERE_COUNT * 3);
+  const seeds = new Float32Array(SPHERE_COUNT);
+  const sizes = new Float32Array(SPHERE_COUNT);
+  const mixes = new Float32Array(SPHERE_COUNT);
+
+  for (let i = 0; i < SPHERE_COUNT; i++) {
+    // ~55% form a crisp outer shell, the rest fill the volume for depth
+    const onShell = rng() < 0.55;
+    const radius = onShell
+      ? 1.50 + (rng() - 0.5) * 0.03
+      : 1.50 * Math.pow(rng(), 0.5);
+
+    const u = rng() * 2 - 1;
+    const phi = rng() * Math.PI * 2;
+    const rr = Math.sqrt(Math.max(0, 1 - u * u));
+    positions[i * 3 + 0] = Math.cos(phi) * rr * radius;
+    positions[i * 3 + 1] = u * radius;
+    positions[i * 3 + 2] = Math.sin(phi) * rr * radius;
+
+    seeds[i] = rng();
+    // fine stardust; volume motes stay small so the core reads as a glow
+    sizes[i] = onShell
+      ? 0.6 + Math.pow(rng(), 1.5) * 2.6
+      : 0.45 + Math.pow(rng(), 1.3) * 1.6;
+    mixes[i] = THREE.MathUtils.clamp(0.5 + (u * radius / 1.5) * 0.42 + (rng() - 0.5) * 0.22, 0.0, 1.0);
+  }
+  sphereGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  sphereGeo.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+  sphereGeo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+  sphereGeo.setAttribute('aMix', new THREE.BufferAttribute(mixes, 1));
+}
+
+const sphereUniforms = { uTime: { value: 0 } };
+const sphereMat = new THREE.ShaderMaterial({
+  uniforms: sphereUniforms,
+  transparent: true,
+  depthWrite: false,
+  depthTest: true,
+  blending: THREE.AdditiveBlending,
+  vertexShader: /* glsl */`
+    uniform float uTime;
+    attribute float aSeed;
+    attribute float aSize;
+    attribute float aMix;
+    varying vec3 vColor;
+    varying float vAlpha;
+
+    void main() {
+      float phase = aSeed * 6.2831853;
+      vec3 p = position * (1.0 + 0.013 * sin(uTime * 0.8 + phase * 2.0));
+
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      gl_Position = projectionMatrix * mv;
+
+      float dist = max(-mv.z, 0.1);
+      float twinkle = 0.5 + 0.5 * sin(uTime * 1.7 + phase * 4.0);
+      gl_PointSize = aSize * (15.0 / dist) * (0.9 + 0.22 * twinkle);
+
+      vec3 cTeal   = vec3(0.02, 0.82, 0.70);
+      vec3 cBlue   = vec3(0.10, 0.30, 1.00);
+      vec3 cViolet = vec3(0.56, 0.10, 1.00);
+      vec3 col = aMix < 0.5
+        ? mix(cViolet, cBlue, smoothstep(0.0, 0.5, aMix))
+        : mix(cBlue, cTeal, smoothstep(0.5, 1.0, aMix));
+      col = mix(col, vec3(0.85, 0.97, 1.0), pow(twinkle, 6.0) * 0.18);
+
+      // rear hemisphere is dimmer: gives the orb volume
+      float depthFade = mix(0.50, 1.0, smoothstep(-8.4, -4.8, mv.z));
+
+      vColor = col;
+      vAlpha = (0.40 + 0.35 * twinkle) * depthFade;
+    }
+  `,
+  fragmentShader: /* glsl */`
+    varying vec3 vColor;
+    varying float vAlpha;
+
+    void main() {
+      vec2 d = gl_PointCoord - 0.5;
+      float r = length(d);
+      if (r > 0.5) discard;
+      float glow = pow(smoothstep(0.5, 0.0, r), 1.7);
+      float core = smoothstep(0.16, 0.0, r);
+      vec3 col = vColor * (glow + 0.85 * core);
+      gl_FragColor = vec4(col, vAlpha * glow);
+    }
+  `
+});
+const spherePoints = new THREE.Points(sphereGeo, sphereMat);
+const sphereGroup = new THREE.Group();
+sphereGroup.add(spherePoints);
+scene.add(sphereGroup);
+
+// ---- background stars + near dust ----
+function makePointCloud({ count, seed, rMin, rMax, sMin, sMax, sizeScale, alpha, colorA, colorB }) {
+  const rng = mulberry32(seed);
+  const geo = new THREE.BufferGeometry();
+  const positions = new Float32Array(count * 3);
+  const seeds = new Float32Array(count);
+  const sizes = new Float32Array(count);
+  const mixes = new Float32Array(count);
+
+  for (let i = 0; i < count; i++) {
+    // uniform direction
+    const u = rng() * 2 - 1;
+    const phi = rng() * Math.PI * 2;
+    const rr = Math.sqrt(Math.max(0, 1 - u * u));
+    const radius = rMin + Math.pow(rng(), 0.7) * (rMax - rMin);
+    positions[i * 3 + 0] = Math.cos(phi) * rr * radius;
+    positions[i * 3 + 1] = u * radius;
+    positions[i * 3 + 2] = Math.sin(phi) * rr * radius;
+    seeds[i] = rng();
+    sizes[i] = sMin + rng() * (sMax - sMin);
+    mixes[i] = rng();
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+  geo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+  geo.setAttribute('aMix', new THREE.BufferAttribute(mixes, 1));
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uAlpha: { value: alpha },
+      uSizeScale: { value: sizeScale },
+      uColorA: { value: new THREE.Color(colorA) },
+      uColorB: { value: new THREE.Color(colorB) }
+    },
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    blending: THREE.AdditiveBlending,
+    vertexShader: /* glsl */`
+      uniform float uTime;
+      uniform float uAlpha;
+      uniform float uSizeScale;
+      uniform vec3 uColorA;
+      uniform vec3 uColorB;
+      attribute float aSeed;
+      attribute float aSize;
+      attribute float aMix;
+      varying vec3 vColor;
+      varying float vAlpha;
+
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mv;
+
+        float dist = max(-mv.z, 0.1);
+        float twinkle = 0.5 + 0.5 * sin(uTime * 1.6 + aSeed * 43.0);
+        gl_PointSize = aSize * (uSizeScale / dist) * (0.7 + 0.5 * twinkle);
+
+        vec3 col = mix(uColorA, uColorB, aMix);
+        vColor = col;
+        vAlpha = uAlpha * (0.45 + 0.55 * twinkle);
+      }
+    `,
+    fragmentShader: /* glsl */`
+      varying vec3 vColor;
+      varying float vAlpha;
+
+      void main() {
+        vec2 d = gl_PointCoord - 0.5;
+        float r = length(d);
+        if (r > 0.5) discard;
+        float glow = pow(smoothstep(0.5, 0.0, r), 2.0);
+        gl_FragColor = vec4(vColor * glow, vAlpha * glow);
+      }
+    `
+  });
+
+  const points = new THREE.Points(geo, mat);
+  scene.add(points);
+  return { points, mat };
+}
+
+const stars = makePointCloud({
+  count: 900, seed: 0xC0FFEE, rMin: 10, rMax: 30,
+  sMin: 0.6, sMax: 1.6, sizeScale: 26, alpha: 0.5,
+  colorA: 0xBFD7FF, colorB: 0x9F7BFF
+});
+
+const dust = makePointCloud({
+  count: 420, seed: 0xBADF00D, rMin: 2.3, rMax: 7.5,
+  sMin: 0.4, sMax: 1.4, sizeScale: 9, alpha: 0.34,
+  colorA: 0x5EEAD4, colorB: 0x8B5CF6
+});
+
+// ---- orbital rings + satellites ----
+const ringSpecs = [
+  { radius: 2.02, tube: 0.0085, color: 0x35E0C8, opacity: 0.42, tiltX: 1.32, tiltY: 0.16, spin: 0.30, satColor: 0x9DFFF2 },
+  { radius: 2.38, tube: 0.0065, color: 0x8B5CF6, opacity: 0.34, tiltX: 1.10, tiltY: -0.42, spin: -0.22, satColor: 0xD8C8FF },
+  { radius: 1.78, tube: 0.0060, color: 0x60A5FA, opacity: 0.34, tiltX: 1.52, tiltY: 0.62, spin: 0.17, satColor: 0xBFE0FF }
+];
+
+const ringGroups = [];
+ringSpecs.forEach((spec, idx) => {
+  const g = new THREE.Group();
+  g.rotation.x = spec.tiltX;
+  g.rotation.y = spec.tiltY;
+
+  const torus = new THREE.Mesh(
+    new THREE.TorusGeometry(spec.radius, spec.tube, 8, 420),
+    new THREE.MeshBasicMaterial({
+      color: spec.color,
+      transparent: true,
+      opacity: spec.opacity,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    })
+  );
+  g.add(torus);
+
+  // satellite glow riding the ring
+  const sat = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex,
+    color: spec.satColor,
+    transparent: true,
+    opacity: 0.85,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  }));
+  sat.position.set(spec.radius, 0, 0);
+  sat.scale.setScalar(0.34);
+  g.add(sat);
+
+  // faint second satellite opposite
+  const sat2 = sat.clone();
+  sat2.material = sat.material.clone();
+  sat2.material.opacity = 0.35;
+  sat2.scale.setScalar(0.18);
+  sat2.position.set(-spec.radius, 0, 0);
+  g.add(sat2);
+
+  scene.add(g);
+  ringGroups.push({ group: g, spec, phase: idx * 2.1 });
+});
+
+// ---- central halo sprites ----
+const haloGroup = new THREE.Group();
+function addHalo(color, opacity, scale) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex,
+    color,
+    transparent: true,
+    opacity,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    depthTest: true
+  }));
+  s.scale.setScalar(scale);
+  haloGroup.add(s);
+  return s;
+}
+const haloTeal = addHalo(0x2DD4BF, 0.36, 2.8);
+const haloViolet = addHalo(0x7C5CFF, 0.13, 4.8);
+const core = addHalo(0xA7F3FF, 0.8, 1.1);
+scene.add(haloGroup);
+
+// ---------- post-processing (vignette + grain + fades) ----------
+const postScene = new THREE.Scene();
+const postCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 2);
+postCamera.position.z = 1;
+const postUniforms = {
+  tDiffuse: { value: rt.texture },
+  uTime: { value: 0 },
+  uFrame: { value: 0 },
+  uDuration: { value: DURATION },
+  uGrain: { value: 0.004 },
+  uResolution: { value: new THREE.Vector2(WIDTH, HEIGHT) }
+};
+const postMat = new THREE.ShaderMaterial({
+  uniforms: postUniforms,
+  depthTest: false,
+  depthWrite: false,
+  vertexShader: /* glsl */`
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = vec4(position.xy, 0.0, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */`
+    uniform sampler2D tDiffuse;
+    uniform float uTime;
+    uniform float uFrame;
+    uniform float uDuration;
+    uniform float uGrain;
+    uniform vec2 uResolution;
+    varying vec2 vUv;
+
+    float hash21(vec2 p) {
+      vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.x + p3.y) * p3.z);
+    }
+
+    void main() {
+      vec2 uv = vUv;
+      vec2 q = uv - 0.5;
+
+      // very subtle radial chromatic aberration
+      vec2 shift = q * 0.0022;
+      float cr = texture2D(tDiffuse, uv + shift).r;
+      float cg = texture2D(tDiffuse, uv).g;
+      float cb = texture2D(tDiffuse, uv - shift).b;
+      vec3 col = vec3(cr, cg, cb);
+
+      // smooth vignette
+      float vig = smoothstep(0.92, 0.22, length(q * vec2(1.0, 1.06)));
+      col *= mix(0.62, 1.0, vig);
+
+      // deterministic film grain
+      float grain = hash21(gl_FragCoord.xy + vec2(uFrame * 37.0, uFrame * 91.0)) - 0.5;
+      col += grain * uGrain;
+
+      // fade from black at the start, to black at the end
+      float fade = smoothstep(0.0, 0.55, uTime) * (1.0 - smoothstep(uDuration - 0.55, uDuration, uTime));
+      col *= fade;
+
+      gl_FragColor = vec4(col, 1.0);
+      #include <colorspace_fragment>
+    }
+  `
+});
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
+
+// ---------- deterministic seek ----------
+function seek(t) {
+  const time = Math.max(0, Math.min(DURATION, t));
+
+  bgUniforms.uTime.value = time;
+  sphereUniforms.uTime.value = time;
+  stars.mat.uniforms.uTime.value = time;
+  dust.mat.uniforms.uTime.value = time;
+  postUniforms.uTime.value = time;
+  postUniforms.uFrame.value = Math.round(time * FPS);
+
+  // slow globe rotation + breathing
+  sphereGroup.rotation.y = time * 0.16 + 0.35;
+  sphereGroup.rotation.x = Math.sin(time * 0.35) * 0.10 + 0.06;
+  const breathe = 1.0 + 0.012 * Math.sin(time * 1.15);
+  sphereGroup.scale.setScalar(breathe);
+
+  stars.points.rotation.y = time * 0.012 + 0.8;
+  dust.points.rotation.y = -time * 0.05;
+  dust.points.rotation.x = Math.sin(time * 0.2) * 0.05;
+
+  // rings spin in their own planes
+  ringGroups.forEach(({ group, spec, phase }, i) => {
+    group.rotation.z = phase + time * spec.spin * (i === 1 ? 1.25 : 1.0);
+    group.rotation.x = spec.tiltX + Math.sin(time * 0.25 + phase) * 0.015;
+  });
+
+  haloTeal.material.opacity = 0.33 + 0.05 * Math.sin(time * 1.4);
+  haloViolet.material.opacity = 0.11 + 0.03 * Math.sin(time * 1.0 + 1.7);
+  core.material.opacity = 0.72 + 0.1 * Math.sin(time * 2.0 + 0.6);
+
+  // camera: slow orbital drift, always looking at the origin
+  const a = 0.42 + time * 0.10;
+  camera.position.set(
+    Math.sin(a) * 1.05,
+    0.30 + Math.sin(time * 0.55) * 0.12,
+    Math.cos(a) * 0.45 + 6.15
+  );
+  camera.up.set(Math.sin(time * 0.4) * 0.02, 1, 0).normalize();
+  camera.lookAt(0, 0, 0);
+
+  // render: background -> scene -> composite
+  renderer.setRenderTarget(rt);
+  renderer.clear(true, true, true);
+  renderer.render(bgScene, bgCamera);
+  renderer.clearDepth();
+  renderer.render(scene, camera);
+  renderer.setRenderTarget(null);
+  renderer.clear(true, true, true);
+  renderer.render(postScene, postCamera);
+}
+
+window.seek = seek;
+window.DURATION = DURATION;
+window.FPS = FPS;
+window.__DEBUG = { THREE, renderer, scene, camera, bgScene, postScene, postMat, spherePoints, sphereMat, sphereGroup, stars, dust, ringGroups, haloGroup, rt, seek };
+
+try {
+  seek(0);
+  window.__READY = true;
+} catch (err) {
+  window.__SCENE_ERROR = String(err && err.stack || err);
+  console.error(err);
+}
+</script>
+</body>
+</html>

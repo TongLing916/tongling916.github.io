@@ -1,0 +1,27 @@
+You are authoring a HyperFrames composition. Output ONLY a complete, self-contained index.html. No explanations, no markdown fences.
+
+The film: a 4-second, 1920x1080 title card.
+
+Hard requirements (the renderer lints these):
+1. Include GSAP from https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js
+2. Root element: <div id="root" data-composition-id="main" data-start="0" data-duration="4" data-width="1920" data-height="1080">. Inside it, one full-frame timed clip: <div id="stage" class="clip" data-start="0" data-duration="4" data-track-index="0"> ... </div> (position absolute; inset: 0).
+3. Build ONE GSAP timeline with { paused: true }. Do not call play(). Register it AFTER adding the tweens: window.__timelines["main"] = tl; then tl.seek(0).
+4. Every animation must be a pure function of timeline time: no Date.now(), no Math.random(), no setInterval/setTimeout, no requestAnimationFrame, no repeat: -1, no CSS keyframe animations, no network fetches besides the GSAP script.
+5. Animate transforms (x/y/scale/rotation), opacity and filter only. Never animate display, visibility, left, top, width or height.
+6. Use gsap.fromTo for entrances (not from).
+
+Visual design:
+- Background #05070f with a very subtle radial glow (teal rgba(88,196,221,0.10)) and a static film-grain overlay made with an inline SVG feTurbulence data URI at opacity <= 0.08.
+- Headline "MAKE IT MOVE" centered, Inter font family, font-weight 900, ~176px, letter-spacing -0.04em, white #f2f6ff, with the word "MOVE" in #58C4DD. Put each of the three words in its own span (ids w1/w2/w3) inside a flex row with a small gap.
+- A thin 2px accent rule under the headline, 360px wide, gradient from #58C4DD to transparent, centered, with margin-top 44px.
+- Optional small kicker line above the headline: "A FIELD NOTE ON MAKING FILMS", 18px monospace (Space Mono), letter-spacing 0.38em, #58C4DD, uppercase.
+
+Motion:
+- Kicker blur-in (opacity 0->1, filter blur(6px)->0) at 0.15s.
+- Words arrive one by one with opacity 0->1 and blur(10px)->0, 0.5s each, 0.12s apart, starting at 0.35s, ease power4.out.
+- Accent rule draws from scaleX 0 to 1 (transform-origin left center) over 0.9s power3.inOut at 0.95s.
+- Hold the landed title dead still until 1.95s.
+- Exit: kicker and words blur out and fade (0.3s, power2.in, slight y -8 on words), rule fades, starting at 1.95-2.0s.
+- The last ~1.5 seconds show only the background (no text), as a clean tail.
+
+Typography must be inside the 90% action-safe area. Keep the page at exactly 1920x1080 with overflow hidden. Ensure the HTML is valid and the timeline works when seeked at any time between 0 and 4 seconds.

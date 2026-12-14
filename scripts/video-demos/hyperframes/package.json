@@ -1,0 +1,10 @@
+{
+  "name": "llm-video-hyperframes-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.42 preview",
+    "check": "npx --yes hyperframes@0.10.42 check",
+    "render": "npx --yes hyperframes@0.10.42 render --fps 60 --quality high --crf 21"
+  }
+}

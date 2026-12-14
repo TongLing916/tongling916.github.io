@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1">
+  <title>MAKE IT MOVE</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 1920px;
+      height: 1080px;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #05070f;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    #stage {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(
+          ellipse 62% 74% at 50% 48%,
+          rgba(88, 196, 221, 0.10) 0%,
+          rgba(88, 196, 221, 0.045) 43%,
+          rgba(88, 196, 221, 0) 100%
+        ),
+        #05070f;
+    }
+
+    #title-group {
+      position: absolute;
+      inset: 54px 96px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #kicker {
+      margin: 0 0 36px;
+      padding-left: 0.38em;
+      color: #58C4DD;
+      font-family: "Space Mono", "Courier New", monospace;
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 28px;
+      letter-spacing: 0.38em;
+      text-align: center;
+      text-transform: uppercase;
+      white-space: nowrap;
+      opacity: 0;
+      filter: blur(6px);
+    }
+
+    #headline {
+      display: flex;
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.22em;
+      margin: 0;
+      padding: 0;
+      color: #f2f6ff;
+      font-family: "Inter", "Arial Black", "Helvetica Neue", Arial, sans-serif;
+      font-size: 176px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      text-align: center;
+      white-space: nowrap;
+      font-kerning: normal;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #headline span {
+      display: block;
+      flex: 0 0 auto;
+      opacity: 0;
+      filter: blur(10px);
+    }
+
+    #w3 {
+      color: #58C4DD;
+    }
+
+    #rule {
+      flex: 0 0 auto;
+      width: 360px;
+      height: 2px;
+      margin-top: 44px;
+      background: linear-gradient(
+        90deg,
+        #58C4DD 0%,
+        rgba(88, 196, 221, 0.72) 42%,
+        rgba(88, 196, 221, 0) 100%
+      );
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+
+    #grain {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256' viewBox='0 0 256 256'%3E%3Cfilter id='grain' x='0%25' y='0%25' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' seed='27' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23grain)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 256px 256px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="4" data-width="1920" data-height="1080">
+    <div id="stage" class="clip" data-start="0" data-duration="4" data-track-index="0">
+      <div id="title-group">
+        <p id="kicker">A FIELD NOTE ON MAKING FILMS</p>
+        <h1 id="headline" aria-label="MAKE IT MOVE">
+          <span id="w1">MAKE</span>
+          <span id="w2">IT</span>
+          <span id="w3">MOVE</span>
+        </h1>
+        <div id="rule" aria-hidden="true"></div>
+      </div>
+      <div id="grain" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+
+    const tl = gsap.timeline({ paused: true });
+    const words = ["#w1", "#w2", "#w3"];
+
+    tl.fromTo(
+      "#kicker",
+      {
+        opacity: 0,
+        filter: "blur(6px)"
+      },
+      {
+        opacity: 1,
+        filter: "blur(0px)",
+        duration: 0.5,
+        ease: "power3.out"
+      },
+      0.15
+    );
+
+    words.forEach((word, index) => {
+      tl.fromTo(
+        word,
+        {
+          opacity: 0,
+          filter: "blur(10px)",
+          y: 0
+        },
+        {
+          opacity: 1,
+          filter: "blur(0px)",
+          y: 0,
+          duration: 0.5,
+          ease: "power4.out"
+        },
+        0.35 + index * 0.12
+      );
+    });
+
+    tl.fromTo(
+      "#rule",
+      {
+        scaleX: 0,
+        opacity: 1,
+        transformOrigin: "left center"
+      },
+      {
+        scaleX: 1,
+        opacity: 1,
+        duration: 0.9,
+        ease: "power3.inOut"
+      },
+      0.95
+    );
+
+    tl.to(
+      "#kicker",
+      {
+        opacity: 0,
+        filter: "blur(6px)",
+        duration: 0.3,
+        ease: "power2.in"
+      },
+      1.95
+    );
+
+    tl.to(
+      words,
+      {
+        opacity: 0,
+        filter: "blur(10px)",
+        y: -8,
+        duration: 0.3,
+        ease: "power2.in"
+      },
+      2
+    );
+
+    tl.to(
+      "#rule",
+      {
+        opacity: 0,
+        duration: 0.3,
+        ease: "power2.in"
+      },
+      1.95
+    );
+
+    tl.to(
+      "#stage",
+      {
+        opacity: 1,
+        duration: 1.7,
+        ease: "none"
+      },
+      2.3
+    );
+
+    window.__timelines["main"] = tl;
+    tl.seek(0);
+  </script>
+</body>
+</html>

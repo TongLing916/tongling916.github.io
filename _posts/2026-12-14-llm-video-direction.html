@@ -1,0 +1,657 @@
+---
+layout: html-post
+title: "让大模型“导演”一部精美的视频：从 GPT-6.3 发布片拆出的方法论与工具全景"
+date: 2026-12-14 11:30:00 +0800
+author: Tong
+description: "以 @dkundel 用 Codex 制作 GPT-6.3 Astra 发布片为线索，拆出 AI 导演的九个可复用技巧；覆盖 HyperFrames、Blender、Manim、three.js、生成式视频与剪辑自动化六条路线，附两段真实渲染示例与一个双模型对照实验。数据截至 2026-12-14。"
+lang: zh
+tags: [AI, 视频制作, Agents, Motion]
+series: 视频制作
+series_order: 1
+catalog: true
+charts: true
+ai_generated: true
+ai_note: "本文由 AI（Claude）基于公开资料与本地实验整理，经作者编辑；价格、版本与日期截至 2026-12-14。推文中部分数字来自作者自述与二手拆解，已在文中标注口径；示例视频与对照实验均为本地真实渲染。"
+---
+
+<div class="rich-callout rich-callout--info">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-info"></use></svg>
+  <div>
+    <span class="rich-callout__title">读前 30 秒</span>
+    <p><strong>这篇是什么：</strong>一份“用大模型做视频”的方法论 + 工具全景。上半篇拆 @dkundel 制作 GPT-6.3 发布片时用的导演技巧；下半篇把技巧落到六条技术路线，并给出两段真实渲染的示例。</p>
+    <p><strong>你会学到：</strong>怎么把品味、参考和评审写成 agent 能执行的工序；运动库怎么建；视频感知怎么抓出“每帧都对、整体不对”的问题；HyperFrames、Blender、Manim、three.js、生成式模型与剪辑自动化各自适合什么。</p>
+    <p><strong>需要什么前置知识：</strong>会一点命令行即可；不需要视频制作经验。文中会解释 BPM、景深、LUFS、contact sheet 这些词，文末有名词小抄。</p>
+    <p><strong>可以跳过：</strong>具体价格、版本号与命令。先看第一、五节和两份示例，能拿到判断框架。</p>
+  </div>
+</div>
+
+<div class="rich-hero">
+  <p class="rich-hero__eyebrow">AI 导演 · 一支发布片的拆解</p>
+  <div class="rich-hero__stats">
+    <div class="rich-stat">
+      <span class="rich-stat__value">52s</span>
+      <span class="rich-stat__label">第一版成片长度（已带音效）</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">23min</span>
+      <span class="rich-stat__label">从下达任务到把首剪发给团队</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">30M</span>
+      <span class="rich-stat__label">首剪消耗 tokens；含调研约 40M</span>
+    </div>
+    <div class="rich-stat">
+      <span class="rich-stat__value">6.5h</span>
+      <span class="rich-stat__label">过夜渲染的 total deadline</span>
+    </div>
+  </div>
+</div>
+
+<h2 id="intro">引子：一支没有“视频生成模型”的发布片</h2>
+
+<p>2026 年 12 月 12 日，OpenAI 发布 GPT-6.3 Astra。同一天，开发者 @dkundel 在 X 上发了一篇长文：<em>What it's like to direct a launch video with GPT-6.3 Astra</em>。他给模型下的任务不是“生成一段视频”，而是——<strong>用 Codex 把这场发布会自己的发布片做出来</strong>。</p>
+
+<p>结果几乎全部发生在一条 Codex 线程里：Astra 写 Python 来动画化界面，用 Blender 渲染 3D 镜头；视觉参考来自设计团队、Codex 代码库和一篇博客头图的实现；配乐在另一条线程里完成；最终 4K 镜头借其他机器并行渲染。他把 Codex app、应用源码和自建的“运动库”都交给了模型，然后用 6.5 小时的截止时间换来两个可审的剪辑版本。</p>
+
+<div class="rich-callout rich-callout--ok">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-check"></use></svg>
+  <div>
+    <span class="rich-callout__title">一个被忽略的事实</span>
+    <p>这条路线里没有用到视频生成模型。OpenAI 自己的视频生成 API（Sora 2）已经在 2026-09-24 关停，且官方没有提供一对一的替代。发布片用的是“代码动画 + 3D 渲染 + 参考图 + 声音设计”——也就是本文说的<strong>软件定义视频</strong>。</p>
+  </div>
+</div>
+
+<p>这并不意味着生成式视频不重要。本文第二节会把六条路线都摆出来。但如果你的目标是<strong>一支可控、可改、可复现、带品牌感的精美视频</strong>，代码路线目前仍然是最稳的那条。这篇文章想回答的不是“哪个模型最强”，而是：<strong>一个人类导演，怎样把品味、参考与评审写成 agent 能执行的工序。</strong></p>
+
+<h2 id="method">一、方法论：像导演一样指挥模型</h2>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>别问模型“帮我做个视频”。先告诉它这是一支什么片、从哪一帧开始、镜头怎么走、好片长什么样，再让它一版一版改。导演的工作是给约束和判断，不是自己动手画每一帧。</p>
+</div>
+
+<h3 id="concept">1. 先有“一部片”，不是一堆提示词</h3>
+
+<p>Kundel 给 Astra 的第一份东西不是镜头清单，而是一段连续的概念描述。大意是：片子从一帧“正在制作中的画面”开始；一个 CUA 光标出现，视频播放 UI 浮现在画面上；镜头拉远，露出这条视频所在的 Codex 线程 UI；切到新对话，点开模型选择器，用动效把 6.2 Astra 变成 6.3 Astra；从提示框发起一个任务，展示一个例子；再从侧边栏挑两个例子，展示模型的不同强项；其中一个可以是 3D 打印设计，并接上它被打印出来的实拍；最后切到 Persistent mode，再发起一个任务。</p>
+
+<p>这段描述的价值在于：它规定了<strong>因果链</strong>。每一个镜头都为下一个镜头提供理由——光标点击导致 UI 出现，UI 拉远导致线程出现，模型切换导致任务发起，任务导致结果。模型拿到这样的 brief，才能自己补充“中间怎么过渡”，而不是把十个漂亮镜头拼在一起。</p>
+
+<p>可复用的做法是写一份 <code>concept.md</code>，至少包含四件事：</p>
+
+<ol class="rich-steps" role="list">
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>开场是哪一帧</h3>
+      <p>不是“一个酷炫的开头”，而是具体的画面、镜头位置和正在发生的事。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>镜头怎么走</h3>
+      <p>推、拉、穿、切，每一个转场由屏幕上的什么东西触发（点击、展开、放大）。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>要证明什么</h3>
+      <p>每个段落对应一个真实能力或真实素材；不要为动而动。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>结尾停在哪</h3>
+      <p>最后一句文案、最后一个镜头、留白多久；尾卡不是“淡出”，是表演。</p>
+    </div>
+  </li>
+</ol>
+
+<h3 id="research">2. 让模型做调研与发散</h3>
+
+<p>概念定下后，Kundel 没有自己翻素材，而是让 Astra 去读内部 Slack 里的发布讨论，找出能支撑概念的 demo。模型 18 分钟带回了 14 个想法；他用 Annotations 在其中 4 个上留了评论，然后让 Codex 去拍。</p>
+
+<p>这一步的可迁移版本是：<strong>把 agent 指向你已有的素材库</strong>——笔记、聊天记录、旧 demo、截图、数据——并要求每个想法都回答“用哪个已有素材证明它”。这比让模型凭空想 20 个创意有用得多，因为它天然带上了“能不能拍出来”的约束。</p>
+
+<h3 id="motion-library">3. 运动库：show, don't describe</h3>
+
+<p>整篇文章里最值得抄走的一条。Kundel 所谓的“运动库（motion library）”，并不是模型权重，而是<strong>一小套 HyperFrames 组件</strong>。做法是：把已有的动效参考视频喂给模型，让它把运动拆成一个个独立的场景组件。他的原话是，演示“光标该怎么动”，比用语言描述“我希望光标怎么动”有效得多。</p>
+
+<p>这一点在工程上非常具体。文字描述“光标要优雅地滑过去”会丢失：起点、终点、路径形状、加减速、经过元素时的避让、点击前的悬停、点击后的回弹。参考视频把这些全部编码进去了；模型要做的只是把它转译成可 seek 的代码。</p>
+
+<p>建自己的运动库可以这样起步：</p>
+
+<pre><code>1. 选 5–10 支品牌参考片（发布片、产品页、你喜欢的动效）
+2. 用 ffmpeg 按镜头切分、抽帧，做成 contact sheet
+3. 让 agent 逐段拆解：入场 / 停留 / 出场 / 相机 / 缓动 / 叠化
+4. 把拆出的参数写成组件（或 HyperFrames 的 sub-composition）
+5. 写一份 DESIGN.md：颜色、字体、字号、间距、禁用项
+6. 给组件命名、建索引；下次直接引用库地址</code></pre>
+
+<p>Kundel 文章截图里的 “OpenAI Motion” 面板显示过 226 个组件、17 个分类，但他正文只说是 “a handful of components”。这两个口径的落差要保留：226 是截图与二手拆解的统计，不是官方披露。真正重要的不是数量，而是<strong>把参考视频变成可复用组件的那道工序</strong>。</p>
+
+<h3 id="references">4. 参考驱动：模糊指令 + 具体参照物</h3>
+
+<p>Kundel 的 prompt 经常是模糊的，但他会给模型大量能抓住的参照物：Codex app 的源码、设计团队的稿子、博客头图的实现、以及一个具体的暂停帧。把“雨中红车”的镜头变成赛车游戏，他只写了一句：<em>Turn this shot into a racing game. Keep the rain.</em>——然后把暂停帧作为附件。</p>
+
+<p>3D 镜头同理。实验室镜头不是硬调参数调出来的：Codex 先用 ImageGen 生成一张光照参考，再回 Blender 匹配从窗户进来的光，并把对焦放在 “1 kg” 刻字后约 1 厘米的位置，这样机械臂抬起时刻字保持合焦。参考图负责回答“真实的光长什么样”，Blender 负责把它变成可渲染的参数。</p>
+
+<div class="rich-callout rich-callout--warn">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">别把形容词当规格</span>
+    <p>“高级一点”“更有电影感”“像 Apple” 都不是可执行的指令。换成可检查的描述：光源方向、色温、镜头焦距、景深落点、字重、行距、安全边距。模型不会因为你说“高级”就变高级，但会因为你给了一张参考图和一组数字而收敛。</p>
+  </div>
+</div>
+
+<h3 id="review">5. 评审回路：把“感觉不对”变成可执行修改</h3>
+
+<p>Kundel 用 Annotations 在具体元素上圈注，把 thread 接到内部的视频评审工具上，做时间戳评论和画面圈选。评论通常留到晚上，触发一轮过夜渲染。这个回路的关键不是工具本身，而是<strong>反馈的粒度</strong>：不是“这段不好看”，而是“0:46 这个小圆点应该变成 GPT-6.3 的小数点”“这个按钮的停留太长，把时间给最后的组装”。</p>
+
+<p>Sulat 的公开复现也证明了 agent 自检的可行性：Codex 渲染 contact sheet 检查自己的帧，发现发送按钮被裁、标题压到了运动的结，并在宣布完成前修掉；但它自述无法试听音频，声音质量仍需要另一个 reviewer。视觉 QA 可以自动化，听觉 QA 目前还不能。</p>
+
+<p>轻量版的评审回路不需要任何内部工具：<strong>contact sheet + 帧号 + 一句话问题</strong>。把 12 帧拼成一张图，让模型逐帧指出“哪里不对、对应第几帧、怎么改”，比让它看整段视频更省 token，也更容易定位。</p>
+
+<h3 id="long-run">6. 长任务节奏：deadline、subagents、过夜渲染</h3>
+
+<p>视频渲染是慢的。Kundel 的解法是把工作拆成有明显阶段的工序，并把时间预算明确交给模型：先用 60fps 预览拼出一版能看的，再把全质量渲染排到晚上 9 点、限制 8 个 worker；最终 4K 镜头借其他机器并行渲染。他在 8 分钟内发了 5 条反馈，并写下：</p>
+
+<blockquote>
+  <p>“You can use subagents to divide and conquer. In total for all things you have 6.5h.”</p>
+</blockquote>
+
+<p>5.5 小时后，两版剪辑都可供审。这背后是新模型的长时程能力（Persistent mode：时间感知、可暂停恢复、Resting 状态不耗 token，API 侧可设 24 小时 deadline），但方法本身与模型无关：<strong>把渲染当成批处理任务，而不是交互式操作</strong>。先预览、再全质量；先验证结构、再烧 GPU；失败只重渲受影响的帧或镜头。</p>
+
+<p>Guli Moreno 的公开案例补了另一条经验：不要在每次迭代后都渲染整片。她在 8 小时 27 分、69 个 prompt、652 次工具调用里做出 60 秒发布片，反复强调 “No need to render after every iteration.”——改代码、看关键帧、确认后再渲染。</p>
+
+<h3 id="qa">7. 质量自检：让模型看自己的成片</h3>
+
+<p>发布片里有一个很好的 bug 案例：钢琴 demo 中手部动画是 24fps，而整条时间线是 60fps。每一帧单独看都没问题，整段运动却有细微的顿挫。Astra 的视频感知在交付前抓到了它。Kundel 的总结是：</p>
+
+<blockquote>
+  <p>“Every individual frame of an animation can look great, and the whole thing can still feel off.”</p>
+</blockquote>
+
+<p>Sulat 把这个现象做成了可复现测试：用 ffmpeg 做两条 6 秒、1280×720 的片段，一条真 60fps，一条把 24fps 的运动装进 60fps 容器；用同一句 prompt 让模型判断。抖动版 3/3 次被指出 “24 fps animation inside a 60 fps video”，平滑版没有被误判。这说明当前模型对短片的帧率不匹配有可用召回，但长片和细粒度问题仍需要抽帧、diff 和人工复核。</p>
+
+<p>工程化的自检至少包含四层：</p>
+
+<ul>
+  <li><strong>帧数校验：</strong><code>ffprobe -count_frames</code> 应等于 fps × 秒数，避免丢帧或重复帧。</li>
+  <li><strong>contact sheet：</strong>每秒抽 1 帧拼成图，先看全片结构，再看关键转场前后 3 帧。</li>
+  <li><strong>VLM 审片：</strong>给定时间戳和一句描述，让它只报“问题 + 帧号 + 修改建议”，不要开放式的“觉得怎么样”。</li>
+  <li><strong>人耳/人眼复核：</strong>VLM 与人类评分的相关性可以很低（有的研究报告 Pearson −0.17），“能渲染”不等于“讲清楚”。</li>
+</ul>
+
+<figure class="rich-figure rich-figure--wide">
+  <img src="/assets/video/llm-video/contact-sheet.jpg" alt="示例 A 的 contact sheet：12 帧缩略图按每秒一帧拼成 6×2" loading="lazy">
+  <figcaption>示例 A 的 contact sheet：每秒抽 1 帧拼成 6×2。先看全片结构，再看每个转场前后 3 帧；这张图也是给 VLM 审片的低成本输入。</figcaption>
+</figure>
+
+<h3 id="sound">8. 声音是半个视频</h3>
+
+<p>发布片的配乐是在另一条线程里完成的：主线程 @ 提及它，Astra 用 Computer Use 浏览内部音乐库，再用音视频理解评估节奏、音效卡点和 BPM，甚至微调进入钢琴段落的转场。Guli 的流程更可复现：先把参考片按 loudness、sub-bass、crest factor、drop 时间量化，再从 230 首里筛到 188 首、shortlist 6 首，最后选了一首 80 BPM half-time 的曲子；她发现参考片的主 drop 通常在 65–75% 处，而不是想当然的 28 秒。</p>
+
+<p>可执行的做法：旁白/音乐先行，按小节而不是按秒剪（<code>seconds per bar = 240 / BPM</code>）；音效按“强时刻”对齐——whoosh 的峰值落在切点上，riser 的结尾落在切点上；音乐在人声下用 sidechain 压缩自动避让；最后用两遍 loudnorm 把响度做到 −14 LUFS（YouTube/社交媒体的常用目标），播客常用 −16 LUFS。</p>
+
+<h3 id="human">9. 人的位置：品味、约束与验收</h3>
+
+<p>Kundel 的描述里，模型负责执行与 polish，人负责三件事：<strong>品味</strong>（什么算好）、<strong>约束</strong>（预算、deadline、品牌）、<strong>验收</strong>（哪些能上线）。他也承认模型的短板：有机建模、手 K 动画、物理一致性仍然弱；HN 上有人把同期的 AI Blender 动画称为 “smoke and mirrors” 和 “unusable eyecandy slop”。这些批评不该被营销叙事盖过去。</p>
+
+<p>成本也要算清楚。首剪 30M tokens、含调研 40M，二手测算约 $53–$157（取决于缓存命中与长上下文；不是官方账单）；Sulat 的 20 秒复现是 14M tokens、约 $10。视频不是“按一下就有”的零成本内容，它更像一次小型软件项目：有研究、有实现、有 QA、有渲染农场。</p>
+
+<h3 id="model-compare">实地对照：同一提示词，Astra 与 DeepSeek Flash</h3>
+
+<p>为了验证“方法论比模型更重要”这句话，我做了一个小实验：把同一段提示词分别发给本地的 GPT-6.3 Astra 和 DeepSeek V4.1 Flash 1017（通过 magpie 网关），要求各自输出一段 4 秒、1920×1080 的 HyperFrames 标题卡，并明确写下渲染契约（paused 时间线、<code>fromTo</code>、注册 <code>window.__timelines</code>、禁止随机与时钟依赖）。两段代码都原样保留在仓库里。</p>
+
+<figure class="rich-figure rich-figure--wide">
+  <img src="/assets/video/llm-video/model-compare.jpg" alt="同一提示词下 GPT-6.3 Astra 与 DeepSeek V4.1 Flash 1017 生成的标题卡对比" loading="lazy">
+  <figcaption>左：GPT-6.3 Astra；右：DeepSeek V4.1 Flash 1017。同一提示词、同一契约、同一渲染器，画面几乎一致。真正的差异在下方表格里。</figcaption>
+</figure>
+
+<table>
+  <thead>
+    <tr><th>指标</th><th>GPT-6.3 Astra</th><th>DeepSeek V4.1 Flash 1017</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>lint</td><td>0 error，1 warning（嵌套结构）</td><td>1 error（字体声明），1 warning（嵌套结构）</td></tr>
+    <tr><td>运行时</td><td>0 error</td><td>0 error</td></tr>
+    <tr><td>渲染（4s / 1080p / 30fps 草稿）</td><td>23.0s</td><td>19.9s</td></tr>
+    <tr><td>文件体积</td><td>495 KB</td><td>1.33 MB</td></tr>
+  </tbody>
+</table>
+
+<p>读法：两段代码都守住了硬契约，画面也几乎一样。Astra 的差异在字体栈更稳（全部落在可自动解析的 Inter / Space Mono）；Flash 在字体栈里写了 <code>Inter Display</code> 与 <code>SFMono-Regular</code> 却没有 <code>@font-face</code>，被 lint 判为 error——但实际渲染会回退到已解析的字体，画面没有明显损坏。检查器抓的是<strong>可交付性</strong>，不是审美。</p>
+
+<p>结论只对这类“标题卡 + 明确契约”的任务成立，且是单次采样（temperature 0.7）：<strong>当 brief 足够具体、契约足够硬时，模型差距首先体现在“守约”而不是“品味”</strong>。这恰好说明为什么要把方法论写进 prompt、把规则写进仓库（例如给 agent 的 CLAUDE.md / skill），并在提交前跑 lint。</p>
+
+<h2 id="landscape">二、工具全景：六条路线</h2>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">一句话人话</span>
+  <p>选路线先问三个问题：画面里要不要真实产品 UI？要不要 3D？要不要真实素材/真人？答案不同，工具完全不同。下面这张表先给结论，后面逐条展开。</p>
+</div>
+
+<table>
+  <thead>
+    <tr><th>路线</th><th>代表工具</th><th>可控性</th><th>精美上限</th><th>Agent 自动化</th><th>成本</th><th>适合</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>网页动画代码化</td><td>HyperFrames、Remotion、Motion Canvas / Revideo、three.js</td><td>高</td><td>高（UI/排版/2D/3D）</td><td>高（HTML/JS + CLI）</td><td>本机渲染 ≈ 算力</td><td>发布片、产品 demo、标题动效、图表</td></tr>
+    <tr><td>3D</td><td>Blender、Unreal MRQ、Unity Recorder</td><td>高</td><td>很高（真实光照/材质）</td><td>中高（bpy / MRQ CLI）</td><td>本机 GPU 时间</td><td>产品镜头、抽象主视觉、场景</td></tr>
+    <tr><td>数学/讲解</td><td>Manim CE / manimgl</td><td>很高</td><td>中高（矢量图解）</td><td>中（写 Python + 渲染）</td><td>本机渲染</td><td>3B1B 风格、公式、算法讲解</td></tr>
+    <tr><td>生成式 AI</td><td>Omni 1.2、Veo 3.1、Kling 4.0、Seedance 2.5、Wan 3.0 等</td><td>低–中</td><td>高（实拍感/B-roll）</td><td>中（API/MCP；部分仅 UI）</td><td>$0.025–$1.84/秒</td><td>实拍感镜头、空镜、转场、氛围</td></tr>
+    <tr><td>剪辑自动化</td><td>Resolve API、AE + aerender、Premiere、托管 JSON-to-video</td><td>中</td><td>高（传统后期）</td><td>低–中（受 App/授权限制）</td><td>软件授权 + 渲染</td><td>已有素材的批量剪辑、模板化视频</td></tr>
+    <tr><td>轻量/其他</td><td>Slidev/Marp、p5.js、ShaderToy、Rive、Lottie、ffmpeg、VHS</td><td>中</td><td>中（看用途）</td><td>中高</td><td>≈ 0</td><td>讲解片、创意编程、终端 demo、快速原型</td></tr>
+  </tbody>
+</table>
+
+<h3 id="route-web">A. 网页动画代码化：HyperFrames、Remotion 与 three.js</h3>
+
+<p><strong>HyperFrames</strong> 是这条路线里最贴近推文案例的工具：HeyGen 开源的 Apache-2.0 框架，写 HTML + CSS + JS（GSAP、CSS 动画、Lottie、Three.js 都行），用无头 Chrome 逐帧 seek、再交给 FFmpeg 编码。它把时间线写成 HTML 的 <code>data-*</code> 属性，每个合成暴露一个可被 seek 的时钟；同一个输入应该得到同一批帧，所以特别适合 agent 自检与回归。OpenAI 的插件目录已经收录了它，Claude Code 可以用 <code>npx skills add heygen-com/hyperframes</code> 安装技能。注意它仍是 0.10.x（pre-1.0），CLI 与 registry 会变。</p>
+
+<p><strong>Remotion</strong> 把视频当 React 组件：用 <code>useCurrentFrame()</code> 取帧、<code>interpolate()</code> / <code>spring()</code> 做动画，渲染时在无头 Chrome 里逐帧截图。它的生态更成熟、Studio 预览更好用，代价是许可证：个人与 ≤3 人公司免费，4 人以上需要 Company License（$25/seat/月，或按次渲染计费）。</p>
+
+<p><strong>Motion Canvas</strong> 用 generator 写动画、编辑器优先，但官方没有 CLI 渲染；要自动化得用它的 fork <strong>Revideo</strong>（<code>renderVideo()</code> + workers + serve 端点）。它适合矢量讲解与配音同步，不适合“把真实产品 UI 搬进视频”。</p>
+
+<p><strong>three.js</strong> 不是视频框架，但可以做成一台确定性的“帧打印机”：页面暴露 <code>window.seek(t)</code>，只根据 <code>t</code> 设置场景并 <code>renderer.render()</code>；渲染器开 <code>preserveDrawingBuffer</code>、固定 <code>setPixelRatio(1)</code> 与 <code>setSize(w,h,false)</code>；Playwright 用系统 Chrome、开 GPU（macOS 上 <code>--enable-gpu --use-angle=metal</code>），逐帧截图后交给 ffmpeg。关键点：不要读 <code>THREE.Clock</code>，不要累加上一帧的状态；否则同一输入会得到不同帧（公开实验里，用实时时钟的版本 30/30 帧哈希不同，改成 <code>seek(t)</code> 后 0/30 不同）。</p>
+
+<figure class="rich-figure rich-figure--wide">
+  <video controls playsinline preload="metadata" poster="/assets/video/llm-video/demo-threejs.jpg" style="width:100%;height:auto;border-radius:12px;display:block;background:#000">
+    <source src="/assets/video/llm-video/demo-threejs.mp4" type="video/mp4">
+    你的浏览器不支持内嵌视频，可<a href="/assets/video/llm-video/demo-threejs.mp4">直接下载</a>。
+  </video>
+  <figcaption>示例 D：5.5 秒 three.js 场景，页面只暴露 <code>seek(t)</code>，Playwright 以 60fps 逐帧截图、ffmpeg 编码。看粒子球的轨道与星云背景：这些全部由时间 <code>t</code> 决定，没有实时时钟。源码在 <code>scripts/video-demos/threejs/</code>。</figcaption>
+</figure>
+
+<pre><code>// 页面侧契约
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(1920, 1080, false);
+renderer.setAnimationLoop(null);
+
+window.seek = (t) =&gt; {
+  cube.rotation.set(0.4 + t * 0.5, t * 1.6, 0);
+  cube.position.y = Math.sin(t * 2.1) * 0.25;
+  renderer.render(scene, camera);
+};
+window.seek(0);
+
+// 捕获（Playwright + 系统 Chrome）
+const browser = await chromium.launch({
+  headless: true, channel: 'chrome',
+  args: ['--enable-gpu', '--use-angle=metal', '--ignore-gpu-blocklist', '--disable-partial-raster'],
+});
+const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+// 每帧：await page.evaluate(t =&gt; window.seek(t), i / fps); 截图; 最后 ffmpeg -framerate 60 -i frames/%05d.png ...</code></pre>
+
+<figure class="rich-figure rich-figure--wide">
+  <video controls playsinline preload="metadata" poster="/assets/video/llm-video/demo-web.jpg" style="width:100%;height:auto;border-radius:12px;display:block;background:#000">
+    <source src="/assets/video/llm-video/demo-web.mp4" type="video/mp4">
+    你的浏览器不支持内嵌视频，可<a href="/assets/video/llm-video/demo-web.mp4">直接下载</a>。
+  </video>
+  <figcaption>示例 A：12 秒、1920×1080、60fps，HyperFrames 渲染。看四个点：标题卡的文字级联入场、模拟窗口的入场、光标点击把 6.2 换成 6.3、最后穿窗进入数据页。源码在 <code>scripts/video-demos/hyperframes/</code>。</figcaption>
+</figure>
+
+<p>示例 A 的结构值得说明：<code>index.html</code> 是根合成，挂载 <code>film</code>（主片）与 <code>agent-cursor</code>（来自 registry 的光标组件）；主片里所有动画挂在一条 <code>paused</code> 的 GSAP 时间线上，注册为 <code>window.__timelines["film"]</code>。渲染只要一条命令：<code>npx hyperframes render --fps 60 --quality high --crf 21</code>。没有随机数、没有系统时钟，任何时刻都能 seek 回去重渲。</p>
+
+<p><strong>Timecut</strong> 是另一条“把网页变视频”的老路线：它虚拟化 <code>Date.now</code>、<code>rAF</code>、定时器，逐帧截图后交给 ffmpeg。局限是只接管 JS 时间，CSS transition/animation 不会被正确渲染。新一点的替代（如 <code>window.__renderFrame(t)</code> 模式）则要求页面自己暴露可 seek 的帧函数。</p>
+
+<h3 id="route-blender">B. 3D：Blender 无头渲染与“活体 MCP”</h3>
+
+<p>Blender 是免费、可脚本、可无头渲染的 3D 工作台。agent 用 <code>bpy</code> 能建场景、设材质、打灯、放相机、写关键帧、用几何节点散布，然后：</p>
+
+<pre><code># 注意：-f / -a 必须放在命令最后；--python-exit-code 让脚本异常变成非零退出码
+blender -b --factory-startup --python-exit-code 1 --python scene.py
+# 输出 PNG 序列，便于断点续渲、并行分帧与逐帧检查
+blender -b scene.blend -o /tmp/frames/f_#### -F PNG -x 1 -s 1 -e 300 -t 0 -a
+/opt/homebrew/bin/ffmpeg -framerate 30 -i /tmp/frames/f_%04d.png -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart out.mp4</code></pre>
+
+<p>几个容易踩的默认值：Cycles 的 <code>samples</code> 默认 4096（务必显式设 64–256），降噪默认开（OIDN），运动模糊默认关（要电影感就开，快门 0.5 帧），相机默认 50mm、f/2.8、DOF 关。macOS 上 Cycles 支持 Metal；EEVEE 快，但无头渲染在 macOS 有过崩溃报告，先在目标机器上试渲一帧。色彩管理用 AgX（Blender 现在的推荐 view transform，Filmic 已废弃）。</p>
+
+<p>“光影参考”的做法可以照抄推文：先用 ImageGen 生成一张参考图，确定窗光方向、色温和景深落点；再在 Blender 里用矩形 Area Light 放在窗的位置（Cycles 可以勾 Portal 降噪），相机用 85mm、f/2.8，对焦放在主体后约 1cm。参考图是目标，不是物理约束；必要时用 cheat lights（补光）去匹配它。</p>
+
+<p><strong>BlenderMCP</strong> 提供另一条路：让 Claude 等模型直接控制一个正在运行的 Blender 会话。它适合 blockout 和即时反馈（“把弓做得更尖”），但上游 addon 不能在 <code>blender -b</code> 后台模式启动；截图可能返回“valid-but-black”却仍报成功；socket 没有认证，<code>execute_blender_code</code> 等于任意 Python 执行——不要把 9876 端口暴露到网络。批量、可复现、CI 场景优先用无头 bpy：<em>script is the source of truth, live session is a review window</em>。</p>
+
+<figure class="rich-figure rich-figure--wide">
+  <video controls playsinline preload="metadata" poster="/assets/video/llm-video/demo-blender.jpg" style="width:100%;height:auto;border-radius:12px;display:block;background:#000">
+    <source src="/assets/video/llm-video/demo-blender.mp4" type="video/mp4">
+    你的浏览器不支持内嵌视频，可<a href="/assets/video/llm-video/demo-blender.mp4">直接下载</a>。
+  </video>
+  <figcaption>示例 B：8–10 秒 3D 镜头，完全由 Python 脚本生成场景与相机运动，Blender 无头渲染 PNG 序列、ffmpeg 编码。源码在 <code>scripts/video-demos/blender/</code>。</figcaption>
+</figure>
+
+<p>如果你需要真实光照、体积雾、超大场景或可交互 demo，Unreal 的 Movie Render Queue（<code>UnrealEditor-Cmd ... -LevelSequence=... -MoviePipelineConfig=...</code>）与 Unity Recorder（Editor Play 模式下批处理录制）都比 Blender 更重，但上限更高；对一支 10 秒的产品镜头，Blender 通常是性价比最高的选择。</p>
+
+<h3 id="route-manim">C. 数学与讲解：Manim 与 3Blue1Brown 的真实管线</h3>
+
+<p>Manim 有两个不兼容的版本：<strong>Manim Community（CE）</strong>（文档、生态、benchmark 友好；当前稳定版 0.22.1）与 <strong>manimgl</strong>（3B1B 自己用的版本）。两者混用是 agent 写 Manim 最常见的翻车点：<code>from manim import *</code> vs <code>from manimlib import *</code>、<code>Create</code> vs <code>ShowCreation</code>、<code>MathTex</code> vs <code>Tex</code>。先钉版本，再让模型写代码。</p>
+
+<p>3B1B 的“质感”其实是一组很具体的参数：4K（3840×2160）@30fps、背景 #000000、CMU Serif 字体、<code>file_writer.saturation: 1.5</code>；颜色语义固定（earth=BLUE、sun=YELLOW），公式变量用 <code>t2c</code> 上色。他的流程不是“Manim 一键出片”，而是“Manim 只做 clip，之后进 Final Cut 拼旁白与音乐”；先排动画、再录旁白、最后剪辑约一天。他的 <code>videos</code> 仓库已经有面向 Claude Code 的 CLAUDE.md，明确规定用 3b1b 版 Manim、<code>Tex()</code> 而不是 <code>MathTex()</code>、4K30、<code>-se</code> 与 <code>checkpoint_paste</code>。</p>
+
+<p>agent 生成 Manim 的实证结论也很清楚：Code2Video 用 Planner→Coder→Critic 三 agent，相对直接代码生成提升约 40%；TheoremExplainAgent 在 240 个定理上，o3-mini 成功率 93.8%、GPT-4o 55.0%、Claude 3.5 Sonnet 2.1%——<strong>模型选择 + 重试循环比 prompt 微调更重要</strong>；ManimTrainer 用 Renderer-in-the-loop + API 文档，3 轮修正达到 94% 渲染成功率；但这些系统的 VLM 评分与人类评分相关性可以低到 −0.17，“渲染成功”远不等于“讲清楚”。常见失败：API 幻觉、布局出画、元素重叠、修一个坏一个的补丁漂移。</p>
+
+<p>最小工作流：<code>plan.md</code>（叙事弧线、每个 beat 一句旁白）→ 一个 beat 一个 Scene → <code>manim -ql --dry_run</code> 抓语法错 → <code>-ql</code> 出草稿 → 1fps 抽帧给 VLM 审布局 → 只修布局/时序，不动叙事 → 定稿 <code>-r 3840,2160 --fps 30</code>。旁白可以用 <code>manim-voiceover</code> 先把动画绑到 TTS 时长，最后再录真人。</p>
+
+<figure class="rich-figure rich-figure--wide">
+  <video controls playsinline preload="metadata" poster="/assets/video/llm-video/demo-manim.jpg" style="width:100%;height:auto;border-radius:12px;display:block;background:#000">
+    <source src="/assets/video/llm-video/demo-manim.mp4" type="video/mp4">
+    你的浏览器不支持内嵌视频，可<a href="/assets/video/llm-video/demo-manim.mp4">直接下载</a>。
+  </video>
+  <figcaption>示例 C：约 7 秒的 3B1B 风格缓动曲线，Manim CE 的 Text-only Scene（不依赖 LaTeX）。看两件事：衬线字体 + 黑底 + 语义色，以及两个点在同一个时间轴上的“手感差异”。源码在 <code>scripts/video-demos/manim/</code>。</figcaption>
+</figure>
+
+<h3 id="route-gen">D. 生成式 AI：把模型当 b-roll 供应商，而不是导演</h3>
+
+<p>2026 年 12 月的版图变化很快：OpenAI 的 Sora 2 API 已于 9 月 24 日关停且无替代；Google 当前的主力是 Gemini Omni 1.2 Flash（3–15 秒、原生音频、多轮编辑）与企业侧的 Veo 3.1 GA（4/6/8 秒、4K、原生音频、C2PA）；Kling 4.0（3–30 秒、4K、最多 10 个关键帧）、Seedance 2.5（4–30 秒、最多 50 个参考、音频随视频生成）、Wan 3.0（2–30 秒、$0.05–$0.20/秒）、HappyWan（最长 45 秒）、MiniMax H3（768p/2K、开源权重）、Luma Ray3.2（最高 1080p、无音频）、Runway Gen-4.5（$0.12/秒）、LTX-2.5（20 秒、4K HDR，年营收低于 $10M 可免费自托管）也都在场上。</p>
+
+<figure class="rich-figure rich-figure--wide">
+  <div class="rich-chart" data-chart data-chart-src="/assets/data/video-llm/gen-video-prices.json" aria-label="60 秒生成视频公开报价对比">
+    <div class="rich-chart__bar"><span class="rich-chart__title">60 秒生成视频的公开报价（美元）</span><span class="rich-chart__actions"><button type="button" class="rich-chart__btn" data-chart-reset>重置缩放</button></span></div>
+    <div class="rich-chart__canvas" role="img" aria-label="60 秒生成视频公开报价柱状图"></div>
+    <p class="rich-chart__status" data-chart-status>加载中…</p>
+    <p class="rich-chart__hint">拖动查看 · 双指缩放 · 点按数据点</p>
+    <noscript><p class="rich-chart__status">交互图表需要 JavaScript；关键数字见正文表格。</p></noscript>
+  </div>
+  <figcaption>按各家公开报价换算的 60 秒成片价格（不含草稿、返工与配音）。Kling 为 unit 折算，Veo 为 Google Cloud 的 $/count 口径，预算前需在控制台核对计费单位。数据截至 2026-12-14。</figcaption>
+</figure>
+
+<p>价格差 45 倍：H3 Lite 480p 约 $1.5/60s，Seedance 2.5 4K 约 $110/60s。真实项目里更重要的不是单价，而是<strong>草稿经济学</strong>：先生成 480p/720p 草稿，确认动作和构图后再补 1080p/4K；失败只重画 still，不重跑整段视频。flick.art 的实拍数据是 960 秒成片生成了 5,381 秒素材（约 5.6:1），图片占 72% 的生成次数但视频吃掉 86% 的 credits——先把钱花在静态图上。</p>
+
+<p>一致性靠三层锚：角色三视图（front / ¾ / side）→ 每镜先生成首帧静图 → 只动画 approved still；首尾帧可以衔接，但每一跳都要回到原始角色表，否则误差会累积。别让模型生成屏幕文字、UI、logo、字幕——这些交给 Remotion/Manim/Blender；生成模型只做背景、b-roll、产品 beauty shot 与转场。想全自动，可以用 fal 的 MCP（<code>search_models</code> / <code>estimate_cost</code> / <code>submit_job</code> / <code>check_job</code>）或 Replicate MCP；每次 submit 都是计费，先估成本再跑。</p>
+
+<p>声音侧：TTS 的可用性已经很高——ElevenLabs 的 <code>/with-timestamps</code> 能返回逐字符时间戳，直接决定镜头长度；Qwen-Audio-3.1-TTS-Plus、Fish Audio S3 Pro 把价格压到 $14–$19/百万字符；Edge TTS 免费（依赖微软在线服务），Kokoro 是本地 82M Apache-2.0 模型。音乐要当心授权：Udio 目前关闭了下载；Suno 只有真正下载过的歌才能商用；ElevenLabs Music 明确 cleared for commercial use（$0.15/分钟）；Lyria 全量带 SynthID 水印。口型同步从 Runway Avatar（约 $0.10/30 秒）到 HeyGen（约 $4/分钟）价差二十倍，先问“是改已有视频还是生成新数字人”。</p>
+
+<div class="rich-callout rich-callout--warn">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">AI slop 的九个信号</span>
+    <p>角色漂移、地点漂移、画面与旁白不匹配、填充镜头、细节扭曲、为动而动、重复、固定时长剪辑、空世界。修复顺序：先锁旁白，再建 production bible（角色表、地点参考），逐镜写清 who/what/where/when/framing，先审静态图，只动画 approved stills，按旁白定镜头长度，最后找第二个人独立审片。</p>
+  </div>
+</div>
+
+<h3 id="route-edit">E. 剪辑自动化与其他路线</h3>
+
+<p><strong>DaVinci Resolve</strong> 的 Python API 能管项目、媒体池、时间线、调色、渲染队列；但 21.1 起 Python 脚本被移到了 Studio 版（$295 永久授权），免费版只剩 App 内桥接。更麻烦的是 API 的完成度：一份针对 Studio 21.0.2 的审计列出 43 项缺失能力、63 个不可靠行为——没有时间线片段的位移 setter，没有 trim/split/blade，只有 <code>AppendToTimeline</code> 一种放置方式；<code>JobStatus</code> 是本地化显示字符串（意大利语会返回“Concluso”），判断完成要看 <code>CompletionPercentage == 100</code>、错误为空、文件存在。社区已有 Rushcut（107 个 MCP 工具）与 davinci-resolve-mcp（390 个工具）在做封装。</p>
+
+<p><strong>After Effects</strong> 没有官方支持的无头脚本执行：<code>aerender</code> 只能渲染已保存工程的渲染队列或指定 comp，不能跑任意 JSX；<code>afterfx -r</code> 会开 GUI，<code>-noui</code> 不稳定。现实架构是“先生成/修改 .aep，再 aerender”，配 nexrender（MIT 的 Node 作业队列）、Templater（数据驱动模板，Bot 版约 $225/月）或 Plainly（按输出分钟计费的 AE 渲染 API）。Adobe Firefly Services 也提供了 MOGRT/.aep 的渲染接口（<code>POST /v1/templates/render</code>），但限流很低、且有大量不支持的 AE 特性。Premiere 的 ExtendScript 已冻结，正在迁往异步的 UXP；pymiere 已停止维护。</p>
+
+<p><strong>幻灯片</strong>是被低估的视频来源：Slidev 与 Marp 都不导出视频，但可以导出 PNG（或 PPTX），再按每页时长交给 ffmpeg；PowerPoint 的“文件 → 导出 → 创建视频”支持 4K；Keynote 可以用 AppleScript 导出 QuickTime。对“旁白 + 静态页 + 少量动画”的讲解片，这条路的成本几乎为零。</p>
+
+<p><strong>创意编程</strong>：p5.js 用 <code>saveFrames()</code>、Processing 用 <code>saveFrame()</code> 逐帧导出，再用 ffmpeg 合成；长时间捕获用 CCapture.js（它会“撒谎”改写 performance.now 与 rAF，从而得到固定帧率）；ShaderToy 风格 GLSL 可以用 glslViewer 或 ShaderDump 无头渲染；Rive 有付费的 Cloud Render 与开源的 <code>rive-render</code>（CLI/TS API，支持状态机与确定性渲染）；Lottie 用 <code>puppeteer-lottie</code> 逐帧渲染。</p>
+
+<p><strong>游戏引擎</strong>：Unreal 的 Movie Render Queue 是命令行驱动的（Python executor 可以批处理）；Unity Recorder 只能在 Editor Play 模式工作，<code>-nographics</code> 与 Movie/Image recorder 不兼容。它们适合真实光照/体积雾/超大场景，不适合十分钟就能用 Blender 搞定的产品转台。</p>
+
+<p><strong>ffmpeg</strong> 是所有人的编码与装配底座，但不是运动设计工具：<code>lavfi</code> 可以生成 testsrc、mandelbrot、cellauto、geq 程序化画面，<code>drawtext</code> 能排简单文字，<code>xfade</code> 能做转场，<code>zoompan</code> 能做 Ken Burns，<code>subtitles</code> 能烧字幕，<code>loudnorm</code> 能做响度——但没有文档布局引擎、没有矢量动画模型、没有 3D。</p>
+
+<p><strong>OTIO / MLT</strong> 是 agent 与 NLE 之间最干净的接缝：让 agent 生成一个可审阅的时间线（<code>.otio</code> 或 MLT XML），再交给 Resolve/Premiere 或 <code>melt</code> 无头渲染，而不是让 agent 去点 GUI。终端 demo 则可以用 VHS 的 <code>.tape</code> 脚本（确定性打字）或 asciinema + agg。“托管 JSON-to-video API”（Shotstack、Creatomate、JSON2Video、Bannerbear）适合批量模板，不适合一次性定制片：价格从约 $0.02/分钟（Editframe 云渲染）到 $6/分钟（Bannerbear）不等，且模板表达力有限。</p>
+
+<h3 id="route-hybrid">F. 混合流水线：推文的真实栈</h3>
+
+<p>把上面的路线拼起来，就是 Kundel 的实际工作流：</p>
+
+<ol class="rich-steps" role="list">
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>调研与概念</h3>
+      <p>让模型翻 Slack 找 demo，18 分钟 14 个想法；用 Annotations 挑 4 个；写成连续的镜头流。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>运动库 + 首剪</h3>
+      <p>HyperFrames 组件库 + Codex app 源码 + 设计参考；第一版 52 秒，23 分钟，已带音效。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>迭代与 3D</h3>
+      <p>ImageGen 出光照参考 → Blender 匹配窗光/景深；视频感知抓 24fps-in-60fps；时间戳评审。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>过夜与配乐</h3>
+      <p>6.5 小时 deadline、subagents、8 个 worker、其他机器渲 4K；配乐在并行线程用 Computer Use 选曲、按 BPM 调转场。</p>
+    </div>
+  </li>
+</ol>
+
+<p>Guli 的 60 秒发布片则给出另一条可复制的顺序：<strong>references-first → music-first → contact sheets → 结构化剪辑</strong>。她先让 Claude 下载 16 支参考发布片、做 cut detection / 1fps frame sheets / 音频分析 / whisper 转录，再给 brief；把 45 秒参考片拆成 10 场、每场 3.5–6 秒、重叠 0.3–0.6 秒；v1 因为“四个长镜头太静”被推翻，v2 改成 beat grid + camera punches + 元素 morph 转场。她的 prompt 习惯是：先给参考、让模型解释 why、量化参考（cuts/frames/audio/drop timing）、音乐先行、一次写多个 script、commit 好的状态、中途 nudge、最后问一句 “What are we missing?”。</p>
+
+<h2 id="craft">三、把“能看”变成“好看”的清单</h2>
+
+<h3 id="deterministic">1. 确定性渲染：同一输入，同一批帧</h3>
+
+<p>代码视频最大的优势是可复现，前提是你真的把它做成纯函数：所有动画只依赖时间 <code>t</code>；GSAP 时间线 <code>paused: true</code>；不用 <code>Date.now()</code>、不用未播种的 <code>Math.random()</code>、不用 <code>repeat: -1</code>、不用 CSS keyframes（HyperFrames 的 lint 会逐条检查）。three.js 用 <code>seek(t)</code> 契约；HyperFrames 每个合成暴露 <code>window.__hf = { duration, seek(t) }</code>，渲染器按时间 seek 再截图；Remotion 要求组件是“帧号 → 图像”的纯函数，禁止在暂停时还在动。渲染前把帧数校验写进 CI：<code>ffprobe -count_frames</code> 应等于 fps × 秒数。</p>
+
+<h3 id="export">2. 导出参数：让播放器先认，再谈画质</h3>
+
+<pre><code># 通用 H.264（兼容优先）
+/opt/homebrew/bin/ffmpeg -framerate 60 -start_number 0 -i frames/%05d.png \
+  -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart out.mp4
+
+# 文字/UI 密集的画面：4:4:4 保留彩色文字边缘（HyperFrames 文档称 PSNR 约 +16 dB）
+... --chroma-subsampling 444（HyperFrames 渲染参数）或 -pix_fmt yuv444p
+
+# 渐变/暗场防 banding：10-bit 输出
+... -pix_fmt yuv420p10le
+
+# H.265 给 Apple 播放器：加 hvc1 tag
+... -c:v libx265 -crf 22 -tag:v hvc1
+
+# 混音 + 响度
+/opt/homebrew/bin/ffmpeg -i video.mp4 -i audio.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -shortest final.mp4
+/opt/homebrew/bin/ffmpeg -i final.mp4 -af loudnorm=I=-14:TP=-1:LRA=11 -c:v copy final_norm.mp4</code></pre>
+
+<p>两个本机坑：macOS 上 Homebrew 的 ffmpeg 与 PATH 上某个精简构建可能不是同一个（本机 PATH 上的 <code>ffmpeg</code> 是 AMR-only、没有 libx264，必须用 <code>/opt/homebrew/bin/ffmpeg</code>）；CRF 18 在 4K 下可能接近甚至超过源码率，4K 更常用 20–24。</p>
+
+<h3 id="motion">3. 运动与时间：把“好看”拆成数字</h3>
+
+<ul>
+  <li><strong>时长：</strong>UI 动效 150–400ms；进入 225ms、离开 195ms、全屏 375ms；超过 400ms 会显慢。</li>
+  <li><strong>缓动：</strong>进入用 ease-out，离开用 ease-in，屏内位移用 ease-in-out；可中断交互用 spring（damping 0.7–0.85 读起来“高级”，&lt;0.3 像卡通）。Material 的 standard curve 是 <code>cubic-bezier(0.4, 0, 0.2, 1)</code>。</li>
+  <li><strong>Stagger：</strong>列表 30–60ms，辅助元素 40–80ms；200ms 以上会显得拖沓。</li>
+  <li><strong>运动模糊：</strong>模仿 180° 快门，曝光时间 = (shutterAngle / 360) / fps；30fps 对应 1/60s。</li>
+  <li><strong>帧预算：</strong>60fps 每帧 16.7ms；优先动 transform / opacity，别逐帧改 layout。</li>
+  <li><strong>节奏：</strong>sizzle 按小节剪（<code>240 / BPM</code>），镜头平均 1.8–3 秒，前 3 秒决定一半留存，每个 headline 至少停 1.5 秒。</li>
+</ul>
+
+<h3 id="type-color">4. 排版与色彩：视频也是一块屏幕</h3>
+
+<p>1080p 正文 40–60px，标题至少比正文大 50%；每行 ≤30 字符、最多同时 3 行；阅读速度约 13 字符/秒（30 字符至少显示 2.3 秒）。关键文字放在 90% 动作安全区、字幕/标题放在 80% 标题安全区。对比度按 WCAG：普通文字 4.5:1，大文字 3:1。深色背景别用纯平黑：radial gradient + 细噪点 + 轻微 glow 的层次比 #000 更“贵”；8-bit 渐变容易 banding，10-bit + 少量颗粒能掩盖台阶。文字别放在杂乱背景或渐变上，别用红绿组合。</p>
+
+<h3 id="sound-design">5. 声音设计：最后 10% 决定质感</h3>
+
+<p>音效按“强时刻”对齐：whoosh 的峰值落在切点上（提前一帧常更利落），riser 的结尾落在切点上，hit 的 attack 从切点开始；对白场景里，SFX 比对白低 6–10dB，并在人声出现时切掉 100Hz 以下；保留 4–5 个同类音色轮换，避免每段随机找音效。音乐 ducking 用 <code>sidechaincompress</code>（阈值 0.05、ratio 8、attack 10ms、release 400ms），再做两遍 loudnorm（先测量、再填回 measured 参数，目标 −14 LUFS、TP −1）。</p>
+
+<h3 id="qa-checklist">6. 交付前 QA 清单</h3>
+
+<ul>
+  <li><code>ffprobe</code>：分辨率、帧率、时长、帧数、编码正确；关键帧间隔合理。</li>
+  <li>contact sheet：全片结构、转场前后 3 帧、片尾留白。</li>
+  <li>VLM 审片：只让它报“问题 + 帧号 + 修改建议”，逐条修。</li>
+  <li>音频：人耳听 10 秒以上的口型/卡点；检查 LUFS 与 clipping。</li>
+  <li>播放环境：Safari、Chrome、手机各看一遍；移动端页面不横向溢出、视频可播放。</li>
+</ul>
+
+<h2 id="start">四、上手路径与提示词模板</h2>
+
+<h3 id="start-30min">30 分钟做出第一条 10 秒片段</h3>
+
+<ol class="rich-steps" role="list">
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>装环境</h3>
+      <p>Node ≥ 22.19、FFmpeg（带 libx264）。<code>npx hyperframes init my-video --skip-skills</code>。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>写一个只有三段的合成</h3>
+      <p>标题卡（0–3s）→ 一个 UI 动作（3–7s）→ 尾卡（7–10s）。所有动画一条 paused 时间线。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>先检查，再渲染草稿</h3>
+      <p><code>npx hyperframes check</code> 修掉 error；<code>render --quality draft --fps 30</code> 看节奏。</p>
+    </div>
+  </li>
+  <li class="rich-step">
+    <div class="rich-step__body">
+      <h3>抽帧自查</h3>
+      <p>每秒 1 帧拼 contact sheet；改到“每帧都愿意截图”再出 60fps 高质量版。</p>
+    </div>
+  </li>
+</ol>
+
+<h3 id="templates">四个可直接用的提示词模板</h3>
+
+<p><strong>1）概念 brief</strong></p>
+<pre><code>我们要做一支 [时长] 的 [类型：发布片 / 产品 demo / 讲解]。
+开场画面：____（具体到屏幕上的内容与镜头位置）。
+因果链：____ → ____ → ____（每一个转场由屏幕上的什么触发）。
+要证明的三件事：____ / ____ / ____（每件对应一个真实素材）。
+结尾：____（最后一句文案、最后一个镜头、停留多久）。
+风格参考：____（链接或文件）；品牌约束：颜色/字体/禁用项。
+输出：一份连续镜头流 + 每个镜头的画面、动作、文字、转场理由。</code></pre>
+
+<p><strong>2）运动库拆解</strong></p>
+<pre><code>看这段参考视频（路径/链接）。把它拆成可复用的场景组件：
+- 每个组件的入场、停留、出场分别用了什么缓动与时长；
+- 相机有没有推拉/穿窗/跟随；
+- 哪些元素是共享的（同一元素跨转场）；
+- 给每个组件起一个短名字，写成参数化组件；
+- 最后写一份 DESIGN.md：颜色、字体、字号、间距、禁用项。
+不要复刻内容，只复刻运动语法。</code></pre>
+
+<p><strong>3）视频 QA</strong></p>
+<pre><code>这是一段 [时长] 的视频，附 contact sheet 与关键帧。
+请逐条列出问题，格式：时间戳 | 问题 | 证据帧号 | 修改建议。
+重点检查：24fps/30fps 混入 60fps 时间线的卡顿、文字出画/重叠、转场两侧状态不一致、音效峰值没落在切点。
+不要评价“好不好看”，只报可验证的缺陷。</code></pre>
+
+<p><strong>4）过夜渲染</strong></p>
+<pre><code>先渲一版 60fps 预览确认节奏；确认后把全质量渲染排到今晚，最多用 [N] 个 worker。
+你可以用 subagents 分头处理：A 修 UI 段，B 修 3D 段，C 出 4K。
+总预算 [X] 小时；每完成一个阶段汇报一次；失败只重渲受影响的镜头，不要全片重来。</code></pre>
+
+<h2 id="limits">五、局限与判断</h2>
+
+<p><strong>AI 味不是模型问题，是决策问题。</strong> Inter 单字重、紫蓝渐变、所有元素一起 fade-in、每个卡片同样的圆角阴影、动画时长整齐划一——这些“默认值”拼在一起就是 slop。修正它需要人做决定：锁一种视觉风格、用真实内容、一个 beat 一个想法、只动关键元素、用真正的缓动、发布前跑检查、最后 30% 手工收尾。</p>
+
+<p><strong>模型能力有边界。</strong> 手 K 动画、有机建模、多人接触、物理一致性仍然弱；HN 对 AI Blender 短片的批评（“smoke and mirrors”）值得认真对待。生成式视频适合 b-roll 与氛围，不适合承载文字、数字、logo 与真实 UI。VLM 审片能抓帧率不匹配和布局问题，但与人类评分的相关性可能很低；最终验收必须有人。</p>
+
+<p><strong>成本与许可是真实约束。</strong> 40M tokens 的首剪不是免费；Remotion 4 人以上要公司许可；Resolve 的 Python 脚本在 Studio 版；AE 没有官方无头脚本；AI 音乐的商用条款各不相同（Suno 下载才商用、Udio 不能导出、Eleven Music 明确 cleared、Lyria 带 SynthID）。上线前把授权链和账单都算清楚。</p>
+
+<p><strong>什么时候不该用这条路线。</strong> 如果只是把一段真人讲话剪短，传统 NLE 或 auto-editor 更快；如果画面必须 100% 实拍，生成式模型帮不上；如果团队没有人能判断“好不好”，再多渲染也只会更快地生产 slop。方法论解决的是“如何把判断编码”，不是“替代判断”。</p>
+
+<h2 id="demos">示例与源码</h2>
+
+<ul>
+  <li><strong>示例 A（HyperFrames）</strong>：<code>scripts/video-demos/hyperframes/</code>；成片 <code>assets/video/llm-video/demo-web.mp4</code>。12 秒 1080p60，包含标题卡、模拟窗口、光标点击、6.2→6.3、镜头卡、穿窗转场、数据页与尾卡。</li>
+  <li><strong>示例 B（Blender）</strong>：<code>scripts/video-demos/blender/</code>；成片 <code>assets/video/llm-video/demo-blender.mp4</code>。完全脚本化的 3D 镜头，无头渲染 PNG 序列后 ffmpeg 编码。</li>
+  <li><strong>示例 C（Manim）</strong>：<code>scripts/video-demos/manim/</code>；成片 <code>assets/video/llm-video/demo-manim.mp4</code>。3B1B 风格缓动曲线，Text-only，不依赖 LaTeX。</li>
+  <li><strong>示例 D（three.js）</strong>：<code>scripts/video-demos/threejs/</code>；成片 <code>assets/video/llm-video/demo-threejs.mp4</code>。确定性 <code>seek(t)</code> + Playwright 逐帧捕获。</li>
+  <li><strong>双模型对照</strong>：<code>scripts/video-demos/model-compare/</code>，含同一提示词、两段模型原始输出与复现命令。</li>
+</ul>
+
+<p>复现示例 A：进入目录后 <code>npx hyperframes check</code>，再 <code>npx hyperframes render --fps 60 --quality high --crf 21 --output demo-web.mp4</code>。复现示例 B：<code>blender -b --factory-startup --python-exit-code 1 --python scene.py</code>，再按脚本输出的帧目录用 ffmpeg 编码。</p>
+
+<h2 id="glossary">名词小抄</h2>
+
+<div class="rich-glossary">
+  <div class="rich-glossary__group">
+    <h3>渲染与时间</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">seek / 确定性渲染</span>
+      <p class="rich-glossary__def">按时间点设置画面状态再截图，而不是实时录制；同样的输入必须得到同样的帧。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">paused 时间线</span>
+      <p class="rich-glossary__def">GSAP 时间线创建后不自动播放，由渲染器用 seek 驱动；所有动画都必须能随时跳转。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">contact sheet</span>
+      <p class="rich-glossary__def">把多帧缩略图拼成一张图，用于快速检查全片结构与转场；也是给 VLM 审片的低成本输入。</p>
+    </div>
+  </div>
+  <div class="rich-glossary__group">
+    <h3>画面与声音</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">180° 快门</span>
+      <p class="rich-glossary__def">电影常见的运动模糊设置：曝光时间为帧间隔的一半（30fps 对应 1/60s）。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">LUFS</span>
+      <p class="rich-glossary__def">感知响度单位；YouTube/社交媒体常用 −14 LUFS，播客常用 −16 LUFS。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">ducking</span>
+      <p class="rich-glossary__def">人声出现时自动压低背景音乐；ffmpeg 用 sidechaincompress 实现。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">BPM / 小节</span>
+      <p class="rich-glossary__def">每分钟节拍数；一小节的秒数 = 240 / BPM，按小节切画面比按秒切更稳。</p>
+    </div>
+  </div>
+  <div class="rich-glossary__group">
+    <h3>路线</h3>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">HyperFrames</span>
+      <p class="rich-glossary__def">HeyGen 开源的 HTML→MP4 框架：无头 Chrome 逐帧 seek + FFmpeg，专为 coding agent 设计。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">bpy / BlenderMCP</span>
+      <p class="rich-glossary__def">bpy 是 Blender 的 Python API；BlenderMCP 让模型控制一个正在运行的 Blender 会话，适合即时反馈，不适合批量/CI。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">Manim CE / manimgl</span>
+      <p class="rich-glossary__def">两套不兼容的 Manim API：CE 是社区版，manimgl 是 3Blue1Brown 自用版；混用是常见翻车点。</p>
+    </div>
+    <div class="rich-glossary__item">
+      <span class="rich-glossary__term">OTIO / MLT</span>
+      <p class="rich-glossary__def">可审阅的时间线交换格式/引擎；agent 生成时间线，再交给 NLE 或无头渲染器。</p>
+    </div>
+  </div>
+</div>
+
+<div class="rich-eli15">
+  <span class="rich-eli15__label">如果只记五件事</span>
+  <p>1. 先写连续的镜头流，再写提示词；2. 用参考视频建运动库，别用形容词描述动效；3. 把评审做成“时间戳 + 帧号 + 一句话问题”；4. 预览先行、过夜全质量渲染、失败只重渲受影响的镜头；5. 让模型看自己的成片，但最终验收必须有人。</p>
+</div>
+
+<div class="rich-divider"></div>
+
+<h2 id="sources">核心来源</h2>
+
+<ul>
+  <li>@dkundel, <a href="https://x.com/dkundel/status/2131522632688291959">What it's like to direct a launch video with GPT-6.3 Astra</a>（X 长文，2026-12-12；正文经镜像读取）</li>
+  <li>OpenAI, <a href="https://openai.com/index/introducing-gpt-6-3-astra/">Introducing GPT-6.3 Astra</a></li>
+  <li>HyperFrames, <a href="https://github.com/heygen-com/hyperframes">heygen-com/hyperframes</a>（Apache-2.0）与 <a href="https://hyperframes.heygen.com/">官方文档</a></li>
+  <li>OpenAI Plugins, <a href="https://github.com/openai/plugins/blob/main/plugins/hyperframes/README.md">HyperFrames plugin</a></li>
+  <li>Sulat, <a href="https://news.sulat.com/2026/12/12/astra-launch-video/">Replicating the Astra launch video</a>（复现与视频感知测试）</li>
+  <li>Guli Moreno, <a href="https://www.gulipad.com/writings/mila-launch-video">Mila launch video</a>（Claude Code + HyperFrames 全流程）</li>
+  <li>Developers Codex, <a href="https://developerscodex.com/gpt-6-3-astra-launch-video/">GPT-6.3 Astra launch video breakdown</a>（二手拆解与成本估算）</li>
+  <li>Remotion, <a href="https://www.remotion.dev/docs/agents/skills">Agent Skills</a>、<a href="https://www.remotion.dev/docs/license/pricing">License pricing</a>、<a href="https://www.remotion.dev/docs/gpu">GPU</a></li>
+  <li>Motion Canvas, <a href="https://motioncanvas.io/docs/">文档</a>；Revideo, <a href="https://github.com/midrender/revideo">midrender/revideo</a></li>
+  <li>three.js, <a href="https://threejs.org/docs/pages/WebGLRenderer">WebGLRenderer</a>；Playwright, <a href="https://playwright.dev/docs/clock">Clock</a>、<a href="https://playwright.dev/docs/browsers">Browsers</a></li>
+  <li>Blender, <a href="https://docs.blender.org/manual/en/5.3/advanced/command_line/render.html">Command line rendering</a>、<a href="https://docs.blender.org/manual/en/5.3/render/cycles/render_settings/sampling.html">Cycles sampling</a>、<a href="https://docs.blender.org/manual/en/5.3/render/color_management/displays_views.html">AgX</a></li>
+  <li>BlenderMCP, <a href="https://github.com/ahujasid/blender-mcp">ahujasid/blender-mcp</a>（安全注意事项见 README）</li>
+  <li>Manim Community, <a href="https://docs.manim.community/en/stable/tutorials/output_and_config.html">Output &amp; quality</a>、<a href="https://docs.manim.community/en/stable/guides/using_text.html">Text</a>；3b1b/videos, <a href="https://github.com/3b1b/videos/blob/master/CLAUDE.md">CLAUDE.md</a> 与 <a href="https://raw.githubusercontent.com/3b1b/videos/master/custom_config.yml">custom_config.yml</a></li>
+  <li>Code2Video, <a href="https://github.com/showlab/Code2Video">showlab/Code2Video</a>；TheoremExplainAgent, <a href="https://arxiv.org/html/2502.19400">arXiv</a>；ManimTrainer, <a href="https://arxiv.org/html/2604.18364">arXiv</a></li>
+  <li>Gemini API, <a href="https://aistudio.google.com/docs/video">Video</a> 与 <a href="https://aistudio.google.com/docs/pricing">Pricing</a>；Kling, <a href="https://kling.ai/document-api/api/usage-guide/kling-4-0">Kling 4.0</a>；fal, <a href="https://fal.ai/seedance-2.5">Seedance 2.5</a>；Alibaba, <a href="https://www.alibabacloud.com/help/en/model-studio/model-pricing">Model Studio pricing</a></li>
+  <li>ElevenLabs, <a href="https://elevenlabs.io/docs/api-reference/text-to-speech/convert-with-timestamps">TTS with timestamps</a>、<a href="https://elevenlabs.io/docs/capabilities/music">Music</a>；Suno, <a href="https://suno.com/pricing">Pricing</a></li>
+  <li>DaVinci Resolve, <a href="https://deric.github.io/DaVinciResolve-API-Docs/">API docs</a>；davinci-resolve-mcp, <a href="https://github.com/samuelgursky/davinci-resolve-mcp/blob/main/docs/reference/api-limitations.md">API limitations</a></li>
+  <li>Adobe, <a href="https://helpx.adobe.com/after-effects/desktop/render-and-export/automate-rendering/automated-rendering-network-rendering.html">aerender</a>；nexrender, <a href="https://github.com/inlife/nexrender">inlife/nexrender</a></li>
+  <li>Slidev, <a href="https://sli.dev/guide/exporting.html">Exporting</a>；Marp, <a href="https://github.com/marp-team/marp-cli">marp-cli</a>；ffmpeg, <a href="https://ffmpeg.org/ffmpeg-filters.html">Filters</a></li>
+  <li>Material Design, <a href="https://m1.material.io/motion/duration-easing.html">Duration &amp; easing</a>；YouTube, <a href="https://support.google.com/youtube/answer/1722171">Upload specs</a></li>
+  <li>magpie（本地模型网关）与作者本机实验：两模型对照、示例 A/B 渲染；详见 <code>scripts/video-demos/</code>。</li>
+</ul>
+
+<div class="rich-callout rich-callout--warn">
+  <svg class="rich-icon" aria-hidden="true"><use href="#ri-warning"></use></svg>
+  <div>
+    <span class="rich-callout__title">口径说明</span>
+    <p>推文中的 52 秒、23 分钟、30M/40M tokens、6.5 小时均为作者自述，没有独立审计；226 个组件来自文章截图与二手拆解，作者正文只说 “a handful”；2:09 主片的 67 个镜头来自自动拆解站，时间码可能有误差；价格与版本截至 2026-12-14，采购前请回到官方页面核对。本文的示例视频与对照实验为本地真实渲染，但只代表这一次实验，不构成对任何模型的总体评价。</p>
+  </div>
+</div>
